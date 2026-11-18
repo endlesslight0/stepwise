@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +69,7 @@ fun trackIcon(name: String): ImageVector = when (name) {
     "linux" -> Icons.Filled.Terminal
     "cloud" -> Icons.Filled.Cloud
     "behavioral" -> Icons.Filled.RecordVoiceOver
+    "mixed" -> Icons.Filled.Shuffle
     else -> Icons.Filled.School
 }
 

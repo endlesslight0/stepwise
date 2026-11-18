@@ -1,6 +1,8 @@
 # Glossary
 
 - **Track** — a topic area (e.g. Kubernetes, Behavioral). Contains units.
+- **Mixed track** — a generated track that interleaves every other track's exercises,
+  keeping their original refs.
 - **Unit** — an ordered group of lessons within a track, with a title and theme.
 - **Lesson** — an ordered list of exercises played in one sitting.
 - **Exercise** — a single question. Kinds: `choice`, `multi`, `fill`, `build`, `order`,

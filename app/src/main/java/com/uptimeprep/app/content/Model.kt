@@ -31,6 +31,8 @@ data class Lesson(
     val id: String,
     val title: String,
     val exercises: List<Exercise>,
+    /** Refs of exercises borrowed from other lessons (the mixed track); null for a lesson's own. */
+    val refs: List<String>? = null,
 )
 
 /** A question for Story Bank drills. */
@@ -39,6 +41,9 @@ data class BehavioralQuestion(val question: String, val competencies: List<Strin
 
 /** Stable reference to an exercise: "<lessonId>#<index>". Used by the review deck. */
 fun exerciseRef(lessonId: String, index: Int) = "$lessonId#$index"
+
+/** The review-deck ref of each exercise in this lesson, in order. */
+fun Lesson.exerciseRefs(): List<String> = refs ?: exercises.indices.map { exerciseRef(id, it) }
 
 @Serializable
 sealed interface Exercise {

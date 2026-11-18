@@ -4,6 +4,7 @@ import android.content.res.AssetManager
 import com.uptimeprep.app.content.BehavioralQuestion
 import com.uptimeprep.app.content.ContentParser
 import com.uptimeprep.app.content.Exercise
+import com.uptimeprep.app.content.MixedTrack
 import com.uptimeprep.app.content.Track
 import com.uptimeprep.app.engine.sessionItems
 import kotlinx.serialization.builtins.ListSerializer
@@ -31,7 +32,7 @@ class ContentRepository(
                 ListSerializer(BehavioralQuestion.serializer()),
                 assets.open("behavioral_questions.json").bufferedReader().use { it.readText() },
             )
-            return ContentRepository(tracks, questions)
+            return ContentRepository(tracks + MixedTrack.from(tracks), questions)
         }
     }
 }

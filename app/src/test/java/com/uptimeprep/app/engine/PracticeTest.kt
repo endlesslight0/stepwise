@@ -45,4 +45,10 @@ class PracticeTest {
 
         assertEquals(listOf("c#1", "c#2"), queue.map { it.ref })
     }
+
+    @Test fun `an exercise reachable from two completed lessons is served once`() {
+        val pool = listOf(choice("a#1"), choice("a#1"), choice("a#2"))
+
+        assertEquals(listOf("a#1", "a#2"), Practice.queue(emptyList(), pool, random = Random(1)).map { it.ref }.sorted())
+    }
 }

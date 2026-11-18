@@ -22,6 +22,7 @@ object Practice {
         val picked = due.withoutKinds(disabled).shuffled(random).take(SIZE)
         val pickedRefs = picked.map { it.ref }.toSet()
         val topUp = pool.withoutKinds(disabled)
+            .distinctBy { it.ref } // the mixed track borrows exercises from the other tracks
             .filter { it.ref !in pickedRefs && it.exercise !is OpenAnswer }
             .shuffled(random)
             .take(SIZE - picked.size)

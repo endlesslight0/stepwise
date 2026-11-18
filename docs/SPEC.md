@@ -18,6 +18,10 @@ including the behavioral round.
 
 - **Home / path:** tracks listed as cards; each track is a vertical path of units →
   lessons. Lessons unlock in order within a track; tracks are independent.
+- **Mixed track:** the last track reshuffles every exercise of every other track into
+  interleaved lessons of 7–8 (each track spread evenly through the sequence), like a real
+  interview loop. Generated in code with a fixed seed, so lessons are stable; exercises
+  keep their original refs, so the review deck sees one card per exercise.
 - **Lesson:** ~6–10 exercises. Wrong answers cost a heart (charged immediately, so
   closing the app doesn't undo it) and are re-queued at the end of the lesson (must be
   answered correctly to finish). Back asks before quitting a lesson. Feedback banner after each
@@ -54,7 +58,8 @@ input.
 2. `LessonSession` — answer flow, mistake re-queue, hearts, completion result; which
    exercises a lesson plays given switched-off kinds (`playableItems`).
 3. `Progress` reducers — XP, daily goal, streaks, hearts refill, unlocks, review deck.
-4. Content validation — every bundled track JSON parses and is internally consistent.
+4. Content validation — every bundled track JSON parses and is internally consistent;
+   `MixedTrack.from` covers every exercise once, interleaves tracks, and is deterministic.
 5. `Practice.queue` — practice-session selection (due first, top-up rules, switched-off kinds).
 6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
    real activity and play a lesson end to end, plus checks for dark-mode legibility, back

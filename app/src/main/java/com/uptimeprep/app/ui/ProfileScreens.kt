@@ -325,7 +325,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel) {
                     Text("Progress", style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(onClick = { confirmReset = true }) { Text("Reset all progress", color = Bad) }
                     Text(
-                        "Uptime ${BuildConfig.VERSION_NAME} · ${vm.content.tracks.sumOf { t -> t.lessons.sumOf { it.exercises.size } }} exercises in ${vm.content.tracks.size} tracks",
+                        "Uptime ${BuildConfig.VERSION_NAME} · ${vm.content.refs.size} exercises in ${vm.content.tracks.size} tracks",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

@@ -25,7 +25,9 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
 
 - `content/` — track model (kotlinx.serialization, `type` discriminator), parser,
   `ContentValidator`. Content is JSON in `app/src/main/assets/tracks/NN_<id>.json`;
-  drill questions in `assets/behavioral_questions.json`.
+  drill questions in `assets/behavioral_questions.json`. The Mixed track is not JSON:
+  `MixedTrack.from` builds it from the others at load (fixed seed; borrowed exercises keep
+  their refs via `Lesson.refs`).
 - `engine/` — pure Kotlin, no Android deps: `AnswerChecker`, `LessonSession`
   (immutable session state machine), `Progress` (XP, streak, hearts, Leitner review deck),
   `Practice` (practice-session selection).
