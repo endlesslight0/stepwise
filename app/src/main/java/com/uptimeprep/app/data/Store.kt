@@ -1,6 +1,7 @@
 package com.uptimeprep.app.data
 
 import android.content.Context
+import com.uptimeprep.app.content.ExerciseKind
 import com.uptimeprep.app.engine.Progress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -14,7 +15,10 @@ import java.io.File
 @Serializable
 data class Settings(
     val dailyGoalXp: Int = 30,
+    /** False means unlimited hearts. */
     val heartsEnabled: Boolean = true,
+    /** Exercise kinds left out of lessons and practice. */
+    val disabledKinds: Set<ExerciseKind> = emptySet(),
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 19,
 )

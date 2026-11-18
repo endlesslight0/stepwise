@@ -1,6 +1,8 @@
 package com.uptimeprep.app.engine
 
 import com.uptimeprep.app.content.Choice
+import com.uptimeprep.app.content.ExerciseKind
+import com.uptimeprep.app.content.Fill
 import com.uptimeprep.app.content.OpenAnswer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -15,7 +17,7 @@ class PracticeTest {
         val due = (1..3).map { choice("due#$it") }
         val pool = (1..20).map { choice("pool#$it") }
 
-        val queue = Practice.queue(due, pool, Random(1))
+        val queue = Practice.queue(due, pool, random = Random(1))
 
         assertEquals(Practice.SIZE, queue.size)
         assertEquals(due.toSet(), queue.take(3).toSet())
@@ -26,11 +28,21 @@ class PracticeTest {
         val due = listOf(choice("a#1"))
         val pool = listOf(choice("a#1"), open("a#2"), choice("a#3"))
 
-        assertEquals(listOf("a#1", "a#3"), Practice.queue(due, pool, Random(1)).map { it.ref })
+        assertEquals(listOf("a#1", "a#3"), Practice.queue(due, pool, random = Random(1)).map { it.ref })
     }
 
     @Test fun `at most SIZE due cards are served at once`() {
         val due = (1..25).map { choice("due#$it") }
-        assertEquals(Practice.SIZE, Practice.queue(due, emptyList(), Random(1)).size)
+        assertEquals(Practice.SIZE, Practice.queue(due, emptyList(), random = Random(1)).size)
+    }
+
+    @Test fun `disabled kinds are left out of due cards and top-up`() {
+        val fill = SessionItem("f#1", Fill("___", listOf("a", "b"), 0, "e"))
+        val due = listOf(fill, choice("c#1"))
+        val pool = listOf(SessionItem("f#2", Fill("___", listOf("a", "b"), 0, "e")), choice("c#2"))
+
+        val queue = Practice.queue(due, pool, disabled = setOf(ExerciseKind.Fill), random = Random(1))
+
+        assertEquals(listOf("c#1", "c#2"), queue.map { it.ref })
     }
 }

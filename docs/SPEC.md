@@ -23,9 +23,11 @@ including the behavioral round.
   answer with an explanation.
 - **Exercise kinds:** single choice, multi-select, fill-the-blank, build-a-command
   (token bank with distractors), order-the-steps, match pairs, categorize, open answer
-  (rubric self-check or AI feedback).
+  (rubric self-check or AI feedback). Each kind can be switched off in Settings; lessons
+  and practice skip switched-off kinds, and a lesson with no exercise of an enabled kind
+  plays in full so it can always be completed.
 - **Gamification:** XP per lesson (+accuracy bonus), daily XP goal, day streak,
-  hearts (5, refill 1 per 30 min, can be disabled), per-lesson completion.
+  hearts (5, refill 1 per 30 min; "Unlimited hearts" setting turns them off), per-lesson completion.
 - **Practice (review):** every missed exercise — including in quit or out-of-hearts
   lessons — enters a Leitner review deck, due the same day. A Practice session serves up
   to 10 due cards, topped up with exercises from completed lessons (no open answers), so
@@ -46,10 +48,11 @@ input.
 ## Test seams (TDD)
 
 1. `AnswerChecker.check(exercise, response)` — grading per exercise kind.
-2. `LessonSession` — answer flow, mistake re-queue, hearts, completion result.
+2. `LessonSession` — answer flow, mistake re-queue, hearts, completion result; which
+   exercises a lesson plays given switched-off kinds (`playableItems`).
 3. `Progress` reducers — XP, daily goal, streaks, hearts refill, unlocks, review deck.
 4. Content validation — every bundled track JSON parses and is internally consistent.
-5. `Practice.queue` — practice-session selection (due first, top-up rules).
+5. `Practice.queue` — practice-session selection (due first, top-up rules, switched-off kinds).
 6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
    real activity and play a lesson end to end, plus a dark-mode legibility check. They give
    a runtime check without a device or emulator. Manual end-to-end runs use a device or

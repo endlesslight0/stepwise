@@ -1,6 +1,9 @@
 package com.uptimeprep.app.engine
 
 import com.uptimeprep.app.content.Choice
+import com.uptimeprep.app.content.ExerciseKind
+import com.uptimeprep.app.content.Lesson
+import com.uptimeprep.app.content.OpenAnswer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -90,5 +93,22 @@ class LessonSessionTest {
     @Test fun `mistakes so far are available before the session ends`() {
         val s = LessonSession.start(listOf(q(0), q(1)), hearts = 5).submit(wrong).advance()
         assertEquals(listOf("l1#0"), s.result().mistakes)
+    }
+
+    private val mixed = Lesson(
+        "l2", "Mixed",
+        listOf(Choice("C", listOf("a", "b"), 0, "e"), OpenAnswer("O", listOf("x"), "m"), Choice("C2", listOf("a", "b"), 1, "e")),
+    )
+
+    @Test fun `a lesson plays only exercises of enabled kinds, keeping their refs`() {
+        val items = mixed.playableItems(disabled = setOf(ExerciseKind.Open))
+
+        assertEquals(listOf("l2#0", "l2#2"), items.map { it.ref })
+    }
+
+    @Test fun `a lesson with no exercise of an enabled kind plays in full`() {
+        val items = mixed.playableItems(disabled = setOf(ExerciseKind.Choice, ExerciseKind.Open))
+
+        assertEquals(listOf("l2#0", "l2#1", "l2#2"), items.map { it.ref })
     }
 }

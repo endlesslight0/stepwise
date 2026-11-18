@@ -10,6 +10,7 @@ import com.uptimeprep.app.ai.AnswerFeedback
 import com.uptimeprep.app.ai.Coach
 import com.uptimeprep.app.ai.StoryFeedback
 import com.uptimeprep.app.content.BehavioralQuestion
+import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.data.AppStore
 import com.uptimeprep.app.data.ContentRepository
@@ -23,7 +24,9 @@ import com.uptimeprep.app.engine.Progress
 import com.uptimeprep.app.engine.Response
 import com.uptimeprep.app.engine.SessionItem
 import com.uptimeprep.app.engine.SessionStatus
+import com.uptimeprep.app.engine.playableItems
 import com.uptimeprep.app.engine.sessionItems
+import com.uptimeprep.app.engine.withoutKinds
 import com.uptimeprep.app.reminder.Reminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -137,8 +140,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val lesson = content.trackOfLesson(lessonId)?.lessons?.first { it.id == lessonId } ?: return
         val state = _state.value
         val hearts = if (state.settings.heartsEnabled) state.hearts else null
-        begin(ActiveSession(SessionKind.Lesson, lesson.title, lesson.id, LessonSession.start(lesson.sessionItems(), hearts)))
+        begin(ActiveSession(SessionKind.Lesson, lesson.title, lesson.id, LessonSession.start(lessonItems(lesson), hearts)))
     }
+
+    /** The exercises [lesson] plays with the learner's enabled exercise kinds. */
+    fun lessonItems(lesson: Lesson): List<SessionItem> = lesson.playableItems(_state.value.settings.disabledKinds)
+
+    /** Due review cards of enabled kinds. */
+    fun dueReviewCount(): Int = dueItems().withoutKinds(_state.value.settings.disabledKinds).size
 
     fun practiceItemCount(): Int = buildPractice().size
 
@@ -150,9 +159,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun buildPractice(): List<SessionItem> {
         val state = _state.value
-        val due = state.progress.dueReviews(state.today).mapNotNull { ref -> content.exercise(ref)?.let { SessionItem(ref, it) } }
         val pool = content.tracks.flatMap { it.lessons }.filter { state.progress.isCompleted(it.id) }.flatMap { it.sessionItems() }
-        return Practice.queue(due, pool)
+        return Practice.queue(dueItems(), pool, state.settings.disabledKinds)
+    }
+
+    private fun dueItems(): List<SessionItem> {
+        val state = _state.value
+        return state.progress.dueReviews(state.today).mapNotNull { ref -> content.exercise(ref)?.let { SessionItem(ref, it) } }
     }
 
     private fun begin(active: ActiveSession) =

@@ -76,6 +76,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.uptimeprep.app.BuildConfig
 import com.uptimeprep.app.ai.Coach
+import com.uptimeprep.app.content.ExerciseKind
 import com.uptimeprep.app.ui.theme.Bad
 import com.uptimeprep.app.ui.theme.Flame
 import com.uptimeprep.app.ui.theme.Gold
@@ -251,9 +252,25 @@ fun SettingsScreen(state: UiState, vm: AppViewModel) {
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SettingSwitch("Hearts", "Wrong answers cost a heart; hearts refill over time.", s.heartsEnabled) { on ->
-                        vm.updateSettings { it.copy(heartsEnabled = on) }
+                    Text("Exercise types", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Switched-off types are skipped in lessons and practice. A lesson made only of switched-off types plays in full.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ExerciseKind.entries.forEach { kind ->
+                        SettingSwitch(kind.title(), kind.description(), kind !in s.disabledKinds) { on ->
+                            vm.updateSettings { it.copy(disabledKinds = if (on) it.disabledKinds - kind else it.disabledKinds + kind) }
+                        }
                     }
+                }
+            }
+            SectionCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SettingSwitch(
+                        "Unlimited hearts",
+                        if (s.heartsEnabled) "Off: wrong answers cost a heart; hearts refill over time." else "On: mistakes never cost a heart.",
+                        !s.heartsEnabled,
+                    ) { unlimited -> vm.updateSettings { it.copy(heartsEnabled = !unlimited) } }
                     HorizontalDivider()
                     SettingSwitch("Daily reminder", "Notify me if I haven't hit my goal.", s.reminderEnabled) { on ->
                         if (on && Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

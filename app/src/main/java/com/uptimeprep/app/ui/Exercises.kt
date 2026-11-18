@@ -53,6 +53,7 @@ import com.uptimeprep.app.content.Build
 import com.uptimeprep.app.content.Categorize
 import com.uptimeprep.app.content.Choice
 import com.uptimeprep.app.content.Exercise
+import com.uptimeprep.app.content.ExerciseKind
 import com.uptimeprep.app.content.Fill
 import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
@@ -72,6 +73,29 @@ fun Exercise.instruction(): String = when (this) {
     is Match -> "Tap the matching pairs"
     is Categorize -> "Sort each item"
     is OpenAnswer -> "Interview question"
+}
+
+/** Settings name and one-line description of an exercise kind. */
+fun ExerciseKind.title(): String = when (this) {
+    ExerciseKind.Choice -> "Single choice"
+    ExerciseKind.Multi -> "Select all"
+    ExerciseKind.Fill -> "Fill the blank"
+    ExerciseKind.Build -> "Build a command"
+    ExerciseKind.Order -> "Order the steps"
+    ExerciseKind.Match -> "Match pairs"
+    ExerciseKind.Categorize -> "Sort into categories"
+    ExerciseKind.Open -> "Interview questions"
+}
+
+fun ExerciseKind.description(): String = when (this) {
+    ExerciseKind.Choice -> "Pick the one correct answer."
+    ExerciseKind.Multi -> "Pick every correct answer."
+    ExerciseKind.Fill -> "Complete a sentence with the right term."
+    ExerciseKind.Build -> "Assemble a command from tokens."
+    ExerciseKind.Order -> "Put a procedure's steps in order."
+    ExerciseKind.Match -> "Pair terms with their meanings."
+    ExerciseKind.Categorize -> "Sort items into groups."
+    ExerciseKind.Open -> "Answer as in an interview, then check the rubric."
 }
 
 /** Human-readable correct answer for the feedback panel. */

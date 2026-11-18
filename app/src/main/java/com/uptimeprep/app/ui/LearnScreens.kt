@@ -81,7 +81,7 @@ fun StatsBar(state: UiState) {
 @Composable
 fun LearnScreen(state: UiState, vm: AppViewModel) {
     val p = state.progress
-    val due = p.dueReviews(state.today).size
+    val due = vm.dueReviewCount()
     val practiceCount = vm.practiceItemCount()
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -221,7 +221,7 @@ fun TrackScreen(trackId: String, state: UiState, vm: AppViewModel) {
             Column(Modifier.padding(horizontal = ScreenPadding).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(lesson.title, style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    if (unlocked) "${lesson.exercises.size} exercises · up to ${lesson.exercises.size + LessonSession.PERFECT_BONUS_XP} XP"
+                    if (unlocked) vm.lessonItems(lesson).size.let { n -> "$n exercises · up to ${n + LessonSession.PERFECT_BONUS_XP} XP" }
                     else "Complete the previous lesson to unlock this one.",
                     style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

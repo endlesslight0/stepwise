@@ -1,12 +1,19 @@
 package com.uptimeprep.app.engine
 
 import com.uptimeprep.app.content.Exercise
+import com.uptimeprep.app.content.ExerciseKind
 import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.exerciseRef
+import com.uptimeprep.app.content.kind
 
 data class SessionItem(val ref: String, val exercise: Exercise)
 
 fun Lesson.sessionItems(): List<SessionItem> = exercises.mapIndexed { i, ex -> SessionItem(exerciseRef(id, i), ex) }
+
+fun List<SessionItem>.withoutKinds(disabled: Set<ExerciseKind>): List<SessionItem> = filter { it.exercise.kind !in disabled }
+
+/** The exercises a lesson plays with [disabled] kinds left out; in full if that would leave none. */
+fun Lesson.playableItems(disabled: Set<ExerciseKind>): List<SessionItem> = sessionItems().let { all -> all.withoutKinds(disabled).ifEmpty { all } }
 
 data class Feedback(val correct: Boolean, val item: SessionItem)
 

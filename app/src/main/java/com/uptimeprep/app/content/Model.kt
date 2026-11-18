@@ -47,6 +47,21 @@ sealed interface Exercise {
     val explain: String
 }
 
+/** The kinds of exercise, which the learner can switch on and off in Settings. */
+enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open }
+
+val Exercise.kind: ExerciseKind
+    get() = when (this) {
+        is Choice -> ExerciseKind.Choice
+        is MultiChoice -> ExerciseKind.Multi
+        is Fill -> ExerciseKind.Fill
+        is Build -> ExerciseKind.Build
+        is Order -> ExerciseKind.Order
+        is Match -> ExerciseKind.Match
+        is Categorize -> ExerciseKind.Categorize
+        is OpenAnswer -> ExerciseKind.Open
+    }
+
 @Serializable
 @SerialName("choice")
 data class Choice(
