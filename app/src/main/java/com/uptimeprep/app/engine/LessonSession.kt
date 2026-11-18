@@ -40,7 +40,6 @@ data class LessonSession(
     private val attempts: Int,
     private val mistakes: List<String>,
     private val firstTryCorrect: List<String>,
-    private val startHearts: Int?,
     /** Hearts left, or null when hearts are disabled. */
     val hearts: Int?,
     /** Set between [submit] and [advance]. */
@@ -56,8 +55,6 @@ data class LessonSession(
 
     /** Identifies the exercise attempt on screen; unchanged between [submit] and [advance]. */
     val turn: Int get() = attempts - if (feedback != null) 1 else 0
-
-    val heartsSpent: Int get() = if (startHearts == null || hearts == null) 0 else startHearts - hearts
 
     val progress: Float get() = if (total == 0) 1f else (total - queue.size).toFloat() / total
 
@@ -93,7 +90,7 @@ data class LessonSession(
         fun start(items: List<SessionItem>, hearts: Int?) = LessonSession(
             queue = items, total = items.size, attempts = 0,
             mistakes = emptyList(), firstTryCorrect = emptyList(),
-            startHearts = hearts, hearts = hearts, feedback = null,
+            hearts = hearts, feedback = null,
         )
     }
 }

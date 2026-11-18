@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.uptimeprep.app.MainActivity
 import com.uptimeprep.app.content.Build
@@ -139,6 +140,29 @@ class AppFlowTest {
         rule.onNodeWithText(prompt).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val color = layouts.single().layoutInput.style.color
         assertTrue("prompt drawn in $color", color.luminance() > 0.5f)
+    }
+
+    @Test fun `system back during a lesson asks before quitting`() {
+        val lesson = startFirstLesson()
+        waitForText(lesson.exercises.first().instruction())
+
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText("Quit this session?")
+        tap("Keep learning")
+
+        rule.onNodeWithText(lesson.exercises.first().instruction()).assertIsDisplayed()
+    }
+
+    @Test fun `a story draft survives the screen being recreated`() {
+        waitForText("Learn")
+        tap("Stories")
+        waitForText("Story Bank")
+        tap("NEW STORY")
+        rule.onNodeWithText("Title", substring = true).performTextInput("Black Friday outage")
+
+        rule.activityRule.scenario.recreate()
+
+        waitForText("Black Friday outage")
     }
 
     @Test fun `story bank and profile tabs render`() {

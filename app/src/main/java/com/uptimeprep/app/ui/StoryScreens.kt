@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +65,8 @@ import com.uptimeprep.app.ui.theme.Gold
 import com.uptimeprep.app.ui.theme.Good
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 
 /** Competencies a senior candidate should have at least one story for. */
 private fun coreCompetencies(vm: AppViewModel): List<String> =
@@ -139,7 +142,7 @@ fun StoriesScreen(state: UiState, vm: AppViewModel) {
 @Composable
 fun StoryEditorScreen(storyId: String?, state: UiState, vm: AppViewModel) {
     val existing = state.saved.stories.firstOrNull { it.id == storyId }
-    var draft by remember(storyId) { mutableStateOf(existing ?: Story(id = "", title = "")) }
+    var draft by rememberSaveable(storyId, stateSaver = jsonSaver<Story>()) { mutableStateOf(existing ?: Story(id = "", title = "")) }
     var confirmDelete by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<StoryFeedback?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -275,12 +278,12 @@ private fun Stars(n: Int, onSelect: ((Int) -> Unit)? = null) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrillScreen(initial: BehavioralQuestion, state: UiState, vm: AppViewModel) {
-    var question by remember { mutableStateOf(initial) }
+    var question by rememberSaveable(stateSaver = jsonSaver<BehavioralQuestion>()) { mutableStateOf(initial) }
     var storyId by rememberSaveable { mutableStateOf<String?>(null) }
-    var remaining by remember { mutableLongStateOf(DRILL_MS) }
-    var running by remember { mutableStateOf(false) }
-    var rating by remember { mutableIntStateOf(0) }
-    var done by remember { mutableStateOf<Int?>(null) }
+    var remaining by rememberSaveable { mutableLongStateOf(DRILL_MS) }
+    var running by rememberSaveable { mutableStateOf(false) }
+    var rating by rememberSaveable { mutableIntStateOf(0) }
+    var done by rememberSaveable { mutableStateOf<Int?>(null) }
     var feedback by remember { mutableStateOf<StoryFeedback?>(null) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -401,3 +404,7 @@ fun DrillScreen(initial: BehavioralQuestion, state: UiState, vm: AppViewModel) {
 }
 
 private const val DRILL_MS = 2 * 60 * 1000L
+
+/** Saves a serializable value as JSON so it survives activity recreation and process death. */
+private inline fun <reified T> jsonSaver(): Saver<T, String> =
+    Saver(save = { Json.encodeToString(serializer<T>(), it) }, restore = { Json.decodeFromString(serializer<T>(), it) })

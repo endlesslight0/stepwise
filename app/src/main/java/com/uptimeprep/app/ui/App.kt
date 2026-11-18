@@ -55,7 +55,8 @@ private fun AppContent(vm: AppViewModel) {
         }
         return
     }
-    BackHandler(enabled = state.backStack.size > 1 || state.screen == Screen.Session) { vm.back() }
+    // Sessions handle back themselves (they ask before quitting).
+    BackHandler(enabled = state.backStack.size > 1 && state.screen != Screen.Session) { vm.back() }
 
     when (val screen = state.screen) {
         Screen.Session -> SessionScreen(state, vm)

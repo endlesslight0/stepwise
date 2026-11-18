@@ -37,7 +37,10 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -359,12 +362,12 @@ private fun OpenAnswerView(
     grade: suspend (OpenAnswer, String) -> Result<AnswerFeedback>,
     onResponse: (Response?) -> Unit,
 ) {
-    var answer by remember { mutableStateOf("") }
-    var revealed by remember { mutableStateOf(false) }
+    var answer by rememberSaveable { mutableStateOf("") }
+    var revealed by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<AnswerFeedback?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    val covered = remember { mutableStateListOf<Int>() }
+    val covered = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf<Int>() }
     val scope = rememberCoroutineScope()
     fun report() = onResponse(if (revealed) Response.Covered(covered.toSet()) else null)
 

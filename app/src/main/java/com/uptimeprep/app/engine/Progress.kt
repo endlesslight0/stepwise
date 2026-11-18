@@ -57,14 +57,21 @@ data class Progress(
     fun recordMistakes(refs: List<String>, today: LocalDate): Progress =
         copy(review = review + refs.associateWith { ReviewCard(box = 0, due = today.toString()) })
 
-    /** A review (practice) session: promotes cards answered first time, resets missed ones, earns a heart. */
+    /** A wrong answer in a lesson is charged straight away, so leaving the app can't dodge it. */
+    fun recordLessonMiss(ref: String, today: LocalDate, nowMillis: Long, costsHeart: Boolean): Progress =
+        (if (costsHeart) spendHearts(1, nowMillis) else this).recordMistakes(listOf(ref), today)
+
+    /**
+     * A review (practice) session: promotes due cards answered first time, resets missed ones, earns
+     * a heart. Cards that come up before they're due (as practice top-up) keep their schedule.
+     */
     fun completeReview(result: SessionResult, today: LocalDate, nowMillis: Long): Progress {
         val deck = review.toMutableMap()
         for (ref in result.firstTryCorrect) {
             val card = deck[ref] ?: continue
-            val box = card.box + 1
-            if (box >= REVIEW_INTERVAL_DAYS.size) deck.remove(ref)
-            else deck[ref] = ReviewCard(box, today.plusDays(REVIEW_INTERVAL_DAYS[box].toLong()).toString())
+            if (LocalDate.parse(card.due) > today) continue
+            if (card.box >= REVIEW_INTERVAL_DAYS.size) deck.remove(ref)
+            else deck[ref] = ReviewCard(card.box + 1, today.plusDays(REVIEW_INTERVAL_DAYS[card.box].toLong()).toString())
         }
         for (ref in result.mistakes) {
             deck[ref] = ReviewCard(0, today.plusDays(REVIEW_INTERVAL_DAYS[0].toLong()).toString())
@@ -119,7 +126,7 @@ data class Progress(
         const val MAX_HEARTS = 5
         const val DRILL_XP = 5
         const val HEART_REFILL_MS = 30 * 60 * 1000L
-        /** Days until next review, indexed by Leitner box. Passing the last box graduates a card. */
+        /** Days until next review after passing a card in each Leitner box; passing once more graduates it. */
         val REVIEW_INTERVAL_DAYS = listOf(1, 3, 7, 16, 35)
     }
 }

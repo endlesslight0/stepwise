@@ -1,5 +1,6 @@
 package com.uptimeprep.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -77,6 +78,7 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
     val feedback = session.feedback
     var pending by remember(item.ref, session.turn) { mutableStateOf<Response?>(null) }
     var confirmQuit by remember { mutableStateOf(false) }
+    BackHandler { confirmQuit = true }
     val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(feedback) {

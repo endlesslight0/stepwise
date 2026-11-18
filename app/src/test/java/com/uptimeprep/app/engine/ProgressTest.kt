@@ -81,13 +81,33 @@ class ProgressTest {
         assertEquals(listOf("a#2", "a#5"), p.dueReviews(today))
     }
 
-    @Test fun `a correct review pushes the card out by the next interval`() {
-        val p = Progress().completeLesson("a", result(mistakes = listOf("a#2")), today)
-            .completeReview(result(firstTry = listOf("a#2")), today, nowMillis = 0L)
+    @Test fun `passing a card on its due day pushes it out by 1, 3, 7, 16, then 35 days`() {
+        var p = Progress().completeLesson("a", result(mistakes = listOf("a#2")), today)
+        var day = today
+        for (gap in listOf(1L, 3L, 7L, 16L, 35L)) {
+            p = p.completeReview(result(firstTry = listOf("a#2")), day, nowMillis = 0L)
+            assertEquals(emptyList<String>(), p.dueReviews(day.plusDays(gap - 1)))
+            day = day.plusDays(gap)
+            assertEquals(listOf("a#2"), p.dueReviews(day))
+        }
+    }
 
-        assertEquals(emptyList<String>(), p.dueReviews(today))
-        assertEquals(emptyList<String>(), p.dueReviews(today.plusDays(Progress.REVIEW_INTERVAL_DAYS[1] - 1L)))
-        assertEquals(listOf("a#2"), p.dueReviews(today.plusDays(Progress.REVIEW_INTERVAL_DAYS[1].toLong())))
+    @Test fun `a card that is not due yet is not promoted when it comes up in practice`() {
+        val p = Progress().completeLesson("a", result(mistakes = listOf("a#2")), today)
+            .completeReview(result(firstTry = listOf("a#2")), today, 0L)
+        val card = p.review.getValue("a#2")
+
+        val again = p.completeReview(result(firstTry = listOf("a#2")), today, 0L)
+
+        assertEquals(card, again.review.getValue("a#2"))
+    }
+
+    @Test fun `a lesson miss costs a heart and enters the review deck at once`() {
+        val p = Progress().recordLessonMiss("a#3", today, nowMillis = 0L, costsHeart = true)
+
+        assertEquals(Progress.MAX_HEARTS - 1, p.heartsAt(0L))
+        assertEquals(listOf("a#3"), p.dueReviews(today))
+        assertEquals(Progress.MAX_HEARTS, Progress().recordLessonMiss("a#3", today, 0L, costsHeart = false).heartsAt(0L))
     }
 
     @Test fun `a missed review resets the card to tomorrow`() {
@@ -107,6 +127,8 @@ class ProgressTest {
             p = p.completeReview(result(firstTry = listOf("a#2")), day, 0L)
             day = day.plusDays(60)
         }
+        assertEquals(1, p.reviewDeckSize)
+        p = p.completeReview(result(firstTry = listOf("a#2")), day, 0L)
         assertEquals(0, p.reviewDeckSize)
     }
 

@@ -18,8 +18,9 @@ including the behavioral round.
 
 - **Home / path:** tracks listed as cards; each track is a vertical path of units →
   lessons. Lessons unlock in order within a track; tracks are independent.
-- **Lesson:** ~6–10 exercises. Wrong answers cost a heart and are re-queued at the end
-  of the lesson (must be answered correctly to finish). Feedback banner after each
+- **Lesson:** ~6–10 exercises. Wrong answers cost a heart (charged immediately, so
+  closing the app doesn't undo it) and are re-queued at the end of the lesson (must be
+  answered correctly to finish). Back asks before quitting a lesson. Feedback banner after each
   answer with an explanation.
 - **Exercise kinds:** single choice, multi-select, fill-the-blank, build-a-command
   (token bank with distractors), order-the-steps, match pairs, categorize, open answer
@@ -31,8 +32,9 @@ including the behavioral round.
 - **Practice (review):** every missed exercise — including in quit or out-of-hearts
   lessons — enters a Leitner review deck, due the same day. A Practice session serves up
   to 10 due cards, topped up with exercises from completed lessons (no open answers), so
-  practice is always available once a lesson is done. Passing a card moves it out by
-  1, 3, 7, 16, then 35 days; passing the last box graduates it. Practice never costs
+  practice is always available once a lesson is done. Passing a due card moves it out by
+  1, 3, 7, 16, then 35 days; passing it once more graduates it. Cards served early (as
+  top-up) keep their schedule. Practice never costs
   hearts and earns one back, so practising is how hearts refill.
 - **Story Bank:** create/edit STAR stories tagged with competencies; a drill picks a
   behavioral question, runs a timer, and asks you to pick & rehearse a story, then
@@ -54,8 +56,12 @@ input.
 4. Content validation — every bundled track JSON parses and is internally consistent.
 5. `Practice.queue` — practice-session selection (due first, top-up rules, switched-off kinds).
 6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
-   real activity and play a lesson end to end, plus a dark-mode legibility check. They give
+   real activity and play a lesson end to end, plus checks for dark-mode legibility, back
+   asking before quitting a lesson, and drafts surviving activity recreation. They give
    a runtime check without a device or emulator. Manual end-to-end runs use a device or
    Waydroid (see AGENTS.md).
 
-The Claude client and persistence adapters are verified by building and running the app.
+7. `AppStore` — save/load round-trip; an unreadable state file is set aside, never
+   overwritten; unknown saved values from other app versions are dropped, not fatal.
+
+The Claude client is verified by building and running the app.

@@ -123,10 +123,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Returns false when there is nowhere to go back to (let the system handle it). */
     fun back(): Boolean {
         val s = _state.value
-        if (s.screen == Screen.Session) {
-            quitSession()
-            return true
-        }
         if (s.backStack.size <= 1) return false
         _state.update { it.copy(backStack = it.backStack.dropLast(1)) }
         return true
@@ -171,9 +167,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun begin(active: ActiveSession) =
         _state.update { it.copy(active = active, backStack = it.backStack + Screen.Session) }
 
-    fun submit(response: Response) = _state.update { state ->
-        val active = state.active ?: return@update state
-        state.copy(active = active.copy(session = active.session.submit(response)))
+    fun submit(response: Response) {
+        val state = _state.value
+        val active = state.active ?: return
+        val session = active.session.submit(response)
+        _state.update { it.copy(active = active.copy(session = session)) }
+        val feedback = session.feedback
+        if (active.kind == SessionKind.Lesson && feedback != null && !feedback.correct) {
+            val ref = feedback.item.ref
+            persist { it.recordLessonMiss(ref, state.today, System.currentTimeMillis(), costsHeart = state.settings.heartsEnabled) }
+        }
     }
 
     fun advance() {
@@ -185,7 +188,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Leaving early earns nothing, but spent hearts stay spent and misses still go to the review deck. */
+    /** Leaving early earns nothing; lesson misses were already charged as they happened. */
     fun quitSession() {
         val active = _state.value.active ?: return
         persist { it.recordUnfinished(active, _state.value.today) }
@@ -193,7 +196,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun Progress.recordUnfinished(active: ActiveSession, today: LocalDate): Progress =
-        spendHearts(active.session.heartsSpent, System.currentTimeMillis()).recordMistakes(active.session.result().mistakes, today)
+        recordMistakes(active.session.result().mistakes, today)
 
     private fun finish(active: ActiveSession) {
         val state = _state.value
@@ -205,7 +208,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val before = state.progress
         val after = when {
             outOfHearts -> before.recordUnfinished(active, today)
-            active.kind == SessionKind.Lesson -> before.spendHearts(session.heartsSpent, now).completeLesson(active.lessonId!!, result, today)
+            active.kind == SessionKind.Lesson -> before.completeLesson(active.lessonId!!, result, today)
             else -> before.completeReview(result, today, now)
         }
         val goal = state.settings.dailyGoalXp

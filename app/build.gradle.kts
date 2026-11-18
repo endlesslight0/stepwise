@@ -22,8 +22,8 @@ android {
         applicationId = "com.uptimeprep.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     signingConfigs {
@@ -81,6 +81,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.anthropic:anthropic-java:3.2.0")
+    // The SDK pins Jackson 2.19.4, which has known advisories; align every Jackson module on a fixed release.
+    implementation(platform("com.fasterxml.jackson:jackson-bom:2.21.8"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")

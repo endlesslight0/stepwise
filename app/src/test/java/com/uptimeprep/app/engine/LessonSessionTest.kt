@@ -82,14 +82,6 @@ class LessonSessionTest {
         assertEquals(s0.turn + 1, next.turn)
     }
 
-    @Test fun `hearts spent counts every miss, and nothing when hearts are off`() {
-        var s = LessonSession.start(listOf(q(0), q(1)), hearts = 5)
-        s = s.submit(wrong).advance().submit(wrong).advance()
-        assertEquals(2, s.heartsSpent)
-
-        assertEquals(0, LessonSession.start(listOf(q(0)), hearts = null).submit(wrong).advance().heartsSpent)
-    }
-
     @Test fun `mistakes so far are available before the session ends`() {
         val s = LessonSession.start(listOf(q(0), q(1)), hearts = 5).submit(wrong).advance()
         assertEquals(listOf("l1#0"), s.result().mistakes)
