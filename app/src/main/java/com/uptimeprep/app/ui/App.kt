@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +42,12 @@ private val Tabs = listOf(
 
 @Composable
 fun UptimeApp(vm: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
+    // Provides the background colour and onBackground content colour to screens drawn outside the Scaffold.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { AppContent(vm) }
+}
+
+@Composable
+private fun AppContent(vm: AppViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
     if (!state.loaded) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {

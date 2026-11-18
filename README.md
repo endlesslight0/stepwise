@@ -21,8 +21,8 @@ interviews — technical rounds and the behavioral round.
 
 ## Install on your phone
 
-1. Copy `dist/uptime-1.0.0.apk` to the phone (USB, cloud drive, or
-   `adb install dist/uptime-1.0.0.apk`).
+1. Copy `dist/uptime-1.0.1.apk` to the phone (USB, cloud drive, or
+   `adb install dist/uptime-1.0.1.apk`).
 2. Open it from *My Files*; allow "Install unknown apps" for that source when asked.
 
 ## Develop

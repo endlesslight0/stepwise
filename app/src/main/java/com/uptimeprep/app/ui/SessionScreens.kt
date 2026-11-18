@@ -160,7 +160,7 @@ private fun FeedbackPanel(correct: Boolean, exercise: Exercise, onContinue: () -
                 Text(exercise.correctAnswerText(), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(6.dp))
             }
-            if (exercise.explain.isNotBlank()) Text(exercise.explain, style = MaterialTheme.typography.bodyMedium)
+            if (exercise.explain.isNotBlank()) Text(richText(exercise.explain), style = MaterialTheme.typography.bodyMedium)
             if (!correct) {
                 Spacer(Modifier.height(6.dp))
                 Text("You'll see this one again at the end.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

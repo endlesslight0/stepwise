@@ -42,6 +42,26 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
   `every bundled track parses and passes validation` test catches authoring errors.
   Exercise refs are `<lessonId>#<index>`; reordering exercises resets review cards.
 - Game rules change in `engine/` with a test first (seams listed in `docs/SPEC.md`).
-- `ui/AppFlowTest` (Robolectric) is the automated runtime
-  check. It clicks via `SemanticsActions.OnClick` because Robolectric touch injection
-  misses bottom sheets.
+- `ui/AppFlowTest` (Robolectric) is the automated runtime check. It clicks via
+  `SemanticsActions.OnClick` because Robolectric touch injection misses bottom sheets.
+  It runs in light mode by default; add `@Config(qualifiers = "+night")` for dark-mode checks.
+
+## Running on Android (Waydroid)
+
+Any device or emulator works with adb. On Linux hosts where the Android emulator won't run
+(it can hang under KVM on some kernels), Waydroid (Android 13, x86_64) runs the app. adb over TCP:
+
+```sh
+waydroid status                                   # session must be RUNNING; note the IP
+# one-off: authorise this host's adb key (Android's system uid maps to the host user)
+cp ~/.android/adbkey.pub ~/.local/share/waydroid/data/misc/adb/adb_keys
+adb connect <waydroid-ip>:5555
+adb -s <waydroid-ip>:5555 shell wm size 1080x2340 && adb -s <waydroid-ip>:5555 shell wm density 450  # phone-shaped
+adb -s <waydroid-ip>:5555 install -r app/build/outputs/apk/release/app-release.apk
+adb -s <waydroid-ip>:5555 shell am start -n com.uptimeprep.app/.MainActivity
+adb -s <waydroid-ip>:5555 exec-out screencap -p > shot.png
+```
+
+`uiautomator dump` exposes Compose text with bounds, so screens can be driven with
+`input tap`. Waydroid follows the system dark theme — check screens there in dark mode.
+Undo the screen override with `wm size reset; wm density reset`.

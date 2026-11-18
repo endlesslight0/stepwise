@@ -116,17 +116,7 @@ fun ExerciseView(
 
 @Composable
 private fun PromptText(prompt: String) {
-    // Inline `code` spans render in monospace.
-    val parts = prompt.split('`')
-    Text(
-        buildAnnotatedString {
-            parts.forEachIndexed { i, part ->
-                if (i % 2 == 1) withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = MaterialTheme.colorScheme.surfaceVariant)) { append(part) }
-                else append(part)
-            }
-        },
-        style = MaterialTheme.typography.titleLarge,
-    )
+    Text(richText(prompt), style = MaterialTheme.typography.titleLarge)
 }
 
 @Composable
@@ -431,7 +421,7 @@ private fun OpenAnswerView(
             TextButton(onClick = { showModel = !showModel }) { Text(if (showModel) "Hide model answer" else "Show model answer") }
             AnimatedVisibility(showModel) {
                 Text(
-                    ex.modelAnswer,
+                    richText(ex.modelAnswer),
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )

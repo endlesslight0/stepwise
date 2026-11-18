@@ -51,7 +51,8 @@ input.
 4. Content validation — every bundled track JSON parses and is internally consistent.
 5. `Practice.queue` — practice-session selection (due first, top-up rules).
 6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
-   real activity and play a lesson end to end. They give a runtime
-   check without a device or emulator.
+   real activity and play a lesson end to end, plus a dark-mode legibility check. They give
+   a runtime check without a device or emulator. Manual end-to-end runs use a device or
+   Waydroid (see AGENTS.md).
 
 The Claude client and persistence adapters are verified by building and running the app.

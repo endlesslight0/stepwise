@@ -44,7 +44,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uptimeprep.app.ui.theme.Flame
@@ -195,4 +201,25 @@ val Gap = Arrangement.spacedBy(12.dp)
 fun formatDuration(ms: Long): String {
     val totalSec = (ms / 1000).coerceAtLeast(0)
     return "%d:%02d".format(totalSec / 60, totalSec % 60)
+}
+
+private val InlineMarkup = Regex("`([^`]+)`|\\*([^*\\s][^*]*)\\*")
+
+/** Content text with inline `code` (monospace) and *emphasis* (italic) spans. */
+@Composable
+fun richText(text: String): AnnotatedString {
+    val codeBackground = MaterialTheme.colorScheme.surfaceVariant
+    return remember(text, codeBackground) {
+        buildAnnotatedString {
+            var at = 0
+            for (m in InlineMarkup.findAll(text)) {
+                append(text, at, m.range.first)
+                val (code, emphasis) = m.destructured
+                if (code.isNotEmpty()) withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBackground)) { append(code) }
+                else withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(emphasis) }
+                at = m.range.last + 1
+            }
+            append(text, at, text.length)
+        }
+    }
 }

@@ -1,6 +1,8 @@
 package com.uptimeprep.app.ui
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -20,11 +22,13 @@ import com.uptimeprep.app.content.Categorize
 import com.uptimeprep.app.content.Choice
 import com.uptimeprep.app.content.Exercise
 import com.uptimeprep.app.content.Fill
+import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.content.Order
 import com.uptimeprep.app.data.ContentRepository
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -80,7 +84,8 @@ class AppFlowTest {
         }
     }
 
-    @Test fun `learner completes the first Kubernetes lesson flawlessly`() {
+    /** Opens the first Kubernetes lesson from the home screen and starts it. */
+    private fun startFirstLesson(): Lesson {
         waitForText("Kubernetes & Containers")
         tap("Kubernetes & Containers")
         val lesson = content.tracks.first { it.id == "k8s" }.lessons.first()
@@ -89,6 +94,11 @@ class AppFlowTest {
         // The path's "START" bubble and the sheet's button share the label; the sheet's is last.
         rule.onAllNodesWithText("START").onLast().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
+        return lesson
+    }
+
+    @Test fun `learner completes the first Kubernetes lesson flawlessly`() {
+        val lesson = startFirstLesson()
 
         lesson.exercises.forEach { ex ->
             waitForText(ex.instruction())
@@ -104,13 +114,7 @@ class AppFlowTest {
     }
 
     @Test fun `a wrong answer shows the correction, costs a heart and the lesson can be quit`() {
-        waitForText("Kubernetes & Containers")
-        tap("Kubernetes & Containers")
-        val lesson = content.tracks.first { it.id == "k8s" }.lessons.first()
-        tap(lesson.title)
-        waitForText("exercises ·")
-        rule.onAllNodesWithText("START").onLast().performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
+        val lesson = startFirstLesson()
 
         val first = lesson.exercises.first() as Choice
         waitForText(first.instruction())
@@ -125,6 +129,16 @@ class AppFlowTest {
         waitForText("Quit this session?")
         tap("Quit")
         waitForText(lesson.title)
+    }
+
+    @Test @Config(qualifiers = "+night")
+    fun `lesson text is light on the dark background in dark mode`() {
+        val prompt = startFirstLesson().exercises.first().prompt
+        waitForText(prompt)
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText(prompt).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val color = layouts.single().layoutInput.style.color
+        assertTrue("prompt drawn in $color", color.luminance() > 0.5f)
     }
 
     @Test fun `story bank and profile tabs render`() {
