@@ -110,6 +110,30 @@ class ProgressTest {
         assertEquals(0, p.reviewDeckSize)
     }
 
+    @Test fun `a story drill earns XP and keeps the streak alive`() {
+        val p = Progress().completeLesson("a", result(), today.minusDays(1)).completeDrill(today)
+
+        assertEquals(5, p.xpOn(today))
+        assertEquals(15, p.totalXp)
+        assertEquals(2, p.streak(today))
+    }
+
+    @Test fun `mistakes from an unfinished lesson still enter the review deck without XP or completion`() {
+        val p = Progress().recordMistakes(listOf("a#1"), today)
+
+        assertEquals(listOf("a#1"), p.dueReviews(today))
+        assertEquals(0, p.totalXp)
+        assertFalse(p.isCompleted("a"))
+    }
+
+    @Test fun `missing a promoted card again sends it back to the first box`() {
+        val p = Progress().completeLesson("a", result(mistakes = listOf("a#1")), today)
+            .completeReview(result(firstTry = listOf("a#1")), today, 0L)
+            .recordMistakes(listOf("a#1"), today.plusDays(3))
+
+        assertEquals(ReviewCard(0, today.plusDays(3).toString()), p.review.getValue("a#1"))
+    }
+
     @Test fun `lessons unlock in order within a track`() {
         fun lesson(id: String) = Lesson(id, id, listOf(Choice("q", listOf("a"), 0, "")))
         val track = Track(

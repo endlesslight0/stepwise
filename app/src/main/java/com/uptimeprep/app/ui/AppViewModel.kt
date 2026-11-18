@@ -1,0 +1,284 @@
+package com.uptimeprep.app.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.uptimeprep.app.ai.AnswerFeedback
+import com.uptimeprep.app.ai.Coach
+import com.uptimeprep.app.ai.StoryFeedback
+import com.uptimeprep.app.content.BehavioralQuestion
+import com.uptimeprep.app.content.OpenAnswer
+import com.uptimeprep.app.data.AppStore
+import com.uptimeprep.app.data.ContentRepository
+import com.uptimeprep.app.data.SavedState
+import com.uptimeprep.app.data.Secrets
+import com.uptimeprep.app.data.Settings
+import com.uptimeprep.app.data.Story
+import com.uptimeprep.app.engine.LessonSession
+import com.uptimeprep.app.engine.Practice
+import com.uptimeprep.app.engine.Progress
+import com.uptimeprep.app.engine.Response
+import com.uptimeprep.app.engine.SessionItem
+import com.uptimeprep.app.engine.SessionStatus
+import com.uptimeprep.app.engine.sessionItems
+import com.uptimeprep.app.reminder.Reminders
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.util.UUID
+
+sealed interface Screen {
+    data object Learn : Screen
+    data object Stories : Screen
+    data object Profile : Screen
+    data class Track(val trackId: String) : Screen
+    data object Session : Screen
+    data class SessionDone(val summary: SessionSummary) : Screen
+    data class StoryEditor(val storyId: String?) : Screen
+    data class Drill(val question: BehavioralQuestion) : Screen
+    data object Settings : Screen
+}
+
+enum class SessionKind { Lesson, Review }
+
+data class ActiveSession(
+    val kind: SessionKind,
+    val title: String,
+    val lessonId: String?,
+    val session: LessonSession,
+)
+
+data class SessionSummary(
+    val kind: SessionKind,
+    val title: String,
+    val xp: Int,
+    val accuracy: Double,
+    val perfect: Boolean,
+    val outOfHearts: Boolean,
+    val streak: Int,
+    val todayXp: Int,
+    val dailyGoal: Int,
+    val goalJustReached: Boolean,
+    val mistakes: Int,
+)
+
+data class UiState(
+    val loaded: Boolean = false,
+    val saved: SavedState = SavedState(),
+    val apiKey: String = "",
+    val backStack: List<Screen> = listOf(Screen.Learn),
+    val active: ActiveSession? = null,
+    val now: Long = System.currentTimeMillis(),
+) {
+    val screen: Screen get() = backStack.last()
+    val progress: Progress get() = saved.progress
+    val settings: Settings get() = saved.settings
+    val today: LocalDate get() = LocalDate.now()
+    val hearts: Int get() = progress.heartsAt(now)
+    val hasCoach: Boolean get() = apiKey.isNotBlank()
+}
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val store = AppStore(app)
+    lateinit var content: ContentRepository
+        private set
+
+    private val _state = MutableStateFlow(UiState())
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            content = withContext(Dispatchers.IO) { ContentRepository.load(app.assets) }
+            val saved = store.loadState()
+            val secrets = store.loadSecrets()
+            _state.update { it.copy(loaded = true, saved = saved, apiKey = secrets.anthropicApiKey) }
+        }
+        // Keeps heart refill timers and "today" fresh while the app is open.
+        viewModelScope.launch {
+            while (true) {
+                delay(15_000)
+                _state.update { it.copy(now = System.currentTimeMillis()) }
+            }
+        }
+    }
+
+    // ---- navigation ----
+
+    fun selectTab(tab: Screen) = _state.update { it.copy(backStack = listOf(tab)) }
+
+    fun open(screen: Screen) = _state.update { it.copy(backStack = it.backStack + screen) }
+
+    /** Returns false when there is nowhere to go back to (let the system handle it). */
+    fun back(): Boolean {
+        val s = _state.value
+        if (s.screen == Screen.Session) {
+            quitSession()
+            return true
+        }
+        if (s.backStack.size <= 1) return false
+        _state.update { it.copy(backStack = it.backStack.dropLast(1)) }
+        return true
+    }
+
+    // ---- lessons & practice ----
+
+    fun canStartLesson(): Boolean = !_state.value.settings.heartsEnabled || _state.value.hearts > 0
+
+    fun startLesson(lessonId: String) {
+        val lesson = content.trackOfLesson(lessonId)?.lessons?.first { it.id == lessonId } ?: return
+        val state = _state.value
+        val hearts = if (state.settings.heartsEnabled) state.hearts else null
+        begin(ActiveSession(SessionKind.Lesson, lesson.title, lesson.id, LessonSession.start(lesson.sessionItems(), hearts)))
+    }
+
+    fun practiceItemCount(): Int = buildPractice().size
+
+    fun startPractice() {
+        val items = buildPractice()
+        if (items.isEmpty()) return
+        begin(ActiveSession(SessionKind.Review, "Practice", null, LessonSession.start(items, hearts = null)))
+    }
+
+    private fun buildPractice(): List<SessionItem> {
+        val state = _state.value
+        val due = state.progress.dueReviews(state.today).mapNotNull { ref -> content.exercise(ref)?.let { SessionItem(ref, it) } }
+        val pool = content.tracks.flatMap { it.lessons }.filter { state.progress.isCompleted(it.id) }.flatMap { it.sessionItems() }
+        return Practice.queue(due, pool)
+    }
+
+    private fun begin(active: ActiveSession) =
+        _state.update { it.copy(active = active, backStack = it.backStack + Screen.Session) }
+
+    fun submit(response: Response) = _state.update { state ->
+        val active = state.active ?: return@update state
+        state.copy(active = active.copy(session = active.session.submit(response)))
+    }
+
+    fun advance() {
+        val active = _state.value.active ?: return
+        val next = active.copy(session = active.session.advance())
+        when (next.session.status) {
+            SessionStatus.InProgress -> _state.update { it.copy(active = next) }
+            SessionStatus.Completed, SessionStatus.OutOfHearts -> finish(next)
+        }
+    }
+
+    /** Leaving early earns nothing, but spent hearts stay spent and misses still go to the review deck. */
+    fun quitSession() {
+        val active = _state.value.active ?: return
+        persist { it.recordUnfinished(active, _state.value.today) }
+        _state.update { it.copy(active = null, backStack = it.backStack.dropLast(1)) }
+    }
+
+    private fun Progress.recordUnfinished(active: ActiveSession, today: LocalDate): Progress =
+        spendHearts(active.session.heartsSpent, System.currentTimeMillis()).recordMistakes(active.session.result().mistakes, today)
+
+    private fun finish(active: ActiveSession) {
+        val state = _state.value
+        val now = System.currentTimeMillis()
+        val today = state.today
+        val session = active.session
+        val outOfHearts = session.status == SessionStatus.OutOfHearts
+        val result = session.result()
+        val before = state.progress
+        val after = when {
+            outOfHearts -> before.recordUnfinished(active, today)
+            active.kind == SessionKind.Lesson -> before.spendHearts(session.heartsSpent, now).completeLesson(active.lessonId!!, result, today)
+            else -> before.completeReview(result, today, now)
+        }
+        val goal = state.settings.dailyGoalXp
+        val summary = SessionSummary(
+            kind = active.kind,
+            title = active.title,
+            xp = after.totalXp - before.totalXp,
+            accuracy = result.accuracy,
+            perfect = result.mistakes.isEmpty(),
+            outOfHearts = outOfHearts,
+            streak = after.streak(today),
+            todayXp = after.xpOn(today),
+            dailyGoal = goal,
+            goalJustReached = before.xpOn(today) < goal && after.xpOn(today) >= goal,
+            mistakes = result.mistakes.size,
+        )
+        persist { after }
+        _state.update {
+            it.copy(active = null, backStack = it.backStack.dropLast(1) + Screen.SessionDone(summary))
+        }
+    }
+
+    // ---- stories & drills ----
+
+    fun saveStory(story: Story) {
+        val stamped = story.copy(id = story.id.ifBlank { UUID.randomUUID().toString() }, updatedAt = System.currentTimeMillis())
+        updateSaved { s ->
+            val exists = s.stories.any { it.id == stamped.id }
+            s.copy(stories = if (exists) s.stories.map { if (it.id == stamped.id) stamped else it } else s.stories + stamped)
+        }
+    }
+
+    fun deleteStory(id: String) = updateSaved { s -> s.copy(stories = s.stories.filterNot { it.id == id }) }
+
+    fun randomQuestion(): BehavioralQuestion = content.behavioralQuestions.random()
+
+    /** Records a finished drill and the learner's 1–5 [rating] (if any) on the story used; returns the XP awarded. */
+    fun completeDrill(storyId: String?, rating: Int?): Int {
+        val today = _state.value.today
+        updateSaved { saved ->
+            saved.copy(
+                progress = saved.progress.completeDrill(today),
+                stories = saved.stories.map {
+                    if (it.id == storyId) it.copy(drills = it.drills + 1, lastRating = rating ?: it.lastRating) else it
+                },
+            )
+        }
+        return Progress.DRILL_XP
+    }
+
+    // ---- AI coach ----
+
+    suspend fun gradeAnswer(exercise: OpenAnswer, answer: String): Result<AnswerFeedback> =
+        runCatching { Coach(_state.value.apiKey).gradeAnswer(exercise, answer) }
+
+    suspend fun reviewStory(story: Story, question: String?): Result<StoryFeedback> =
+        runCatching { Coach(_state.value.apiKey).reviewStory(story, question) }
+
+    // ---- settings ----
+
+    fun updateSettings(transform: (Settings) -> Settings) {
+        updateSaved { it.copy(settings = transform(it.settings)) }
+        val settings = _state.value.settings
+        Reminders.schedule(getApplication(), settings.reminderEnabled, settings.reminderHour)
+    }
+
+    fun setApiKey(key: String) {
+        _state.update { it.copy(apiKey = key.trim()) }
+        viewModelScope.launch { store.saveSecrets(Secrets(key.trim())) }
+    }
+
+    fun resetProgress() = updateSaved { it.copy(progress = Progress()) }
+
+    private fun persist(transform: (Progress) -> Progress) = updateSaved { it.copy(progress = transform(it.progress)) }
+
+    private fun updateSaved(transform: (SavedState) -> SavedState) {
+        _state.update { it.copy(saved = transform(it.saved), now = System.currentTimeMillis()) }
+        val snapshot = _state.value.saved
+        viewModelScope.launch { store.saveState(snapshot) }
+    }
+
+    companion object {
+        /** Takes the Application from the caller's creation extras rather than the process-wide cached factory. */
+        val Factory = viewModelFactory {
+            initializer { AppViewModel(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]!!) }
+        }
+
+    }
+}

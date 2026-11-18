@@ -8,7 +8,7 @@ including the behavioral round.
 
 | Question | Decision |
 |---|---|
-| Grading of open answers | Fully usable offline; **optional** Claude API key in Settings enables AI feedback on open answers and STAR stories (model `claude-opus-5-5`, official `anthropic-java` SDK). |
+| Grading of open answers | Fully usable offline; **optional** Claude API key in Settings enables AI feedback on open answers and STAR stories (model `claude-opus-5-5`, official `anthropic-java` SDK, with server-side `fallbacks: "default"` so a safety-classifier refusal is retried on Anthropic's recommended fallback model). |
 | Cloud scope | **AWS** + cloud-agnostic content. |
 | Technical depth | All tracks are first-class: Kubernetes & containers; SRE practices & incidents; IaC, CI/CD & platform engineering; System design; Linux & networking. |
 | Behavioral | Lessons on STAR / senior competencies **plus** a personal **Story Bank** with timed mock-interview drills. |
@@ -26,11 +26,16 @@ including the behavioral round.
   (rubric self-check or AI feedback).
 - **Gamification:** XP per lesson (+accuracy bonus), daily XP goal, day streak,
   hearts (5, refill 1 per 30 min, can be disabled), per-lesson completion.
-- **Review:** every missed exercise enters a Leitner review deck; a "Review" session
-  serves due items (spaced repetition: 1, 3, 7, 16 days).
+- **Practice (review):** every missed exercise — including in quit or out-of-hearts
+  lessons — enters a Leitner review deck, due the same day. A Practice session serves up
+  to 10 due cards, topped up with exercises from completed lessons (no open answers), so
+  practice is always available once a lesson is done. Passing a card moves it out by
+  1, 3, 7, 16, then 35 days; passing the last box graduates it. Practice never costs
+  hearts and earns one back, so practising is how hearts refill.
 - **Story Bank:** create/edit STAR stories tagged with competencies; a drill picks a
   behavioral question, runs a timer, and asks you to pick & rehearse a story, then
-  self-rate or get AI feedback.
+  self-rate and/or get AI feedback on the chosen story for that question. A drill earns
+  5 XP (counts toward the daily goal and streak); the rating is kept on the story.
 - **Reminder:** optional daily notification if today's goal is not met.
 
 ## Non-goals
@@ -44,6 +49,9 @@ input.
 2. `LessonSession` — answer flow, mistake re-queue, hearts, completion result.
 3. `Progress` reducers — XP, daily goal, streaks, hearts refill, unlocks, review deck.
 4. Content validation — every bundled track JSON parses and is internally consistent.
+5. `Practice.queue` — practice-session selection (due first, top-up rules).
+6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
+   real activity and play a lesson end to end. They give a runtime
+   check without a device or emulator.
 
-UI, persistence adapters and the Claude client are verified by building and running
-the app, not unit tests.
+The Claude client and persistence adapters are verified by building and running the app.

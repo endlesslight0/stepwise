@@ -1,0 +1,137 @@
+package com.uptimeprep.app.ui
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import com.uptimeprep.app.MainActivity
+import com.uptimeprep.app.content.Build
+import com.uptimeprep.app.content.Categorize
+import com.uptimeprep.app.content.Choice
+import com.uptimeprep.app.content.Exercise
+import com.uptimeprep.app.content.Fill
+import com.uptimeprep.app.content.Match
+import com.uptimeprep.app.content.MultiChoice
+import com.uptimeprep.app.content.OpenAnswer
+import com.uptimeprep.app.content.Order
+import com.uptimeprep.app.data.ContentRepository
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/** End-to-end smoke test: real activity, real content, a full lesson played to completion. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w456dp-h988dp-xxxhdpi")
+class AppFlowTest {
+    /** Wipes saved state before the activity (and its ViewModel) is launched by [rule]. */
+    @get:Rule(order = 0) val cleanState = object : ExternalResource() {
+        override fun before() {
+            ApplicationProvider.getApplicationContext<android.app.Application>().filesDir.listFiles()?.forEach(File::deleteRecursively)
+        }
+    }
+
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+
+    private val content by lazy {
+        ContentRepository.load(ApplicationProvider.getApplicationContext<android.app.Application>().assets)
+    }
+
+    private fun waitForText(text: String) = try {
+        rule.waitUntil(30_000) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    } catch (e: Throwable) {
+        val roots = rule.onAllNodes(isRoot())
+        repeat(roots.fetchSemanticsNodes().size) { println(roots[it].printToString(maxDepth = 30)) }
+        throw AssertionError("'$text' never appeared", e)
+    }
+
+    private fun tap(text: String) {
+        val node = rule.onAllNodesWithText(text).onFirst()
+        // Only nodes inside a scrollable container can be scrolled to.
+        runCatching { node.performScrollTo() }
+        // Invoke the click action directly: Robolectric's touch injection is unreliable for popups.
+        node.performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
+    private fun answerCorrectly(ex: Exercise) {
+        when (ex) {
+            is Choice -> tap(ex.options[ex.answer])
+            is Fill -> tap(ex.options[ex.answer])
+            is MultiChoice -> ex.answers.forEach { tap(ex.options[it]) }
+            is Build -> ex.answer.forEach { tap(it) }
+            is Order -> ex.items.forEach { tap(it) }
+            is Match -> ex.pairs.forEach { tap(it.left); tap(it.right) }
+            is Categorize -> error("not used in the lesson under test")
+            is OpenAnswer -> { tap("Self-check"); ex.keyPoints.forEach { tap(it) } }
+        }
+    }
+
+    @Test fun `learner completes the first Kubernetes lesson flawlessly`() {
+        waitForText("Kubernetes & Containers")
+        tap("Kubernetes & Containers")
+        val lesson = content.tracks.first { it.id == "k8s" }.lessons.first()
+        tap(lesson.title)
+        waitForText("exercises ·")
+        // The path's "START" bubble and the sheet's button share the label; the sheet's is last.
+        rule.onAllNodesWithText("START").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+
+        lesson.exercises.forEach { ex ->
+            waitForText(ex.instruction())
+            answerCorrectly(ex)
+            tap(if (ex is OpenAnswer) "SUBMIT SELF-CHECK" else "CHECK")
+            tap("CONTINUE")
+        }
+
+        waitForText("Flawless!")
+        rule.onNodeWithText("Flawless!").assertIsDisplayed()
+        tap("CONTINUE")
+        waitForText(lesson.title)
+    }
+
+    @Test fun `a wrong answer shows the correction, costs a heart and the lesson can be quit`() {
+        waitForText("Kubernetes & Containers")
+        tap("Kubernetes & Containers")
+        val lesson = content.tracks.first { it.id == "k8s" }.lessons.first()
+        tap(lesson.title)
+        waitForText("exercises ·")
+        rule.onAllNodesWithText("START").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+
+        val first = lesson.exercises.first() as Choice
+        waitForText(first.instruction())
+        tap(first.options[(first.answer + 1) % first.options.size])
+        tap("CHECK")
+        waitForText("Not quite")
+        rule.onNodeWithText("Correct answer:").assertIsDisplayed()
+        rule.onNodeWithText("4").assertIsDisplayed() // hearts: 5 -> 4
+        tap("GOT IT")
+
+        rule.onNodeWithContentDescription("Quit").performSemanticsAction(SemanticsActions.OnClick)
+        waitForText("Quit this session?")
+        tap("Quit")
+        waitForText(lesson.title)
+    }
+
+    @Test fun `story bank and profile tabs render`() {
+        waitForText("Learn")
+        tap("Stories")
+        waitForText("Story Bank")
+        tap("Profile")
+        waitForText("XP · last 7 days")
+    }
+}

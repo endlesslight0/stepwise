@@ -48,14 +48,14 @@ data class Progress(
         return count
     }
 
-    fun completeLesson(lessonId: String, result: SessionResult, today: LocalDate): Progress {
-        val due = today.toString()
-        val newCards = result.mistakes.associateWith { ReviewCard(box = 0, due = due) }
-        return addXp(result.xp, today).copy(
+    fun completeLesson(lessonId: String, result: SessionResult, today: LocalDate): Progress =
+        addXp(result.xp, today).recordMistakes(result.mistakes, today).copy(
             completedLessons = completedLessons + (lessonId to (completedLessons[lessonId] ?: 0) + 1),
-            review = review + newCards,
         )
-    }
+
+    /** Missed exercises enter (or restart) the review deck, due today, even from unfinished lessons. */
+    fun recordMistakes(refs: List<String>, today: LocalDate): Progress =
+        copy(review = review + refs.associateWith { ReviewCard(box = 0, due = today.toString()) })
 
     /** A review (practice) session: promotes cards answered first time, resets missed ones, earns a heart. */
     fun completeReview(result: SessionResult, today: LocalDate, nowMillis: Long): Progress {
@@ -71,6 +71,9 @@ data class Progress(
         }
         return addXp(result.xp, today).copy(review = deck).gainHeart(nowMillis)
     }
+
+    /** A behavioral story drill from the Story Bank. */
+    fun completeDrill(today: LocalDate, xp: Int = DRILL_XP): Progress = addXp(xp, today)
 
     fun dueReviews(today: LocalDate): List<String> =
         review.filterValues { LocalDate.parse(it.due) <= today }.keys.toList()
@@ -114,6 +117,7 @@ data class Progress(
 
     companion object {
         const val MAX_HEARTS = 5
+        const val DRILL_XP = 5
         const val HEART_REFILL_MS = 30 * 60 * 1000L
         /** Days until next review, indexed by Leitner box. Passing the last box graduates a card. */
         val REVIEW_INTERVAL_DAYS = listOf(1, 3, 7, 16, 35)

@@ -33,6 +33,10 @@ data class Lesson(
     val exercises: List<Exercise>,
 )
 
+/** A question for Story Bank drills. */
+@Serializable
+data class BehavioralQuestion(val question: String, val competencies: List<String>)
+
 /** Stable reference to an exercise: "<lessonId>#<index>". Used by the review deck. */
 fun exerciseRef(lessonId: String, index: Int) = "$lessonId#$index"
 

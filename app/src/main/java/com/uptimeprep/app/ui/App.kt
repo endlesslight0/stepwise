@@ -1,0 +1,94 @@
+package com.uptimeprep.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+private data class Tab(val screen: Screen, val label: String, val icon: ImageVector)
+
+private val Tabs = listOf(
+    Tab(Screen.Learn, "Learn", Icons.Filled.School),
+    Tab(Screen.Stories, "Stories", Icons.Filled.AutoStories),
+    Tab(Screen.Profile, "Profile", Icons.Filled.Person),
+)
+
+@Composable
+fun UptimeApp(vm: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    if (!state.loaded) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+    BackHandler(enabled = state.backStack.size > 1 || state.screen == Screen.Session) { vm.back() }
+
+    when (val screen = state.screen) {
+        Screen.Session -> SessionScreen(state, vm)
+        is Screen.SessionDone -> SummaryScreen(screen.summary, onContinue = { vm.back() })
+        else -> {
+            val isTab = Tabs.any { it.screen == screen }
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                bottomBar = {
+                    if (isTab) {
+                        NavigationBar {
+                            Tabs.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = tab.screen == screen,
+                                    onClick = { vm.selectTab(tab.screen) },
+                                    icon = { Icon(tab.icon, null) },
+                                    label = { Text(tab.label) },
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { padding ->
+                Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+                    AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
+                        Column(Modifier.fillMaxSize()) {
+                            when (s) {
+                                Screen.Learn -> { StatsBar(state); LearnScreen(state, vm) }
+                                Screen.Stories -> StoriesScreen(state, vm)
+                                Screen.Profile -> ProfileScreen(state, vm)
+                                is Screen.Track -> TrackScreen(s.trackId, state, vm)
+                                is Screen.StoryEditor -> StoryEditorScreen(s.storyId, state, vm)
+                                is Screen.Drill -> DrillScreen(s.question, state, vm)
+                                Screen.Settings -> SettingsScreen(state, vm)
+                                else -> Unit
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
