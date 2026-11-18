@@ -1,0 +1,121 @@
+package com.uptimeprep.app.engine
+
+import com.uptimeprep.app.content.Track
+import kotlinx.serialization.Serializable
+import java.time.LocalDate
+
+/** A missed exercise in the Leitner review deck. [due] is an ISO date. */
+@Serializable
+data class ReviewCard(val box: Int, val due: String)
+
+/**
+ * Everything the learner has earned. Immutable and serializable; every rule that changes it
+ * lives here so the persistence and UI layers stay dumb.
+ */
+@Serializable
+data class Progress(
+    val totalXp: Int = 0,
+    /** ISO date -> XP earned that day. */
+    val xpByDay: Map<String, Int> = emptyMap(),
+    /** Lesson id -> times completed. */
+    val completedLessons: Map<String, Int> = emptyMap(),
+    val bestStreak: Int = 0,
+    /** Hearts as of [heartsSince]; refill is computed lazily by [heartsAt]. */
+    val hearts: Int = MAX_HEARTS,
+    val heartsSince: Long = 0L,
+    /** Exercise ref -> card. */
+    val review: Map<String, ReviewCard> = emptyMap(),
+) {
+    fun xpOn(day: LocalDate): Int = xpByDay[day.toString()] ?: 0
+
+    fun isCompleted(lessonId: String): Boolean = (completedLessons[lessonId] ?: 0) > 0
+
+    /** The first lesson of a track is always open; each later one needs its predecessor done. */
+    fun isUnlocked(track: Track, lessonId: String): Boolean {
+        val lessons = track.lessons
+        val i = lessons.indexOfFirst { it.id == lessonId }
+        return i == 0 || (i > 0 && isCompleted(lessons[i - 1].id))
+    }
+
+    /** Consecutive active days ending today, or ending yesterday if today has no activity yet. */
+    fun streak(today: LocalDate): Int {
+        var day = if (xpOn(today) > 0) today else today.minusDays(1)
+        var count = 0
+        while (xpOn(day) > 0) {
+            count++
+            day = day.minusDays(1)
+        }
+        return count
+    }
+
+    fun completeLesson(lessonId: String, result: SessionResult, today: LocalDate): Progress {
+        val due = today.toString()
+        val newCards = result.mistakes.associateWith { ReviewCard(box = 0, due = due) }
+        return addXp(result.xp, today).copy(
+            completedLessons = completedLessons + (lessonId to (completedLessons[lessonId] ?: 0) + 1),
+            review = review + newCards,
+        )
+    }
+
+    /** A review (practice) session: promotes cards answered first time, resets missed ones, earns a heart. */
+    fun completeReview(result: SessionResult, today: LocalDate, nowMillis: Long): Progress {
+        val deck = review.toMutableMap()
+        for (ref in result.firstTryCorrect) {
+            val card = deck[ref] ?: continue
+            val box = card.box + 1
+            if (box >= REVIEW_INTERVAL_DAYS.size) deck.remove(ref)
+            else deck[ref] = ReviewCard(box, today.plusDays(REVIEW_INTERVAL_DAYS[box].toLong()).toString())
+        }
+        for (ref in result.mistakes) {
+            deck[ref] = ReviewCard(0, today.plusDays(REVIEW_INTERVAL_DAYS[0].toLong()).toString())
+        }
+        return addXp(result.xp, today).copy(review = deck).gainHeart(nowMillis)
+    }
+
+    fun dueReviews(today: LocalDate): List<String> =
+        review.filterValues { LocalDate.parse(it.due) <= today }.keys.toList()
+
+    val reviewDeckSize: Int get() = review.size
+
+    fun heartsAt(nowMillis: Long): Int = refilled(nowMillis).hearts
+
+    /** Millis until the next heart refills, or null when full. */
+    fun nextHeartIn(nowMillis: Long): Long? {
+        val p = refilled(nowMillis)
+        return if (p.hearts >= MAX_HEARTS) null else HEART_REFILL_MS - (nowMillis - p.heartsSince)
+    }
+
+    fun spendHearts(count: Int, nowMillis: Long): Progress {
+        if (count <= 0) return this
+        val p = refilled(nowMillis)
+        val since = if (p.hearts >= MAX_HEARTS) nowMillis else p.heartsSince
+        return p.copy(hearts = (p.hearts - count).coerceAtLeast(0), heartsSince = since)
+    }
+
+    fun gainHeart(nowMillis: Long): Progress {
+        val p = refilled(nowMillis)
+        return p.copy(hearts = (p.hearts + 1).coerceAtMost(MAX_HEARTS))
+    }
+
+    /** Applies whole refill intervals elapsed since [heartsSince], keeping partial progress. */
+    private fun refilled(nowMillis: Long): Progress {
+        if (hearts >= MAX_HEARTS) return this
+        val ticks = ((nowMillis - heartsSince) / HEART_REFILL_MS).toInt().coerceAtLeast(0)
+        if (ticks == 0) return this
+        val h = (hearts + ticks).coerceAtMost(MAX_HEARTS)
+        return copy(hearts = h, heartsSince = heartsSince + ticks * HEART_REFILL_MS)
+    }
+
+    private fun addXp(xp: Int, day: LocalDate): Progress {
+        val key = day.toString()
+        val p = copy(totalXp = totalXp + xp, xpByDay = xpByDay + (key to (xpByDay[key] ?: 0) + xp))
+        return p.copy(bestStreak = maxOf(bestStreak, p.streak(day)))
+    }
+
+    companion object {
+        const val MAX_HEARTS = 5
+        const val HEART_REFILL_MS = 30 * 60 * 1000L
+        /** Days until next review, indexed by Leitner box. Passing the last box graduates a card. */
+        val REVIEW_INTERVAL_DAYS = listOf(1, 3, 7, 16, 35)
+    }
+}

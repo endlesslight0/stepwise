@@ -1,0 +1,125 @@
+package com.uptimeprep.app.engine
+
+import com.uptimeprep.app.content.Choice
+import com.uptimeprep.app.content.CourseUnit
+import com.uptimeprep.app.content.Lesson
+import com.uptimeprep.app.content.Track
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class ProgressTest {
+    private val today = LocalDate.of(2026, 11, 18)
+    private fun result(xp: Int = 10, firstTry: List<String> = emptyList(), mistakes: List<String> = emptyList()) =
+        SessionResult(xp, 1.0, firstTry, mistakes)
+
+    @Test fun `completing a lesson adds XP to the total and to today`() {
+        val p = Progress().completeLesson("k8s-1", result(xp = 12), today)
+            .completeLesson("k8s-2", result(xp = 8), today)
+
+        assertEquals(20, p.totalXp)
+        assertEquals(20, p.xpOn(today))
+        assertTrue(p.isCompleted("k8s-1"))
+        assertFalse(p.isCompleted("k8s-3"))
+    }
+
+    @Test fun `streak counts consecutive active days ending today`() {
+        val p = Progress()
+            .completeLesson("a", result(), today.minusDays(3))
+            .completeLesson("a", result(), today.minusDays(1))
+            .completeLesson("a", result(), today)
+
+        assertEquals(2, p.streak(today))
+    }
+
+    @Test fun `streak survives until today is over, then breaks`() {
+        val p = Progress().completeLesson("a", result(), today.minusDays(2))
+            .completeLesson("a", result(), today.minusDays(1))
+
+        assertEquals(2, p.streak(today))
+        assertEquals(0, p.streak(today.plusDays(1)))
+    }
+
+    @Test fun `best streak is remembered after a break`() {
+        val p = Progress().completeLesson("a", result(), today.minusDays(10))
+            .completeLesson("a", result(), today.minusDays(9))
+            .completeLesson("a", result(), today.minusDays(8))
+            .completeLesson("a", result(), today)
+
+        assertEquals(1, p.streak(today))
+        assertEquals(3, p.bestStreak)
+    }
+
+    @Test fun `hearts refill one per interval up to the maximum`() {
+        val t0 = 1_000_000L
+        val p = Progress().spendHearts(3, t0)
+
+        assertEquals(Progress.MAX_HEARTS - 3, p.heartsAt(t0))
+        assertEquals(Progress.MAX_HEARTS - 2, p.heartsAt(t0 + Progress.HEART_REFILL_MS))
+        assertEquals(Progress.MAX_HEARTS, p.heartsAt(t0 + 100 * Progress.HEART_REFILL_MS))
+    }
+
+    @Test fun `partial refill progress is kept when more hearts are spent`() {
+        val t0 = 1_000_000L
+        val half = Progress.HEART_REFILL_MS / 2
+        val p = Progress().spendHearts(2, t0).spendHearts(1, t0 + half)
+
+        assertEquals(Progress.MAX_HEARTS - 3, p.heartsAt(t0 + half))
+        assertEquals(Progress.MAX_HEARTS - 2, p.heartsAt(t0 + Progress.HEART_REFILL_MS))
+    }
+
+    @Test fun `practice earns back a heart`() {
+        val p = Progress().spendHearts(2, 0L).completeReview(result(), today, nowMillis = 0L)
+        assertEquals(Progress.MAX_HEARTS - 1, p.heartsAt(0L))
+    }
+
+    @Test fun `lesson mistakes are due for review the same day`() {
+        val p = Progress().completeLesson("a", result(mistakes = listOf("a#2", "a#5")), today)
+
+        assertEquals(listOf("a#2", "a#5"), p.dueReviews(today))
+    }
+
+    @Test fun `a correct review pushes the card out by the next interval`() {
+        val p = Progress().completeLesson("a", result(mistakes = listOf("a#2")), today)
+            .completeReview(result(firstTry = listOf("a#2")), today, nowMillis = 0L)
+
+        assertEquals(emptyList<String>(), p.dueReviews(today))
+        assertEquals(emptyList<String>(), p.dueReviews(today.plusDays(Progress.REVIEW_INTERVAL_DAYS[1] - 1L)))
+        assertEquals(listOf("a#2"), p.dueReviews(today.plusDays(Progress.REVIEW_INTERVAL_DAYS[1].toLong())))
+    }
+
+    @Test fun `a missed review resets the card to tomorrow`() {
+        var p = Progress().completeLesson("a", result(mistakes = listOf("a#2")), today)
+        p = p.completeReview(result(firstTry = listOf("a#2")), today, 0L)
+        val later = today.plusDays(10)
+        p = p.completeReview(result(mistakes = listOf("a#2")), later, 0L)
+
+        assertEquals(emptyList<String>(), p.dueReviews(later))
+        assertEquals(listOf("a#2"), p.dueReviews(later.plusDays(1)))
+    }
+
+    @Test fun `a card that passes every box graduates out of the deck`() {
+        var p = Progress().completeLesson("a", result(mistakes = listOf("a#2")), today)
+        var day = today
+        repeat(Progress.REVIEW_INTERVAL_DAYS.size) {
+            p = p.completeReview(result(firstTry = listOf("a#2")), day, 0L)
+            day = day.plusDays(60)
+        }
+        assertEquals(0, p.reviewDeckSize)
+    }
+
+    @Test fun `lessons unlock in order within a track`() {
+        fun lesson(id: String) = Lesson(id, id, listOf(Choice("q", listOf("a"), 0, "")))
+        val track = Track(
+            "k8s", "K8s", "", "#000000", "cloud",
+            listOf(CourseUnit("u1", "U1", "", listOf(lesson("a"), lesson("b"))), CourseUnit("u2", "U2", "", listOf(lesson("c")))),
+        )
+        val p = Progress().completeLesson("a", result(), today)
+
+        assertTrue(p.isUnlocked(track, "a"))
+        assertTrue(p.isUnlocked(track, "b"))
+        assertFalse(p.isUnlocked(track, "c"))
+    }
+}

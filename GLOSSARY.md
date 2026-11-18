@@ -1,0 +1,20 @@
+# Glossary
+
+- **Track** — a topic area (e.g. Kubernetes, Behavioral). Contains units.
+- **Unit** — an ordered group of lessons within a track, with a title and theme.
+- **Lesson** — an ordered list of exercises played in one sitting.
+- **Exercise** — a single question. Kinds: `choice`, `multi`, `fill`, `build`, `order`,
+  `match`, `categorize`, `open`.
+- **Response** — what the learner submitted for an exercise.
+- **Session** (`LessonSession`) — one play-through of a lesson or review; owns the
+  queue, hearts spent, and mistakes.
+- **XP** — experience points earned by completing sessions.
+- **Daily goal** — XP target per calendar day.
+- **Streak** — consecutive days (ending today or yesterday) with at least one
+  completed session.
+- **Hearts** — lives; a wrong answer costs one; refill over time.
+- **Review deck** — Leitner boxes of previously missed exercises, served when due.
+- **Story** — a learner-authored STAR (Situation, Task, Action, Result) story tagged
+  with competencies.
+- **Drill** — a timed mock behavioral question answered with a story.
+- **AI coach** — optional Claude-backed feedback for open answers and stories.

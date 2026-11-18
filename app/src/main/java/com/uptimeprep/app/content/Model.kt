@@ -1,0 +1,126 @@
+package com.uptimeprep.app.content
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Track(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    /** Hex colour, e.g. "#0EA5A4". */
+    val color: String,
+    /** Name of a Material icon, mapped in the UI layer. */
+    val icon: String,
+    val units: List<CourseUnit>,
+) {
+    /** All lessons of the track in play order. */
+    val lessons: List<Lesson> get() = units.flatMap { it.lessons }
+}
+
+@Serializable
+data class CourseUnit(
+    val id: String,
+    val title: String,
+    val description: String,
+    val lessons: List<Lesson>,
+)
+
+@Serializable
+data class Lesson(
+    val id: String,
+    val title: String,
+    val exercises: List<Exercise>,
+)
+
+/** Stable reference to an exercise: "<lessonId>#<index>". Used by the review deck. */
+fun exerciseRef(lessonId: String, index: Int) = "$lessonId#$index"
+
+@Serializable
+sealed interface Exercise {
+    val prompt: String
+    /** Shown after answering, right or wrong. */
+    val explain: String
+}
+
+@Serializable
+@SerialName("choice")
+data class Choice(
+    override val prompt: String,
+    val options: List<String>,
+    val answer: Int,
+    override val explain: String,
+) : Exercise
+
+@Serializable
+@SerialName("multi")
+data class MultiChoice(
+    override val prompt: String,
+    val options: List<String>,
+    val answers: List<Int>,
+    override val explain: String,
+) : Exercise
+
+/** [prompt] contains a single "___" blank, filled by one of [options]. */
+@Serializable
+@SerialName("fill")
+data class Fill(
+    override val prompt: String,
+    val options: List<String>,
+    val answer: Int,
+    override val explain: String,
+) : Exercise
+
+/** Assemble [answer] (e.g. a command) from a shuffled bank of its tokens plus [distractors]. */
+@Serializable
+@SerialName("build")
+data class Build(
+    override val prompt: String,
+    val answer: List<String>,
+    val distractors: List<String> = emptyList(),
+    /** Other token sequences that are also correct (e.g. different flag order). */
+    val alternatives: List<List<String>> = emptyList(),
+    override val explain: String,
+) : Exercise
+
+/** Put [items] (listed in the correct order) back in order. */
+@Serializable
+@SerialName("order")
+data class Order(
+    override val prompt: String,
+    val items: List<String>,
+    override val explain: String,
+) : Exercise
+
+@Serializable
+data class MatchPair(val left: String, val right: String)
+
+@Serializable
+@SerialName("match")
+data class Match(
+    override val prompt: String,
+    val pairs: List<MatchPair>,
+    override val explain: String,
+) : Exercise
+
+@Serializable
+data class CategorizedItem(val text: String, val category: Int)
+
+@Serializable
+@SerialName("categorize")
+data class Categorize(
+    override val prompt: String,
+    val categories: List<String>,
+    val items: List<CategorizedItem>,
+    override val explain: String,
+) : Exercise
+
+/** Interview-style open question, graded by covering [keyPoints] (self-check or AI coach). */
+@Serializable
+@SerialName("open")
+data class OpenAnswer(
+    override val prompt: String,
+    val keyPoints: List<String>,
+    val modelAnswer: String,
+    override val explain: String = "",
+) : Exercise
