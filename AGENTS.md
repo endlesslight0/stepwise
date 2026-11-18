@@ -31,7 +31,8 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
   `Practice` (practice-session selection).
   All game rules live here and are unit tested.
 - `data/` — JSON-file persistence of `Progress`, `Settings`, Story Bank.
-- `ai/` — optional Claude coach via the official `anthropic-java` SDK.
+- `ai/` — optional Claude coach via the official `anthropic-java` SDK. Replies are streamed
+  so cancelling the caller closes the connection (blocking calls can't be cancelled).
 - `reminder/` — WorkManager daily reminder notification.
 - `ui/` — Compose screens; `AppViewModel` owns navigation and state and delegates every
   game rule to `engine/`.

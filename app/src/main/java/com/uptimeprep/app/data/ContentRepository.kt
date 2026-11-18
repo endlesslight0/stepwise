@@ -19,6 +19,8 @@ class ContentRepository(
 
     fun exercise(ref: String): Exercise? = byRef[ref]
 
+    val refs: Set<String> get() = byRef.keys
+
     fun trackOfLesson(lessonId: String): Track? = tracks.firstOrNull { t -> t.lessons.any { it.id == lessonId } }
 
     companion object {

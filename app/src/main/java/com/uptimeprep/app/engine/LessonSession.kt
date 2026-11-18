@@ -58,9 +58,10 @@ data class LessonSession(
 
     val progress: Float get() = if (total == 0) 1f else (total - queue.size).toFloat() / total
 
+    /** Grades [response]; a repeat before [advance] (e.g. a double tap) is ignored. */
     fun submit(response: Response): LessonSession {
         val item = checkNotNull(current) { "No exercise to answer" }
-        check(feedback == null) { "Advance before answering again" }
+        if (feedback != null) return this
         val correct = AnswerChecker.check(item.exercise, response)
         return copy(
             attempts = attempts + 1,

@@ -87,6 +87,9 @@ data class Progress(
 
     val reviewDeckSize: Int get() = review.size
 
+    /** Drops review cards whose exercise no longer exists (content changed between versions). */
+    fun withoutUnknownCards(known: Set<String>): Progress = copy(review = review.filterKeys { it in known })
+
     fun heartsAt(nowMillis: Long): Int = refilled(nowMillis).hearts
 
     /** Millis until the next heart refills, or null when full. */
@@ -110,6 +113,8 @@ data class Progress(
     /** Applies whole refill intervals elapsed since [heartsSince], keeping partial progress. */
     private fun refilled(nowMillis: Long): Progress {
         if (hearts >= MAX_HEARTS) return this
+        // The clock moved backwards: refill rather than stall until it catches up with heartsSince.
+        if (nowMillis < heartsSince) return copy(hearts = MAX_HEARTS, heartsSince = nowMillis)
         val ticks = ((nowMillis - heartsSince) / HEART_REFILL_MS).toInt().coerceAtLeast(0)
         if (ticks == 0) return this
         val h = (hearts + ticks).coerceAtMost(MAX_HEARTS)

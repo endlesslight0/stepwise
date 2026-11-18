@@ -28,6 +28,7 @@ import com.uptimeprep.app.engine.playableItems
 import com.uptimeprep.app.engine.sessionItems
 import com.uptimeprep.app.engine.withoutKinds
 import com.uptimeprep.app.reminder.Reminders
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -101,9 +102,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             content = withContext(Dispatchers.IO) { ContentRepository.load(app.assets) }
-            val saved = store.loadState()
+            val loaded = store.loadState()
+            val saved = loaded.copy(progress = loaded.progress.withoutUnknownCards(content.refs))
             val secrets = store.loadSecrets()
             _state.update { it.copy(loaded = true, saved = saved, apiKey = secrets.anthropicApiKey) }
+            // Restores the reminder job after a backup restore or an update from the periodic-job version.
+            if (saved.settings.reminderEnabled) Reminders.schedule(app, enabled = true, saved.settings.reminderHour)
         }
         // Keeps heart refill timers and "today" fresh while the app is open.
         viewModelScope.launch {
@@ -170,6 +174,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun submit(response: Response) {
         val state = _state.value
         val active = state.active ?: return
+        if (active.session.feedback != null) return // already answered (double tap)
         val session = active.session.submit(response)
         _state.update { it.copy(active = active.copy(session = session)) }
         val feedback = session.feedback
@@ -262,10 +267,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- AI coach ----
 
     suspend fun gradeAnswer(exercise: OpenAnswer, answer: String): Result<AnswerFeedback> =
-        runCatching { Coach(_state.value.apiKey).gradeAnswer(exercise, answer) }
+        coach { gradeAnswer(exercise, answer) }
 
     suspend fun reviewStory(story: Story, question: String?): Result<StoryFeedback> =
-        runCatching { Coach(_state.value.apiKey).reviewStory(story, question) }
+        coach { reviewStory(story, question) }
+
+    /** Like runCatching, but lets cancellation (leaving the screen) propagate and stop the request. */
+    private suspend fun <T> coach(call: suspend Coach.() -> T): Result<T> =
+        try {
+            Result.success(Coach(_state.value.apiKey).call())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 
     // ---- settings ----
 

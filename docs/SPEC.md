@@ -40,7 +40,8 @@ including the behavioral round.
   behavioral question, runs a timer, and asks you to pick & rehearse a story, then
   self-rate and/or get AI feedback on the chosen story for that question. A drill earns
   5 XP (counts toward the daily goal and streak); the rating is kept on the story.
-- **Reminder:** optional daily notification if today's goal is not met.
+- **Reminder:** optional daily notification at a chosen local hour if today's goal is not
+  met; it follows the local clock across daylight-saving changes.
 
 ## Non-goals
 
@@ -64,4 +65,6 @@ input.
 7. `AppStore` — save/load round-trip; an unreadable state file is set aside, never
    overwritten; unknown saved values from other app versions are dropped, not fatal.
 
-The Claude client is verified by building and running the app.
+8. `Coach` against a local fake of the streaming Messages API — reply parsing, and
+   cancellation closing the connection.
+9. `Reminders.delayUntil` — next reminder time on the local clock, across DST changes.

@@ -25,6 +25,12 @@ class LessonSessionTest {
         assertEquals(emptyList<String>(), result.mistakes)
     }
 
+    @Test fun `answering again before advancing is ignored, as on a double tap`() {
+        val shown = LessonSession.start(listOf(q(0), q(1)), hearts = 5).submit(wrong)
+
+        assertEquals(shown, shown.submit(right))
+    }
+
     @Test fun `submitting shows feedback before advancing`() {
         val s = LessonSession.start(listOf(q(0), q(1)), hearts = 5).submit(wrong)
 

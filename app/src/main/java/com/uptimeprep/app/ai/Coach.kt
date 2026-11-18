@@ -1,23 +1,32 @@
 package com.uptimeprep.app.ai
 
+import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.JsonValue
+import com.anthropic.core.http.StreamResponse
+import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicServiceException
 import com.anthropic.errors.PermissionDeniedException
 import com.anthropic.errors.RateLimitException
 import com.anthropic.errors.UnauthorizedException
+import com.anthropic.helpers.MessageAccumulator
 import com.anthropic.models.messages.JsonOutputFormat
+import com.anthropic.models.messages.Message
 import com.anthropic.models.messages.MessageCreateParams
 import com.anthropic.models.messages.OutputConfig
+import com.anthropic.models.messages.RawMessageStreamEvent
 import com.anthropic.models.messages.StopReason
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.data.Story
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicReference
 
 @Serializable
 data class AnswerFeedback(
@@ -42,10 +51,14 @@ data class StoryFeedback(
 class CoachException(message: String) : Exception(message)
 
 /**
- * Optional AI interview coach backed by Claude. Every call is a single, non-streaming
- * request with a JSON-schema constrained response.
+ * Optional AI interview coach backed by Claude. Every call is a single streamed request with a
+ * JSON-schema constrained response; cancelling the calling coroutine closes the stream.
  */
-class Coach(private val apiKey: String) {
+class Coach(
+    private val apiKey: String,
+    /** Overrides the API endpoint; tests point it at a local fake. */
+    private val baseUrl: String? = null,
+) {
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun gradeAnswer(exercise: OpenAnswer, answer: String): AnswerFeedback {
@@ -115,6 +128,7 @@ class Coach(private val apiKey: String) {
         val client = AnthropicOkHttpClient.builder()
             .apiKey(apiKey)
             .timeout(Duration.ofMinutes(3))
+            .let { b -> baseUrl?.let(b::baseUrl) ?: b }
             .build()
         try {
             val params = MessageCreateParams.builder()
@@ -138,7 +152,7 @@ class Coach(private val apiKey: String) {
                 .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
                 .addUserMessage(prompt)
                 .build()
-            val message = client.messages().create(params)
+            val message = streamMessage(client, params)
             when (message.stopReason().orElse(null)) {
                 StopReason.REFUSAL -> throw CoachException("The coach declined to grade this. Try rephrasing.")
                 StopReason.MAX_TOKENS -> throw CoachException("The coach's reply was cut off. Please try again.")
@@ -156,10 +170,35 @@ class Coach(private val apiKey: String) {
             throw CoachException("API error ${e.statusCode()}. Please try again later.")
         } catch (e: AnthropicIoException) {
             throw CoachException("Network error. Check your connection.")
+        } catch (e: AnthropicInvalidDataException) {
+            throw CoachException("The coach sent an unexpected reply. Please try again.")
         } finally {
             client.close()
         }
     }
+
+    /**
+     * Streams the reply on an IO thread. A blocking SDK call can't be cancelled (neither thread
+     * interrupts nor future cancellation reach the socket), but closing the stream response does.
+     */
+    private suspend fun streamMessage(client: AnthropicClient, params: MessageCreateParams): Message =
+        suspendCancellableCoroutine { cont ->
+            val stream = AtomicReference<StreamResponse<RawMessageStreamEvent>?>()
+            cont.invokeOnCancellation { stream.get()?.close() }
+            Dispatchers.IO.asExecutor().execute {
+                val result = runCatching {
+                    client.messages().createStreaming(params).use { response ->
+                        stream.set(response)
+                        if (cont.isCancelled) response.close()
+                        val accumulator = MessageAccumulator.create()
+                        response.stream().forEach { accumulator.accumulate(it) }
+                        accumulator.message()
+                    }
+                }
+                // Ignored once the caller has been cancelled.
+                cont.resumeWith(result)
+            }
+        }
 
     private fun objectSchema(vararg props: Pair<String, Any>): Map<String, Any> = mapOf(
         "type" to "object",

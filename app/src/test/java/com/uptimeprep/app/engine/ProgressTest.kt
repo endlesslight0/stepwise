@@ -156,6 +156,20 @@ class ProgressTest {
         assertEquals(ReviewCard(0, today.plusDays(3).toString()), p.review.getValue("a#1"))
     }
 
+    @Test fun `hearts don't stall when the device clock moves backwards`() {
+        val day = 24 * 60 * 60 * 1000L
+        val spent = Progress().spendHearts(3, nowMillis = 10 * day)
+
+        assertEquals(Progress.MAX_HEARTS, spent.heartsAt(9 * day))
+        assertEquals(null, spent.nextHeartIn(9 * day))
+    }
+
+    @Test fun `review cards for exercises that no longer exist are dropped`() {
+        val p = Progress().recordMistakes(listOf("a#1", "gone#7"), today)
+
+        assertEquals(listOf("a#1"), p.withoutUnknownCards(setOf("a#1", "a#2")).review.keys.toList())
+    }
+
     @Test fun `lessons unlock in order within a track`() {
         fun lesson(id: String) = Lesson(id, id, listOf(Choice("q", listOf("a"), 0, "")))
         val track = Track(
