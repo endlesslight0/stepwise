@@ -3,9 +3,9 @@
 A gamified Android trainer for **senior DevOps / SRE / Platform Engineer**
 interviews — technical rounds and the behavioral round.
 
-- **7 tracks, 40 lessons, 258 exercises**: Kubernetes & Containers · SRE Practices &
+- **7 tracks, 57 lessons, 378 exercises**: Kubernetes & Containers · SRE Practices &
   Incidents · IaC, CI/CD & Platform · System Design · Linux & Networking · AWS ·
-  Behavioral Interview — plus a **Mixed** track that interleaves all of them into 33
+  Behavioral Interview — plus a **Mixed** track that interleaves all of them into 48
   lessons, like a real interview loop.
 - **8 exercise kinds**: single choice, multi-select, fill-the-blank, build-a-command,
   order-the-steps, match pairs, categorize, and open interview questions graded
@@ -22,8 +22,8 @@ interviews — technical rounds and the behavioral round.
 
 ## Install on your phone
 
-1. Copy `dist/uptime-1.0.5.apk` to the phone (USB, cloud drive, or
-   `adb install dist/uptime-1.0.5.apk`).
+1. Copy `dist/uptime-1.0.6.apk` to the phone (USB, cloud drive, or
+   `adb install dist/uptime-1.0.6.apk`).
 2. Open it from *My Files*; allow "Install unknown apps" for that source when asked.
 
 ## Develop
