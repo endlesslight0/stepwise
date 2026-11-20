@@ -12,7 +12,7 @@ the git-ignored `local.properties`.
 ./gradlew testDebugUnitTest      # engine, content validation and Robolectric app-flow tests (JVM)
 ./gradlew assembleDebug          # debug APK
 ./gradlew assembleRelease        # signed release APK (needs keystore.properties, see below)
-./gradlew connectedMinifiedAndroidTest  # R8-shrunk app on a device (Waydroid): coach reply parsing
+scripts/waydroid-run ./gradlew connectedMinifiedAndroidTest  # R8-shrunk app on Waydroid: coach reply parsing
 ```
 
 Release shrinking relies on the anthropic-java SDK's bundled R8 rules; don't add blanket
@@ -27,7 +27,8 @@ Its extra keeps (`minified-rules.pro`) only cover what the test APK itself calls
 `gradle.properties` keeps builds light enough for a laptop with modest RAM: one JVM (Kotlin compiles
 in-process, no separate Kotlin daemon), a 3 GB heap (R8 on release runs out at 2 GB), G1
 returning idle heap to the OS, and a 30-minute daemon idle timeout. `./gradlew --stop` frees
-it immediately. Waydroid holds ~1.6 GB while running: `waydroid session stop` when not testing.
+it immediately. Waydroid holds ~1 GB while running, even frozen: drive it through
+`scripts/waydroid-run`, which stops the session when the command ends.
 
 `keystore.properties` (git-ignored) holds `storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`; the keystore lives in `signing/` (git-ignored). Without it, release falls
@@ -68,19 +69,24 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
 ## Running on Android (Waydroid)
 
 Any device or emulator works with adb. On Linux hosts where the Android emulator won't run
-(it can hang under KVM on some kernels), Waydroid (Android 13, x86_64) runs the app. adb over TCP:
+(it can hang under KVM on some kernels), Waydroid (Android 13, x86_64) runs the app. Wrap anything that needs it in
+`scripts/waydroid-run`: it starts Waydroid (~15 s), connects adb over TCP, exports
+`ANDROID_SERIAL`, keeps Android awake and phone-shaped (1080x2340 @ 450 dpi) for the run, then
+undoes that and stops the session — on failure and Ctrl-C too. A session that was already
+running is left running.
 
 ```sh
-waydroid status                                   # session must be RUNNING; note the IP
 # one-off: authorise this host's adb key (Android's system uid maps to the host user)
 cp ~/.android/adbkey.pub ~/.local/share/waydroid/data/misc/adb/adb_keys
-adb connect <waydroid-ip>:5555
-adb -s <waydroid-ip>:5555 shell wm size 1080x2340 && adb -s <waydroid-ip>:5555 shell wm density 450  # phone-shaped
-adb -s <waydroid-ip>:5555 install -r app/build/outputs/apk/release/app-release.apk
-adb -s <waydroid-ip>:5555 shell am start -n com.uptimeprep.app/.MainActivity
-adb -s <waydroid-ip>:5555 exec-out screencap -p > shot.png
+scripts/waydroid-run adb install -r app/build/outputs/apk/release/app-release.apk
+scripts/waydroid-run bash   # interactive session; Waydroid stops when the shell exits
+# inside it:
+adb shell am start -n com.uptimeprep.app/.MainActivity
+adb exec-out screencap -p > shot.png
 ```
+
+Don't start Waydroid headless (`waydroid session start`): Android's screen times out after a
+minute and Waydroid freezes the container, so adb hangs.
 
 `uiautomator dump` exposes Compose text with bounds, so screens can be driven with
 `input tap`. Waydroid follows the system dark theme — check screens there in dark mode.
-Undo the screen override with `wm size reset; wm density reset`.
