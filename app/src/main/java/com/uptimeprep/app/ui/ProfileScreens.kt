@@ -118,14 +118,15 @@ fun ProfileScreen(state: UiState, vm: AppViewModel) {
             for (course in vm.content.courses) {
                 item(key = "course:${course.id}") { Text(course.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
                 items(course.tracks.filterNot { it.id == course.mixedTrack }, key = { it.id }) { track ->
-                    val done = track.lessons.count { p.isCompleted(it.id) }
+                    val goals = track.goals()
+                    val done = goals.count(p::isCompleted)
                     SectionCard {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row {
                                 Text(track.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text("$done/${track.lessons.size} lessons", style = MaterialTheme.typography.labelMedium)
+                                Text("$done/${goals.size}", style = MaterialTheme.typography.labelMedium)
                             }
-                            ProgressPill(done.toFloat() / track.lessons.size, Modifier.fillMaxWidth(), color = parseColor(track.color), height = 10.dp)
+                            ProgressPill(done.toFloat() / goals.size.coerceAtLeast(1), Modifier.fillMaxWidth(), color = parseColor(track.color), height = 10.dp)
                         }
                     }
                 }

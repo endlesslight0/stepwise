@@ -43,7 +43,25 @@
             {"type": "multi", "prompt": "Was sind typische Fallen bei den Überschriften?", "options": ["Die Überschrift wiederholt ein Wort aus dem Text, trifft aber nicht das Thema.", "Die Überschrift nennt nur ein Detail des Textes.", "Die Überschrift sagt das Gegenteil (z. B. „teurer“ statt „billiger“).", "Die Überschrift ist kürzer als der Text."], "answers": [0, 1, 2], "explain": "Wiederholte Wörter, zu enge Details und das Gegenteil sind die häufigsten Fallen. Dass Überschriften kurz sind, ist normal."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Leseverstehen Teil 1",
+        "sections": [
+          {
+            "title": "Leseverstehen",
+            "minutes": 20,
+            "parts": [
+              {
+                "title": "Teil 1",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Leseverstehen Teil 1. Welche Überschrift (a–j) passt zu welchem Text? Jede Überschrift passt nur einmal.", "text": "**1** Ab dem 1. März dürfen in der Freiburger Altstadt nur noch Busse, Taxis und Fahrräder fahren. Für Autos ist die Altstadt dann gesperrt. Anwohner bekommen eine Sondergenehmigung. Die Stadt hofft auf weniger Lärm und bessere Luft.\n\n**2** Viele Supermärkte werfen jeden Abend Lebensmittel weg, die noch gut sind. Die App „Restlos“ zeigt, wo man solche Waren kurz vor Ladenschluss günstig kaufen kann. Schon 50.000 Menschen nutzen sie.\n\n**3** Wer eine Ausbildung in der Pflege macht, verdient schon im ersten Jahr über 1.200 Euro im Monat. Trotzdem fehlen in vielen Krankenhäusern Auszubildende. Die Kliniken wollen jetzt mit Besuchen in Schulen mehr junge Leute gewinnen.\n\n**4** Mehr als die Hälfte der Deutschen treibt regelmäßig Sport, so eine neue Studie. Am beliebtesten ist Radfahren, gefolgt von Schwimmen und Joggen. Fitnessstudios haben dagegen Mitglieder verloren.\n\n**5** Am Wochenende öffnen über hundert Betriebe in der Region ihre Türen. Besucher können Bäckereien, Bauernhöfe und Werkstätten besichtigen und mit den Mitarbeitern sprechen. Für Kinder gibt es überall ein Programm.", "options": ["a) Fitnessstudios so beliebt wie nie", "b) Günstig einkaufen statt wegwerfen", "c) Neue Arbeitsplätze in der Region", "d) Autofreie Altstadt", "e) Die Deutschen bewegen sich gern", "f) Krankenhäuser bauen neue Schulen", "g) Ein Blick hinter die Kulissen", "h) Neue Parkplätze für Anwohner", "i) Gut bezahlt, aber wenig Bewerber", "j) Supermärkte schließen früher"], "questions": [{"text": "Text 1", "answer": 3}, {"text": "Text 2", "answer": 1}, {"text": "Text 3", "answer": 8}, {"text": "Text 4", "answer": 4}, {"text": "Text 5", "answer": 6}], "explain": "1 → d (h: Anwohner bekommen eine Genehmigung, keine Parkplätze). 2 → b (j: von Öffnungszeiten steht nichts im Text). 3 → i (f: Kliniken besuchen Schulen, sie bauen keine). 4 → e (a: Fitnessstudios verlieren Mitglieder). 5 → g (c: Betriebe öffnen ihre Türen, sie stellen niemanden ein)."}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "de-lesen-u2",
@@ -82,7 +100,25 @@
             {"type": "choice", "prompt": "Am Ende von Teil 2 haben Sie noch drei Minuten. Was ist am sinnvollsten?", "options": ["Prüfen, ob jede Aufgabe eine Lösung hat, und eventuell zu Teil 3 weitergehen", "Den ganzen Text noch einmal übersetzen", "Lösungen, bei denen Sie unsicher sind, leer lassen"], "answer": 0, "explain": "Leere Antworten bringen sicher keine Punkte. Markieren Sie jede Aufgabe und behalten Sie die Zeit für die übrigen Teile im Blick."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Leseverstehen Teil 2",
+        "sections": [
+          {
+            "title": "Leseverstehen",
+            "minutes": 20,
+            "parts": [
+              {
+                "title": "Teil 2",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Leseverstehen Teil 2. Lesen Sie den Text. Welche Lösung (a, b oder c) ist jeweils richtig?", "text": "**Neu anfangen mit 52**\n\nZwanzig Jahre lang hat Sabine Hartmann als Bankkauffrau gearbeitet. Dann schloss ihre Filiale, und man bot ihr eine Stelle in der Zentrale in Frankfurt an – zwei Stunden Fahrt von ihrem Wohnort. „Ich wollte nicht jeden Tag vier Stunden im Zug sitzen“, sagt sie. Statt umzuziehen, kündigte sie.\n\nEin halbes Jahr lang wusste sie nicht, wie es weitergehen sollte. Dann half sie bei einer Freundin aus, die eine Gärtnerei hat. „Nach zwei Wochen wusste ich: Das ist es.“ Mit 52 Jahren begann Sabine Hartmann eine Ausbildung zur Gärtnerin. In der Berufsschule war sie die Älteste, die meisten Mitschüler waren unter zwanzig. „Am Anfang war das komisch. Aber die Jungen haben mir bei den Hausaufgaben am Computer geholfen, und ich habe ihnen erklärt, wie man mit schwierigen Kunden spricht.“\n\nLeicht war die Zeit nicht. Als Auszubildende verdiente sie nur einen Bruchteil ihres alten Gehalts. Zum Glück war ihre Wohnung schon abbezahlt, und ihr Mann unterstützte sie. Auch körperlich war die Arbeit anstrengend: „Im ersten Winter hatte ich ständig Rückenschmerzen.“\n\nHeute, drei Jahre später, arbeitet sie fest in der Gärtnerei ihrer Freundin und kümmert sich vor allem um die Beratung der Kunden. Bereut hat sie ihre Entscheidung nie. „Ich verdiene weniger als früher, aber ich gehe jeden Morgen gern zur Arbeit. Das ist mehr wert.“", "questions": [{"text": "1. Sabine Hartmann hat bei der Bank gekündigt, weil …", "options": ["sie nicht jeden Tag so weit zur Arbeit fahren wollte.", "sie keine neue Stelle bekommen hat.", "sie schon immer Gärtnerin werden wollte."], "answer": 0}, {"text": "2. Die Idee, Gärtnerin zu werden, …", "options": ["bekam sie in der Berufsschule.", "hatte sie schon als Kind.", "kam ihr, als sie in der Gärtnerei einer Freundin mithalf."], "answer": 2}, {"text": "3. In der Berufsschule …", "options": ["haben sie und ihre jüngeren Mitschüler sich gegenseitig geholfen.", "fühlte sie sich die ganze Zeit fremd.", "war sie nicht die Älteste."], "answer": 0}, {"text": "4. Während der Ausbildung …", "options": ["verdiente sie fast so viel wie in der Bank.", "musste sie ihre Wohnung verkaufen.", "hatte sie viel weniger Geld als früher."], "answer": 2}, {"text": "5. Heute …", "options": ["ist sie mit ihrem neuen Beruf zufrieden.", "verdient sie mehr als in der Bank.", "hat sie eine eigene Gärtnerei."], "answer": 0}], "explain": "1: Die Stelle in Frankfurt war zwei Stunden entfernt. 2: „Dann half sie bei einer Freundin aus … Nach zwei Wochen wusste ich: Das ist es.“ 3: Die Jungen halfen am Computer, sie erklärte den Umgang mit Kunden. 4: „nur einen Bruchteil ihres alten Gehalts“. 5: „Bereut hat sie ihre Entscheidung nie.“ Die Gärtnerei gehört der Freundin."}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "de-lesen-u3",
@@ -120,7 +156,25 @@
             {"type": "choice", "prompt": "Wie viele Punkte bringt Leseverstehen Teil 3 in der Prüfung?", "options": ["25 Punkte (10 Aufgaben, je 2,5 Punkte)", "10 Punkte", "50 Punkte"], "answer": 0, "explain": "Jeder Teil des Leseverstehens bringt 25 Punkte – zusammen 75 von 225 Punkten in der schriftlichen Prüfung."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Leseverstehen Teil 3",
+        "sections": [
+          {
+            "title": "Leseverstehen",
+            "minutes": 20,
+            "parts": [
+              {
+                "title": "Teil 3",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Leseverstehen Teil 3. Welche Anzeige (a–l) passt zu welcher Situation? Jede Anzeige passt nur einmal. Für eine Situation gibt es keine passende Anzeige – dann wählen Sie x.", "text": "**a** Sprachschule Lingua: Englisch für den Beruf, kleine Gruppen (max. 8 Personen), samstags 9–13 Uhr.\n\n**b** Nachhilfe in Mathe und Physik für Schüler der Klassen 5–10, bei Ihnen zu Hause. 18 €/Std.\n\n**c** Fahrradwerkstatt Kette & Co: Reparaturen sofort, während Sie warten. Mo.–Fr. 8–18 Uhr.\n\n**d** Verkaufe gut erhaltenen Kinderwagen mit Regenschutz, 60 €, Abholung in Pankow.\n\n**e** Möblierte 1-Zimmer-Wohnung für Studenten, 5 Min. zur Uni, 420 € warm, ab 1.10.\n\n**f** Tanzschule Takt: Hochzeitstanz-Crashkurs – an einem Wochenende fit für den großen Tag!\n\n**g** Umzugsfirma Schnell: Umzüge in ganz Deutschland, kostenlose Besichtigung und Angebot.\n\n**h** Tierarztpraxis Dr. Lenz: Notdienst am Wochenende, Tel. 0221 887766.\n\n**i** Kochkurs „Vegan genießen“ – vier Abende, mittwochs 18–21 Uhr, 95 €.\n\n**j** Suche Mitfahrgelegenheit nach München, jeden Freitag, beteilige mich an den Benzinkosten.\n\n**k** Second-Hand-Laden Kinderkiste: gebrauchte Kinderkleidung und Spielzeug zu kleinen Preisen.\n\n**l** Hausmeisterservice Huber: kleine Reparaturen, Gartenarbeit, Winterdienst.", "options": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "x"], "questions": [{"text": "1. Sie heiraten in zwei Wochen und können nicht tanzen.", "answer": 5}, {"text": "2. Ihr Sohn (13) hat schlechte Noten in Mathematik.", "answer": 1}, {"text": "3. Ihr Fahrrad hat einen Platten, und Sie brauchen es heute noch.", "answer": 2}, {"text": "4. Sie fahren jeden Freitag mit dem Auto nach München und hätten gern Gesellschaft.", "answer": 9}, {"text": "5. Ihr Hund ist am Sonntag krank geworden.", "answer": 7}, {"text": "6. Sie ziehen von Köln nach Hamburg und brauchen Hilfe.", "answer": 6}, {"text": "7. Sie möchten lernen, ohne Fleisch zu kochen.", "answer": 8}, {"text": "8. Sie suchen günstige Kleidung für Ihre Tochter (3 Jahre).", "answer": 10}, {"text": "9. Sie möchten Ihr Englisch für die Arbeit verbessern, haben aber nur am Wochenende Zeit.", "answer": 0}, {"text": "10. Sie suchen eine Wohnung mit drei Zimmern für Ihre Familie.", "answer": 12}], "explain": "1 f · 2 b · 3 c · 4 j (jemand sucht genau diese Mitfahrt) · 5 h · 6 g · 7 i · 8 k · 9 a · 10 x: Anzeige e ist eine 1-Zimmer-Wohnung für Studenten. Übrig bleiben d, e und l."}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -125,13 +125,18 @@ doubled for parts 2 and 3. The certificate needs ≥ 60% in both the written and
   for a level per criterion, with the descriptors; the AI coach rates each criterion and
   explains, in the course's language. Without a rubric, open answers keep the key-point
   self-check.
-- **Unit test (Prüfungsteil):** a unit can define a timed exam-format task that replaces
-  the mock interview step: one timer for the whole task, no hearts, scored in the exam's
-  points with the pass mark shown.
-- **Modelltest:** a course can define full exams, shown as a final track. An exam runs its
-  sections in order, each with its own timer (it moves on when time runs out), then shows
-  points per part and section and whether each section reached its pass mark. Results are
-  kept, so later attempts can be compared.
+- **Unit test (Prüfungsteil):** a unit can end with a timed task in the exam's format,
+  in place of the mock interview. Tasks are answered one after another with no feedback or
+  second tries (they can be skipped); no hearts. The result shows points per part in the
+  exam's scoring (to the half point) and the pass mark; misses go to the review deck.
+- **Modelltest:** a unit with no lessons and only a test is a full mock exam; the German
+  course has a Modelltest track (written exam: Lesen + Sprachbausteine 90 min, Hören 30,
+  Schreiben 30, passed from 135/225; oral exam: 75, passed from 45). Sections run in order,
+  each with its own clock, and end when time runs out. An exam can have a pass mark of its
+  own (telc's written exam passes on its total) or per section. Every attempt is kept and
+  the last one is shown on the step.
+- **Mock interview** steps only collect open answers checked by key points (interview
+  questions); rubric-rated tasks (letters, speaking) are exam practice instead.
 
 ## Non-goals
 
@@ -164,9 +169,10 @@ courses on the phone, AI-generated courses, recording or replaying the learner's
 10. Courses — `ContentRepository` loads every bundled course; ids are unique across
     courses; Practice and the review deck counts are per course; switching course keeps
     each course's current track.
-11. Rubric scoring — telc writing/speaking points from criterion levels (bonus rules,
-    zeroing, weighting); exam scoring — part points from correct answers, section totals,
-    pass marks.
+11. `Rubrics` — telc writing/speaking points from criterion levels (bonus rules, zeroing,
+    weighting, pass mark); `ExamSession` — order of tasks, skipping, time running out, part
+    points from questions/rubric points, section and exam pass marks; `Path` test steps;
+    `Progress.completeExam`.
 
 ## Plan (vertical slices)
 

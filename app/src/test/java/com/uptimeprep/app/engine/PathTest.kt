@@ -2,6 +2,9 @@ package com.uptimeprep.app.engine
 
 import com.uptimeprep.app.content.Choice
 import com.uptimeprep.app.content.CourseUnit
+import com.uptimeprep.app.content.Exam
+import com.uptimeprep.app.content.ExamPart
+import com.uptimeprep.app.content.ExamSection
 import com.uptimeprep.app.content.ExerciseKind
 import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.OpenAnswer
@@ -75,5 +78,35 @@ class PathTest {
 
         assertEquals(listOf("a#2", "b#1"), Path.interviewItems(u1).map { it.ref })
         assertEquals(Path.INTERVIEW_QUESTIONS, Path.interviewItems(many).size)
+    }
+
+    private val tested = u1.copy(id = "u3", lessons = listOf(Lesson("d", "D", listOf(choice("d0"))), Lesson("e", "E", listOf(open("e0")))),
+        test = Exam("Prüfungsteil", listOf(ExamSection("S", 20, listOf(ExamPart("P", 25, listOf(choice("t0"))))))))
+    private val examOnly = CourseUnit("m1", "Modelltest 1", "", emptyList(), test = tested.test)
+
+    @Test fun `a unit with an exam-format test ends with the test instead of a mock interview`() {
+        val testSteps = Path.steps(Track("t2", "T", "", "#000000", "x", listOf(tested)), disabled = emptySet())
+        assertEquals(listOf("d", "e", "u3:review", "u3:test", "u3:chest"), testSteps.map { it.id })
+        val test = testSteps.single { it.id == "u3:test" }
+        val track = Track("t2", "T", "", "#000000", "x", listOf(tested))
+        assertFalse(Path.isUnlocked(test, track, Progress(), testSteps))
+        val lessonsDone = listOf("d", "e").fold(Progress()) { p, id -> p.completeLesson(id, SessionResult(1, 1.0, emptyList(), emptyList()), today) }
+        assertTrue(Path.isUnlocked(test, track, lessonsDone, testSteps))
+        val chest = testSteps.last()
+        assertFalse(Path.isUnlocked(chest, track, lessonsDone.completeLesson("u3:review", SessionResult(1, 1.0, emptyList(), emptyList()), today), testSteps))
+    }
+
+    @Test fun `a unit that is only a test, like a Modelltest, is one step and open from the start`() {
+        val track = Track("mt", "Modelltest", "", "#000000", "x", listOf(examOnly))
+        val testSteps = Path.steps(track, disabled = emptySet())
+        assertEquals(listOf("m1:test"), testSteps.map { it.id })
+        assertTrue(Path.isUnlocked(testSteps.single(), track, Progress(), testSteps))
+        assertEquals("m1:test", Path.current(track, Progress(), testSteps)?.id)
+    }
+
+    @Test fun `answers rated by a rubric, like letters and speaking tasks, make no mock interview`() {
+        val rubric = com.uptimeprep.app.content.Rubric("R", listOf(com.uptimeprep.app.content.Criterion("K", listOf(com.uptimeprep.app.content.Level("A", 1, ""), com.uptimeprep.app.content.Level("B", 0, "")))))
+        val letters = CourseUnit("w", "W", "", listOf(Lesson("w1", "W1", listOf(choice("w0"), open("w1").copy(rubric = "r", grading = rubric)))))
+        assertEquals(listOf("w1", "w:review", "w:chest"), Path.steps(Track("tw", "T", "", "#000000", "x", listOf(letters)), emptySet()).map { it.id })
     }
 }

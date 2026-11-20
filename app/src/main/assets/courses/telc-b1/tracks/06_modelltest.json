@@ -1,0 +1,153 @@
+{
+  "id": "de-modelltest",
+  "title": "Modelltest",
+  "subtitle": "Die ganze Prüfung mit Zeit und Punkten wie bei telc",
+  "color": "#0F766E",
+  "icon": "exam",
+  "units": [
+    {
+      "id": "de-modelltest-1s",
+      "title": "Modelltest 1: schriftlich",
+      "description": "Lesen, Sprachbausteine, Hören und Schreiben: 225 Punkte, bestanden ab 135.",
+      "lessons": [
+      ],
+      "test": {
+        "title": "Modelltest 1: Schriftliche Prüfung",
+        "passPercent": 60,
+        "sections": [
+          {
+            "title": "Leseverstehen und Sprachbausteine",
+            "minutes": 90,
+            "passPercent": null,
+            "parts": [
+              {
+                "title": "Lesen Teil 1",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Leseverstehen Teil 1. Welche Überschrift (a–j) passt zu welchem Text? Jede Überschrift passt nur einmal.", "text": "**1** Die Stadtwerke bieten ab sofort Leihräder an 40 Stationen an. Die erste halbe Stunde ist kostenlos, danach kostet jede weitere halbe Stunde einen Euro. Ausleihen kann man die Räder per App.\n\n**2** Immer mehr Menschen in Deutschland leben allein. In Großstädten ist inzwischen fast jeder zweite Haushalt ein Single-Haushalt. Wohnungsbaugesellschaften planen deshalb mehr kleine Wohnungen.\n\n**3** Die Grundschule am Park hat ein neues Projekt: Ältere Menschen aus dem Viertel kommen einmal pro Woche in die Klassen und lesen den Kindern vor. Kinder und Senioren sind begeistert.\n\n**4** Zu viel Zucker macht krank – das ist bekannt. Trotzdem essen Kinder in Deutschland doppelt so viel Zucker wie empfohlen. Ärzte fordern jetzt, dass in Kindersendungen keine Werbung für Süßigkeiten mehr laufen darf.\n\n**5** Der Zoo feiert Nachwuchs: Die Elefantenkuh Mali hat in der Nacht zum Sonntag ein gesundes Junges zur Welt gebracht. Besucher können das kleine Elefantenkind ab nächster Woche sehen.", "options": ["a) Werbeverbot für Süßes gefordert", "b) Fahrräder mieten leicht gemacht", "c) Stadtwerke erhöhen die Preise", "d) Jung und Alt lesen gemeinsam", "e) Neue Schule im Park eröffnet", "f) Kleine Wohnungen gesucht", "g) Familien ziehen aufs Land", "h) Zoo schließt Elefantenhaus", "i) Kinder essen gesünder", "j) Ein Baby im Elefantenhaus"], "questions": [{"text": "Text 1", "answer": 1}, {"text": "Text 2", "answer": 5}, {"text": "Text 3", "answer": 3}, {"text": "Text 4", "answer": 0}, {"text": "Text 5", "answer": 9}], "explain": "1 → b (c: von höheren Preisen steht nichts im Text). 2 → f (g: es geht um Menschen in der Stadt). 3 → d (e: das Projekt ist an einer bestehenden Schule). 4 → a (i: das Gegenteil steht im Text). 5 → j (h: das Elefantenhaus schließt nicht)."}
+                ]
+              },
+              {
+                "title": "Lesen Teil 2",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Leseverstehen Teil 2. Lesen Sie den Text. Welche Lösung (a, b oder c) ist jeweils richtig?", "text": "**Ohne Auto glücklich**\n\nVor einem Jahr hat Familie Weber aus Hannover ihr Auto verkauft. Der Grund war zuerst nicht der Umweltschutz, sondern das Geld: Eine teure Reparatur stand an, und Markus Weber rechnete aus, was das Auto im Jahr insgesamt kostete. „Mit Versicherung, Steuer, Benzin und Parkplatz waren es fast viertausend Euro. Wir sind erschrocken.“\n\nSeitdem fahren die Webers mit dem Fahrrad, mit Bus und Bahn. Für die zwei Kinder, sieben und zehn Jahre alt, war das am Anfang ungewohnt. Inzwischen fahren beide allein mit dem Rad zur Schule. „Sie sind viel selbstständiger geworden“, sagt Anja Weber.\n\nFür größere Einkäufe hat die Familie ein Lastenrad gekauft. Und wenn sie doch einmal ein Auto braucht, etwa für einen Besuch bei den Großeltern auf dem Land, nimmt sie eines vom Carsharing. Das kostet pro Fahrt zwar etwas, insgesamt spart die Familie aber über zweitausend Euro im Jahr.\n\nGanz ohne Nachteile ist das Leben ohne Auto nicht. Bei Regen ist das Radfahren unangenehm, und spontane Ausflüge sind schwieriger, weil man das Carsharing-Auto vorher buchen muss. Im Winter, sagt Markus Weber, habe er das alte Auto manchmal vermisst.\n\nTrotzdem wollen die Webers kein eigenes Auto mehr. „Wir bewegen uns mehr, wir sparen Geld, und die Kinder lernen, sich in der Stadt zu orientieren“, sagt Anja Weber. Nur die Großeltern finden die Idee noch immer seltsam.", "questions": [{"text": "1. Die Familie hat das Auto verkauft, weil …", "options": ["sie die Umwelt schützen wollte.", "es einen Unfall hatte.", "es zu viel Geld kostete."], "answer": 2}, {"text": "2. Die Kinder …", "options": ["werden von den Eltern mit dem Bus gebracht.", "fahren heute allein mit dem Fahrrad zur Schule.", "fanden das Leben ohne Auto sofort toll."], "answer": 1}, {"text": "3. Wenn die Familie ein Auto braucht, …", "options": ["leiht sie eines beim Carsharing.", "fahren die Großeltern sie.", "nimmt sie ein Taxi."], "answer": 0}, {"text": "4. Ein Nachteil ist, dass …", "options": ["es kein Lastenrad gibt.", "Carsharing teurer ist als ein eigenes Auto.", "man Ausflüge vorher planen muss."], "answer": 2}, {"text": "5. Die Großeltern …", "options": ["finden das Leben ohne Auto immer noch merkwürdig.", "haben ihr Auto auch verkauft.", "fahren die Familie oft."], "answer": 0}], "explain": "1: „Der Grund war zuerst nicht der Umweltschutz, sondern das Geld.“ 2: „Inzwischen fahren beide allein mit dem Rad zur Schule“ – am Anfang war es ungewohnt. 3: Carsharing. 4: Man muss das Auto vorher buchen. 5: „… finden die Idee noch immer seltsam.“"}
+                ]
+              },
+              {
+                "title": "Lesen Teil 3",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Leseverstehen Teil 3. Welche Anzeige (a–l) passt zu welcher Situation? Jede Anzeige passt nur einmal. Für eine Situation gibt es keine passende Anzeige – dann wählen Sie x.", "text": "**a** Computer-Hilfe für Senioren: Wir erklären Ihnen Smartphone, Tablet und Internet – geduldig und bei Ihnen zu Hause.\n\n**b** Hundeschule Pfote: Welpenkurse samstags, Einzeltraining nach Vereinbarung.\n\n**c** Fotostudio Licht: Passfotos sofort, ohne Termin, 12 €.\n\n**d** Gebrauchte Waschmaschine gesucht, gern auch defekt – wir holen sie kostenlos ab.\n\n**e** Bauernhof Grünwiese: Ferien mit Kindern, Tiere füttern, Ponyreiten. Zimmer ab 60 €.\n\n**f** Yoga für Schwangere – dienstags 10 Uhr im Familienzentrum.\n\n**g** Malerbetrieb Farbenfroh: Wir streichen Ihre Wohnung schnell und sauber. Kostenloses Angebot!\n\n**h** Sprachtandem: Spanierin (28) sucht Tandempartner/in zum Deutsch- und Spanischüben.\n\n**i** Schlüsseldienst rund um die Uhr – auch nachts und am Wochenende, in 30 Minuten bei Ihnen.\n\n**j** Stadtführung „Geheimnisse der Altstadt“ – jeden Sonntag 11 Uhr, Treffpunkt Rathaus, 8 €.\n\n**k** Fitnessstudio Aktiv: drei Monate zum halben Preis für Studierende.\n\n**l** Gitarrenunterricht für Kinder ab 6 Jahren, Einzelstunden, auch bei Ihnen zu Hause.", "options": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "x"], "questions": [{"text": "1. Ihre Großmutter hat ein neues Handy und versteht es nicht.", "answer": 0}, {"text": "2. Sie brauchen für Ihren neuen Ausweis ein Foto.", "answer": 2}, {"text": "3. Sie haben sich am Samstagabend aus Ihrer Wohnung ausgesperrt.", "answer": 8}, {"text": "4. Sie möchten Ihre Wohnung vor dem Auszug neu streichen lassen.", "answer": 6}, {"text": "5. Sie möchten Spanisch lernen und dabei Leute kennenlernen.", "answer": 7}, {"text": "6. Ihr neuer Hund ist zwölf Wochen alt und hört nicht.", "answer": 1}, {"text": "7. Sie möchten am Wochenende mit Ihrem Besuch mehr über Ihre Stadt erfahren.", "answer": 9}, {"text": "8. Sie suchen einen Urlaub, bei dem Ihre Kinder Tiere erleben können.", "answer": 4}, {"text": "9. Ihre alte Waschmaschine ist kaputt, und Sie möchten sie loswerden.", "answer": 3}, {"text": "10. Sie suchen einen Schwimmkurs für Ihre Tochter.", "answer": 12}], "explain": "1 a · 2 c · 3 i · 4 g · 5 h · 6 b · 7 j · 8 e · 9 d · 10 x: Keine Anzeige bietet einen Schwimmkurs an. Übrig bleiben f, k und l."}
+                ]
+              },
+              {
+                "title": "Sprachbausteine Teil 1",
+                "points": 15,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sprachbausteine Teil 1. Welches Wort passt in die Lücken 21–30?", "text": "Lieber Paul,\n\nendlich habe ich Zeit, dir zu schreiben! Seit drei Wochen wohne ich jetzt in Wien, und es gefällt mir sehr gut. Die Stadt ist schön, **(21)** die Wohnungen sind leider sehr teuer. Ich wohne deshalb erst einmal in einer WG mit zwei Studentinnen, **(22)** sehr nett sind.\n\nMein neuer Job ist interessant, aber anstrengend. Ich muss jeden Tag um sechs Uhr **(23)**, weil die Arbeit um sieben beginnt. Am Wochenende schlafe ich deshalb lange.\n\nHast du Lust, mich bald **(24)** besuchen? Im Juli habe ich Urlaub. Dann könnten wir zusammen an die Donau fahren **(25)** ins Museum gehen. Ich zeige dir auch mein Lieblingscafé, **(26)** es den besten Kuchen der Stadt gibt.\n\nWie geht es eigentlich **(27)** Familie? Hat deine Schwester die Stelle bekommen, **(28)** sie sich beworben hat?\n\nSchreib mir bald, wann du kommen **(29)**!\n\n**(30)** Grüße\nDeine Lisa", "questions": [{"text": "(21)", "options": ["oder", "aber", "denn"], "answer": 1}, {"text": "(22)", "options": ["der", "denen", "die"], "answer": 2}, {"text": "(23)", "options": ["stehe auf", "aufstehen", "aufgestanden"], "answer": 1}, {"text": "(24)", "options": ["zu", "für", "um"], "answer": 0}, {"text": "(25)", "options": ["oder", "aber", "denn"], "answer": 0}, {"text": "(26)", "options": ["was", "wann", "wo"], "answer": 2}, {"text": "(27)", "options": ["deine", "deiner", "deinen"], "answer": 1}, {"text": "(28)", "options": ["für die", "um die", "auf die"], "answer": 1}, {"text": "(29)", "options": ["konntest", "kann", "kannst"], "answer": 2}, {"text": "(30)", "options": ["Vielen", "Vieler", "Viele"], "answer": 2}], "explain": "21 *aber* – Gegensatz. 22 *die* (Studentinnen, Nominativ Plural). 23 *muss … aufstehen*. 24 *Lust, … zu besuchen*. 25 *oder*. 26 *wo* – Ort. 27 Wie geht es + Dativ: *deiner Familie*. 28 *sich bewerben um*. 29 *du kannst*. 30 *Viele Grüße*."}
+                ]
+              },
+              {
+                "title": "Sprachbausteine Teil 2",
+                "points": 15,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sprachbausteine Teil 2. Welches Wort (a–o) passt in die Lücken 31–40? Jedes Wort passt nur einmal.", "text": "Liebe Kursteilnehmerinnen und Kursteilnehmer,\n\ndas neue Semester beginnt am 15. September. Die Anmeldung ist ab sofort online **(31)** im Büro der Volkshochschule möglich. Bitte melden Sie sich **(32)** an, denn viele Kurse sind schnell voll.\n\nNeu im Programm sind Kurse für Menschen, die **(33)** arbeiten und nur am Wochenende Zeit haben. Diese Kurse finden samstags von 9 bis 13 Uhr statt. Wenn Sie nicht wissen, **(34)** Kurs zu Ihnen passt, können Sie einen kostenlosen Einstufungstest machen. Der Test dauert **(35)** eine Stunde.\n\nDie Kursgebühren müssen **(36)** Kursbeginn bezahlt werden. Wer wenig Geld verdient, kann eine Ermäßigung **(37)**. Bitte bringen Sie dafür einen Nachweis mit. Wenn Sie einen Kurs nicht besuchen können, sagen Sie bitte **(38)** zwei Wochen vor Beginn ab.\n\nWeitere Informationen finden Sie im Internet **(39)** www.vhs-neustadt.de.\n\nWir freuen uns **(40)** Sie!\nIhr Team der Volkshochschule", "options": ["a) auf", "b) beantragen", "c) bezahlen", "d) etwa", "e) ob", "f) oder", "g) rechtzeitig", "h) seit", "i) spätestens", "j) unter", "k) vor", "l) weil", "m) welcher", "n) werktags", "o) wie"], "questions": [{"text": "(31)", "answer": 5}, {"text": "(32)", "answer": 6}, {"text": "(33)", "answer": 13}, {"text": "(34)", "answer": 12}, {"text": "(35)", "answer": 3}, {"text": "(36)", "answer": 10}, {"text": "(37)", "answer": 1}, {"text": "(38)", "answer": 8}, {"text": "(39)", "answer": 9}, {"text": "(40)", "answer": 0}], "explain": "31 online *oder* im Büro. 32 *rechtzeitig*. 33 *werktags* = Montag bis Freitag. 34 *welcher* Kurs. 35 *etwa* = ungefähr. 36 *vor* Kursbeginn. 37 eine Ermäßigung *beantragen*. 38 *spätestens*. 39 *unter* einer Adresse. 40 sich freuen *auf*. Übrig: bezahlen, ob, seit, weil, wie."}
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Hörverstehen",
+            "minutes": 30,
+            "passPercent": null,
+            "parts": [
+              {
+                "title": "Hören Teil 1",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Und jetzt der Verkehr: Wegen eines Feuerwehreinsatzes ist die Goethestraße in beiden Richtungen gesperrt. Die Sperrung dauert voraussichtlich bis zum Nachmittag. Bitte fahren Sie über die Ringstraße."}], "plays": 1, "questions": [{"text": "Die Goethestraße ist nur in eine Richtung gesperrt.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "„in beiden Richtungen gesperrt“."},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Gute Nachricht für alle Schwimmer: Ab Montag hat das Stadtbad auch morgens ab sechs Uhr geöffnet. So können Berufstätige schon vor der Arbeit ein paar Bahnen schwimmen."}], "plays": 1, "questions": [{"text": "Das Stadtbad öffnet jetzt früher.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "Neu: geöffnet ab sechs Uhr morgens."},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Im Elektromarkt Blitz gibt es diese Woche alle Fernseher zwanzig Prozent günstiger. Das Angebot gilt nur bis Samstag und nur, solange der Vorrat reicht."}], "plays": 1, "questions": [{"text": "Die Fernseher sind bis Ende des Monats billiger.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "Das Angebot gilt nur bis Samstag."},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Achtung, Fans der Band Nordlicht: Das Konzert am Freitag findet nicht in der Stadthalle statt, sondern im Freien, auf der Wiese am Hafen. Die Karten bleiben gültig."}], "plays": 1, "questions": [{"text": "Für das Konzert braucht man neue Karten.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "„Die Karten bleiben gültig.“"},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Die Stadtbibliothek sucht Freiwillige, die Kindern bei den Hausaufgaben helfen. Man braucht keine Erfahrung, nur Geduld und zwei Stunden Zeit pro Woche."}], "plays": 1, "questions": [{"text": "Für die Hilfe braucht man keine Erfahrung.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "„Man braucht keine Erfahrung.“"}
+                ]
+              },
+              {
+                "title": "Hören Teil 2",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Hörverstehen Teil 2. Sie hören ein Radiointerview zweimal. Sind die Aussagen 1–10 richtig oder falsch?", "audio": [{"speaker": "Moderator", "text": "Frau Doktor Okafor, Sie sind seit drei Jahren Hausärztin in einem kleinen Dorf in Mecklenburg. Warum haben Sie sich für das Land entschieden?"}, {"speaker": "Frau Okafor", "text": "Ehrlich gesagt war es zuerst ein Zufall. Ich habe in Rostock studiert und danach im Krankenhaus gearbeitet. Dann hörte ich, dass der alte Hausarzt im Dorf in Rente gehen wollte und seit Jahren keinen Nachfolger fand. Ich habe mir die Praxis angesehen und mich sofort wohlgefühlt."}, {"speaker": "Moderator", "text": "Wie unterscheidet sich die Arbeit von der im Krankenhaus?"}, {"speaker": "Frau Okafor", "text": "Im Krankenhaus sieht man die Patienten nur ein paar Tage. Hier kenne ich ganze Familien, oft drei Generationen. Ich weiß, wer allein lebt und wer Hilfe braucht. Das finde ich sehr schön."}, {"speaker": "Moderator", "text": "Haben Sie viel zu tun?"}, {"speaker": "Frau Okafor", "text": "Sehr viel. Ich habe über tausend Patienten, und die nächste Praxis ist zwanzig Kilometer entfernt. Zweimal in der Woche mache ich Hausbesuche, weil viele ältere Menschen nicht mehr Auto fahren."}, {"speaker": "Moderator", "text": "Gibt es auch Dinge, die schwierig sind?"}, {"speaker": "Frau Okafor", "text": "Ja, der Notdienst. Am Wochenende bin ich manchmal die einzige Ärztin für mehrere Dörfer. Und es ist schwer, Personal zu finden. Zurzeit suche ich schon seit einem halben Jahr eine zweite Mitarbeiterin."}, {"speaker": "Moderator", "text": "Was sagt Ihre Familie dazu?"}, {"speaker": "Frau Okafor", "text": "Mein Mann ist Programmierer, er kann von überall arbeiten. Unsere Tochter geht hier in die Grundschule, und sie liebt die Pferde beim Nachbarn."}, {"speaker": "Moderator", "text": "Würden Sie jungen Ärzten empfehlen, aufs Land zu gehen?"}, {"speaker": "Frau Okafor", "text": "Unbedingt. Die Gemeinde hat mir sogar bei der Wohnungssuche geholfen und die Praxisräume günstig vermietet. Man muss nur bereit sein, viel zu arbeiten."}], "plays": 2, "questions": [{"text": "1. Frau Okafor wollte schon immer auf dem Land arbeiten.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "2. Der alte Hausarzt hat lange keinen Nachfolger gefunden.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "3. Im Krankenhaus hat sie die Patienten besser kennengelernt.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "4. Sie kennt oft mehrere Generationen einer Familie.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "5. Die nächste andere Praxis ist ganz in der Nähe.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "6. Sie besucht ältere Patienten auch zu Hause.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "7. Sie hat genug Mitarbeiterinnen.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "8. Ihr Mann musste für den Umzug seine Arbeit aufgeben.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "9. Ihre Tochter geht im Dorf zur Schule.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "10. Die Gemeinde hat ihr bei der Wohnungssuche geholfen.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "1: „zuerst ein Zufall“. 3: im Krankenhaus nur ein paar Tage. 5: zwanzig Kilometer entfernt. 7: Sie sucht seit einem halben Jahr eine Mitarbeiterin. 8: Er kann von überall arbeiten."}
+                ]
+              },
+              {
+                "title": "Hören Teil 3",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Durchsage", "text": "Liebe Fahrgäste, wegen einer Signalstörung hat die U-Bahn-Linie zwei zurzeit etwa zehn Minuten Verspätung. Wir bitten um Ihr Verständnis."}], "plays": 2, "questions": [{"text": "Die U2 fällt heute aus.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "Sie hat nur etwa zehn Minuten Verspätung."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Ansage", "text": "Hallo, hier ist das Autohaus Krüger. Ihr Wagen ist fertig repariert. Sie können ihn heute ab fünfzehn Uhr abholen. Bitte denken Sie an Ihren Fahrzeugschein."}], "plays": 2, "questions": [{"text": "Das Auto kann heute abgeholt werden.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "„… heute ab fünfzehn Uhr abholen.“"},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Durchsage", "text": "Sehr geehrte Besucher, das Museum schließt in einer halben Stunde. Bitte beachten Sie, dass die Kasse bereits geschlossen ist. Das Museumscafé bleibt noch bis neunzehn Uhr geöffnet."}], "plays": 2, "questions": [{"text": "Man kann heute noch Eintrittskarten kaufen.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "Die Kasse ist bereits geschlossen."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Ansage", "text": "Hier ist die Mailbox von Familie Schmidt. Wir sind bis zum zehnten im Urlaub. In dringenden Fällen erreichen Sie uns auf dem Handy."}], "plays": 2, "questions": [{"text": "Familie Schmidt ist zurzeit nicht zu Hause.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "Sie ist im Urlaub."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Durchsage", "text": "Eine Information für alle Reisenden nach Basel: Der Zug wird heute in Freiburg geteilt. Bitte steigen Sie in die vorderen Wagen ein."}], "plays": 2, "questions": [{"text": "Reisende nach Basel sollen in die hinteren Wagen einsteigen.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "„… in die vorderen Wagen“."}
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Schriftlicher Ausdruck",
+            "minutes": 30,
+            "passPercent": null,
+            "parts": [
+              {
+                "title": "E-Mail",
+                "points": 45,
+                "exercises": [
+                  {"type": "open", "prompt": "Sie besuchen einen Abendkurs „Deutsch für den Beruf“. Am nächsten Dienstag können Sie nicht kommen. Schreiben Sie an die Kursleiterin Frau Roth:\n\n• Entschuldigen Sie sich und nennen Sie den Grund.\n• Fragen Sie nach den Hausaufgaben und dem Material.\n• Fragen Sie, ob Sie etwas nachholen können.\n• Sagen Sie, wann Sie wieder da sind.\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Entschuldigen Sie sich und nennen Sie den Grund.", "Fragen Sie nach den Hausaufgaben und dem Material.", "Fragen Sie, ob Sie etwas nachholen können.", "Sagen Sie, wann Sie wieder da sind."], "modelAnswer": "Liebe Frau Roth,\n\nleider kann ich am nächsten Dienstag nicht zum Kurs kommen. Meine Firma schickt mich zu einer Schulung nach Hamburg, und ich komme erst am Mittwoch zurück. Das tut mir sehr leid.\n\nKönnten Sie mir bitte sagen, welche Hausaufgaben wir für die nächste Stunde machen sollen? Wenn Sie Arbeitsblätter verteilen, können Sie mir diese vielleicht per E-Mail schicken.\n\nGibt es eine Möglichkeit, die Stunde nachzuholen, zum Beispiel in Ihrem Kurs am Donnerstag? Sonst lerne ich das Thema allein zu Hause.\n\nAm Dienstag in zwei Wochen bin ich auf jeden Fall wieder da.\n\nVielen Dank und viele Grüße\nPavel Novák", "rubric": "schreiben"}
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "de-modelltest-1m",
+      "title": "Modelltest 1: mündlich",
+      "description": "Kontaktaufnahme, Gespräch über ein Thema, gemeinsam planen: 75 Punkte, bestanden ab 45. Mit 20 Minuten Vorbereitung.",
+      "lessons": [
+      ],
+      "test": {
+        "title": "Modelltest 1: Mündliche Prüfung",
+        "sections": [
+          {
+            "title": "Mündliche Prüfung",
+            "minutes": 35,
+            "parts": [
+              {
+                "title": "Teil 1: Kontaktaufnahme",
+                "points": 15,
+                "exercises": [
+                  {"type": "open", "prompt": "Mündliche Prüfung Teil 1. Lernen Sie Ihre Partnerin kennen. Erzählen Sie von sich (Herkunft, Wohnort, Beruf, Familie, Hobbys, Sprachen) und stellen Sie ihr Fragen.", "keyPoints": ["Herkunft und Wohnort", "Beruf oder Ausbildung", "Familie", "Hobbys", "Sprachen", "Fragen an die Partnerin"], "modelAnswer": "Hallo, ich heiße Ahmad und komme aus Afghanistan. Seit vier Jahren lebe ich in Dresden. Zurzeit mache ich eine Ausbildung als Kfz-Mechatroniker, das ist mein Traumberuf. Ich wohne mit meinem jüngeren Bruder zusammen, meine Eltern leben noch in Kabul. Ich spreche Dari, Englisch und Deutsch. In meiner Freizeit spiele ich Cricket, und am Wochenende koche ich gern für Freunde. Und du? Wo kommst du her? Was machst du gern am Wochenende?", "rubric": "sprechen-1", "speak": true}
+                ]
+              },
+              {
+                "title": "Teil 2: Gespräch über ein Thema",
+                "points": 30,
+                "exercises": [
+                  {"type": "open", "prompt": "Mündliche Prüfung Teil 2. Ihr Text: „Bargeld oder Karte? – Immer mehr Menschen bezahlen mit Karte oder Handy, auch kleine Beträge. Trotzdem sagen 60 Prozent der Deutschen, dass sie nicht auf Bargeld verzichten möchten.“ Berichten Sie kurz, sagen Sie Ihre Meinung und erzählen Sie von eigenen Erfahrungen. Fragen Sie Ihre Partnerin.", "keyPoints": ["Inhalt des Textes kurz wiedergeben", "Eigene Meinung mit Begründung", "Eigene Erfahrung oder Situation im Heimatland", "Frage an die Partnerin"], "modelAnswer": "Mein Text handelt vom Bezahlen. Immer mehr Leute bezahlen mit Karte oder mit dem Handy, sogar beim Bäcker. Aber sechzig Prozent der Deutschen möchten das Bargeld behalten. Ich bezahle fast immer mit dem Handy, weil es schnell geht und ich kein Kleingeld suchen muss. Trotzdem habe ich immer zwanzig Euro dabei, denn manche kleinen Geschäfte nehmen keine Karten. In Schweden, wo meine Schwester wohnt, bezahlt fast niemand mehr bar. Ich glaube, das kommt in Deutschland auch bald. Und du, bezahlst du lieber bar oder mit Karte?", "rubric": "sprechen-2", "speak": true}
+                ]
+              },
+              {
+                "title": "Teil 3: Gemeinsam etwas planen",
+                "points": 30,
+                "exercises": [
+                  {"type": "open", "prompt": "Mündliche Prüfung Teil 3. Ihr Deutschkurs endet bald. Sie möchten Ihrer Kursleiterin zusammen mit Ihrer Partnerin ein Abschiedsgeschenk machen. Planen Sie: Was schenken Sie? Wie viel darf es kosten? Wer sammelt das Geld, wer kauft ein? Wann überreichen Sie es? Ihre Partnerin sagt: „Wir könnten ihr Blumen kaufen.“", "keyPoints": ["Auf den Vorschlag reagieren", "Geschenk und Preis vereinbaren", "Geld sammeln und einkaufen", "Zeitpunkt der Übergabe", "Zusammenfassen"], "modelAnswer": "Blumen sind schön, aber sie halten nicht lange. Wie wäre es mit einem Buch und einer Karte, auf der alle etwas schreiben? Sie liest doch so gern. Wir könnten zusätzlich einen kleinen Blumenstrauß kaufen, dann haben wir beides. Wenn jeder fünf Euro gibt, haben wir ungefähr siebzig Euro, das reicht. Ich kann das Geld sammeln, und du kaufst das Buch, du kennst ja die Buchhandlung am Markt. Die Karte schreiben wir in der Pause. Überreichen sollten wir das Geschenk in der letzten Stunde, am Ende. Also: Buch, Karte und Blumen, ich sammle, du kaufst ein, und wir schenken es ihr am letzten Kurstag. Einverstanden?", "rubric": "sprechen-2", "speak": true}
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

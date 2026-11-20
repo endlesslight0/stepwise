@@ -30,8 +30,10 @@ data class Course(
     @Transient val tracks: List<Track> = emptyList(),
     @Transient val behavioralQuestions: List<BehavioralQuestion> = emptyList(),
 ) {
-    /** Review-deck refs of every exercise in the course. */
-    val refs: Set<String> get() = tracks.flatMap { t -> t.lessons.flatMap { it.exerciseRefs() } }.toSet()
+    /** Review-deck refs of every exercise in the course, unit tests included. */
+    val refs: Set<String> get() = tracks.flatMap { t ->
+        t.lessons.flatMap { it.exerciseRefs() } + t.units.flatMap { u -> u.test?.exercises?.indices?.map { testRef(u, it) }.orEmpty() }
+    }.toSet()
 }
 
 @Serializable
@@ -55,7 +57,34 @@ data class CourseUnit(
     val title: String,
     val description: String,
     val lessons: List<Lesson>,
+    /** A timed task in the exam's format that ends the unit; a unit of only a test is a full mock exam. */
+    val test: Exam? = null,
 )
+
+/** A timed exam simulation: sections run one after another, each with its own time limit. */
+@Serializable
+data class Exam(
+    val title: String,
+    val sections: List<ExamSection>,
+    /** Share of all the exam's points needed to pass (telc's written exam); null when only sections count. */
+    val passPercent: Int? = null,
+)
+
+@Serializable
+data class ExamSection(
+    val title: String,
+    val minutes: Int,
+    val parts: List<ExamPart>,
+    /** Share of the section's points needed to pass it; null when the section has no pass mark of its own. */
+    val passPercent: Int? = 60,
+)
+
+/** One part of an exam section, worth [points] in the exam's scoring. */
+@Serializable
+data class ExamPart(val title: String, val points: Int, val exercises: List<Exercise>)
+
+/** Every exercise of the exam, in order. */
+val Exam.exercises: List<Exercise> get() = sections.flatMap { s -> s.parts.flatMap { it.exercises } }
 
 @Serializable
 data class Lesson(
@@ -72,6 +101,12 @@ data class BehavioralQuestion(val question: String, val competencies: List<Strin
 
 /** Stable reference to an exercise: "<lessonId>#<index>". Used by the review deck. */
 fun exerciseRef(lessonId: String, index: Int) = "$lessonId#$index"
+
+/** The path step id of a unit's test. */
+fun testStepId(unit: CourseUnit) = "${unit.id}:test"
+
+/** Ref of the [index]th exercise of a unit's test: "<unit id>:test#<index>". */
+fun testRef(unit: CourseUnit, index: Int) = "${testStepId(unit)}#$index"
 
 /** The review-deck ref of each exercise in this lesson, in order. */
 fun Lesson.exerciseRefs(): List<String> = refs ?: exercises.indices.map { exerciseRef(id, it) }
@@ -255,10 +290,14 @@ data class Passage(
 }
 
 /** Fills in each open answer's [OpenAnswer.grading] from the course's [rubrics]. */
-fun Track.withRubrics(rubrics: Map<String, Rubric>): Track = copy(units = units.map { unit ->
-    unit.copy(lessons = unit.lessons.map { lesson ->
-        lesson.copy(exercises = lesson.exercises.map { ex ->
-            if (ex is OpenAnswer && ex.rubric != null) ex.copy(grading = rubrics[ex.rubric]) else ex
-        })
+fun Track.withRubrics(rubrics: Map<String, Rubric>): Track {
+    fun Exercise.graded() = if (this is OpenAnswer && rubric != null) copy(grading = rubrics[rubric]) else this
+    return copy(units = units.map { unit ->
+        unit.copy(
+            lessons = unit.lessons.map { lesson -> lesson.copy(exercises = lesson.exercises.map { it.graded() }) },
+            test = unit.test?.let { exam ->
+                exam.copy(sections = exam.sections.map { s -> s.copy(parts = s.parts.map { p -> p.copy(exercises = p.exercises.map { it.graded() }) }) })
+            },
+        )
     })
-})
+}

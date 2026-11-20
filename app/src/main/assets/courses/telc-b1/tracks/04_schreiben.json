@@ -88,7 +88,25 @@
             {"type": "choice", "prompt": "Dürfen Sie in der persönlichen E-Mail Abkürzungen wie „LG“ oder Smileys benutzen?", "options": ["Besser nicht – schreiben Sie ganze Wörter wie „Liebe Grüße“.", "Ja, so viele wie möglich.", "Nur Abkürzungen."], "answer": 0, "explain": "Auch eine persönliche Prüfungs-E-Mail ist ein Text, der bewertet wird. Ganze Sätze und Formeln zeigen Ihr Deutsch."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Schriftlicher Ausdruck",
+        "sections": [
+          {
+            "title": "Schriftlicher Ausdruck",
+            "minutes": 30,
+            "parts": [
+              {
+                "title": "E-Mail",
+                "points": 45,
+                "exercises": [
+                  {"type": "open", "prompt": "Sie haben vom 3. bis 5. Mai im Hotel Seeblick übernachtet und Ihre Jacke im Zimmer vergessen. Schreiben Sie an das Hotel:\n\n• Wann Sie im Hotel waren und in welchem Zimmer\n• Wie die Jacke aussieht\n• Bitte um Zusendung\n• Wer die Kosten übernimmt\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Wann Sie im Hotel waren und in welchem Zimmer", "Wie die Jacke aussieht", "Bitte um Zusendung", "Wer die Kosten übernimmt"], "modelAnswer": "Sehr geehrte Damen und Herren,\n\nvom 3. bis zum 5. Mai habe ich in Ihrem Hotel übernachtet, im Zimmer 214. Leider habe ich bei der Abreise meine Jacke im Schrank vergessen.\n\nEs ist eine dunkelblaue Regenjacke der Marke Alpina, Größe M, mit einer Kapuze. In der linken Tasche ist ein kleiner Schlüssel.\n\nKönnten Sie bitte nachsehen, ob die Jacke gefunden wurde? Wenn ja, schicken Sie sie mir bitte an meine Adresse: Gartenweg 5, 34117 Kassel.\n\nDie Kosten für das Paket übernehme ich natürlich. Bitte teilen Sie mir mit, wie ich das Geld überweisen soll.\n\nVielen Dank für Ihre Hilfe!\n\nMit freundlichen Grüßen\nNadia Haddad", "rubric": "schreiben"}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

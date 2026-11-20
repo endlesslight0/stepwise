@@ -208,4 +208,18 @@ class ProgressTest {
         assertTrue(p.isUnlocked(track, "b"))
         assertFalse(p.isUnlocked(track, "c"))
     }
+
+    @Test fun `an exam attempt is kept, marks its step done and sends mistakes to review`() {
+        val outcome = ExamResult(
+            sections = listOf(SectionScore("Lesen", listOf(PartScore("Teil 1", 20.0, 25.0)), passPercent = 60)),
+            correct = listOf("m1:test#0", "m1:test#1"),
+            mistakes = listOf("m1:test#2"),
+        )
+        val p = Progress().completeExam("m1:test", outcome, today).completeExam("m1:test", outcome, today.plusDays(1))
+
+        assertTrue(p.isCompleted("m1:test"))
+        assertEquals(listOf(ExamAttempt("2026-11-18", listOf(20.0), listOf(25.0)), ExamAttempt("2026-11-19", listOf(20.0), listOf(25.0))), p.examAttempts["m1:test"])
+        assertEquals(setOf("m1:test#2"), p.dueReviews(today.plusDays(1)).toSet())
+        assertEquals(2 * (2 + Progress.EXAM_PASS_XP), p.totalXp)
+    }
 }

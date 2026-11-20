@@ -56,8 +56,8 @@ private fun AppContent(vm: AppViewModel) {
         }
         return
     }
-    // Sessions handle back themselves (they ask before quitting).
-    BackHandler(enabled = state.backStack.size > 1 && state.screen != Screen.Session) { vm.back() }
+    // Sessions and tests handle back themselves (they ask before quitting).
+    BackHandler(enabled = state.backStack.size > 1 && state.screen != Screen.Session && state.screen != Screen.Exam) { vm.back() }
 
     CompositionLocalProvider(LocalStrings provides stringsFor(vm.currentCourse().language)) { Screens(state, vm) }
 }
@@ -67,6 +67,8 @@ private fun Screens(state: UiState, vm: AppViewModel) {
     when (val screen = state.screen) {
         Screen.Session -> SessionScreen(state, vm)
         is Screen.SessionDone -> SummaryScreen(screen.summary, onContinue = { vm.back() })
+        Screen.Exam -> ExamScreen(state, vm)
+        is Screen.ExamDone -> ExamResultScreen(screen.summary, onContinue = { vm.back() })
         else -> {
             val isTab = Tabs.any { it.screen == screen }
             Scaffold(

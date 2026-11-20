@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -78,6 +79,7 @@ import com.uptimeprep.app.content.Course
 import com.uptimeprep.app.content.CourseUnit
 import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.Track
+import com.uptimeprep.app.content.testStepId
 import com.uptimeprep.app.engine.ChestStep
 import com.uptimeprep.app.engine.InterviewStep
 import com.uptimeprep.app.engine.LessonSession
@@ -86,6 +88,7 @@ import com.uptimeprep.app.engine.Path
 import com.uptimeprep.app.engine.PathStep
 import com.uptimeprep.app.engine.Progress
 import com.uptimeprep.app.engine.ReviewStep
+import com.uptimeprep.app.engine.TestStep
 import com.uptimeprep.app.ui.theme.Gold
 import com.uptimeprep.app.ui.theme.Heart
 import kotlin.math.roundToInt
@@ -184,6 +187,7 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
                     is LessonStep -> if (vm.canStartLesson()) vm.startLesson(step.lesson.id) else outOfHearts = true
                     is ReviewStep -> vm.startReview(step)
                     is InterviewStep -> vm.startInterview(step)
+                    is TestStep -> vm.startTest(step)
                     is ChestStep -> Unit
                 }
             },
@@ -197,22 +201,22 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
                 contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                val done = { lessons: List<Lesson> -> lessons.count { progress.isCompleted(it.id) } }
                 if (vm.content.courses.size > 1) {
                     item { Text("Courses", style = MaterialTheme.typography.headlineSmall) }
                     items(vm.content.courses, key = { "course:${it.id}" }) { c ->
                         // The mixed track repeats the others' exercises, so it doesn't count twice.
-                        val lessons = c.tracks.filterNot { it.id == c.mixedTrack }.flatMap { it.lessons }
+                        val goals = c.tracks.filterNot { it.id == c.mixedTrack }.flatMap { it.goals() }
                         PickerCard(
-                            c.title, c.icon, parseColor(c.color), done(lessons), lessons.size, selected = c.id == course.id,
+                            c.title, c.icon, parseColor(c.color), goals.count(progress::isCompleted), goals.size, selected = c.id == course.id,
                             onClick = { vm.selectCourse(c.id); switching = false },
                         )
                     }
                 }
                 item { Text("Tracks", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 4.dp)) }
                 items(course.tracks, key = { it.id }) { t ->
+                    val goals = t.goals()
                     PickerCard(
-                        t.title, t.icon, parseColor(t.color), done(t.lessons), t.lessons.size, selected = t.id == track.id,
+                        t.title, t.icon, parseColor(t.color), goals.count(progress::isCompleted), goals.size, selected = t.id == track.id,
                         onClick = { vm.selectTrack(t.id); switching = false },
                     )
                 }
@@ -342,6 +346,8 @@ private fun stepTitle(step: PathStep, s: Strings): String = when (step) {
     is LessonStep -> step.lesson.title
     is ReviewStep -> s.reviewTitle(step.unit.title)
     is InterviewStep -> s.interviewTitle(step.unit.title)
+    // A unit that is only a test (a Modelltest) is named by its exam.
+    is TestStep -> if (step.unit.lessons.isEmpty()) step.exam.title else s.testTitle(step.unit.title)
     is ChestStep -> s.chestTitle(step.unit.title)
 }
 
@@ -349,6 +355,7 @@ private fun stepIcon(step: PathStep): ImageVector = when (step) {
     is LessonStep -> Icons.Filled.Star
     is ReviewStep -> Icons.Filled.FitnessCenter
     is InterviewStep -> Icons.Filled.Mic
+    is TestStep -> Icons.Filled.Timer
     is ChestStep -> Icons.Filled.CardGiftcard
 }
 
@@ -393,6 +400,7 @@ private fun PathNode(
                     is LessonStep -> s.bubbleStart
                     is ReviewStep -> s.bubbleReview
                     is InterviewStep -> s.bubbleInterview
+                    is TestStep -> s.bubbleTest
                     is ChestStep -> s.bubbleChest
                 },
                 subtitle = (step as? LessonStep)?.lesson?.title ?: step.unit.title,
@@ -513,6 +521,14 @@ private fun StepSheet(
                 is InterviewStep ->
                     if (!unlocked) s.lockedInterview to null
                     else s.interviewDetails(Path.interviewItems(step.unit).size) to s.startInterview
+                is TestStep -> {
+                    val exam = step.exam
+                    val sections = exam.sections.joinToString(" · ") { s.section(it.title, it.minutes) }
+                    val max = exam.sections.sumOf { sec -> sec.parts.sumOf { it.points } }
+                    val last = vm.lastAttempt(step)?.let { a -> "\n" + s.lastAttempt(formatPoints(a.points.sum()), formatPoints(a.max.sum())) }.orEmpty()
+                    if (!unlocked) s.lockedTest to null
+                    else s.testDetails(sections, max) + last to s.startTest
+                }
                 is ChestStep ->
                     (if (done) s.chestOpened(Progress.CHEST_XP) else s.chestLocked) to null
             }
@@ -545,3 +561,6 @@ private fun PickerCard(title: String, icon: String, color: Color, done: Int, tot
         }
     }
 }
+
+/** What counts toward a track's progress: its lessons and its unit tests (a Modelltest track has only tests). */
+fun Track.goals(): List<String> = lessons.map { it.id } + units.mapNotNull { u -> u.test?.let { testStepId(u) } }

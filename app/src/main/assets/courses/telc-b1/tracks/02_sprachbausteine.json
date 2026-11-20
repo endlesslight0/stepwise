@@ -156,7 +156,32 @@
             {"type": "match", "prompt": "Welche Wörter gehören zusammen?", "pairs": [{"left": "eine Frage", "right": "stellen"}, {"left": "eine Entscheidung", "right": "treffen"}, {"left": "Bescheid", "right": "geben"}, {"left": "Rücksicht", "right": "nehmen"}, {"left": "eine Rolle", "right": "spielen"}], "explain": "Nomen-Verb-Verbindungen sind typisch für Sprachbausteine Teil 2: *eine Frage stellen, eine Entscheidung treffen, Bescheid geben, Rücksicht nehmen, eine Rolle spielen*."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Sprachbausteine",
+        "sections": [
+          {
+            "title": "Sprachbausteine",
+            "minutes": 20,
+            "parts": [
+              {
+                "title": "Teil 1",
+                "points": 15,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sprachbausteine Teil 1. Welches Wort passt in die Lücken 21–30?", "text": "Sehr geehrte Frau Neumann,\n\nvielen Dank für Ihre schnelle Antwort **(21)** meine Anfrage. Ich interessiere mich sehr für die Wohnung in der Lindenstraße, **(22)** ich ab September in Ihrer Stadt arbeite. Gern würde ich mir die Wohnung so bald wie möglich **(23)**. Wäre es möglich, **(24)** wir uns am Donnerstag um 17 Uhr treffen? Vorher habe ich leider keine Zeit, weil ich noch in Hamburg **(25)**.\n\nAußerdem habe ich noch einige Fragen. Gibt es in der Nähe einen Parkplatz, **(26)** ich mein Auto abstellen kann? Und sind Haustiere erlaubt? Ich habe nämlich eine kleine Katze, **(27)** sehr ruhig ist.\n\nDie Unterlagen, **(28)** Sie in Ihrer E-Mail genannt haben, schicke ich Ihnen gern. Eine Bescheinigung meines Arbeitgebers habe ich schon **(29)**.\n\nIch freue mich auf Ihre Antwort und hoffe, **(30)** wir uns bald kennenlernen.\n\nMit freundlichen Grüßen\nOlga Ivanova", "questions": [{"text": "(21)", "options": ["über", "für", "auf"], "answer": 2}, {"text": "(22)", "options": ["denn", "deshalb", "weil"], "answer": 2}, {"text": "(23)", "options": ["angesehen", "ansieht", "ansehen"], "answer": 2}, {"text": "(24)", "options": ["dass", "wenn", "ob"], "answer": 0}, {"text": "(25)", "options": ["wohne", "wohnen", "gewohnt"], "answer": 0}, {"text": "(26)", "options": ["was", "wann", "wo"], "answer": 2}, {"text": "(27)", "options": ["die", "das", "der"], "answer": 0}, {"text": "(28)", "options": ["deren", "die", "denen"], "answer": 1}, {"text": "(29)", "options": ["bekomme", "bekommen", "bekam"], "answer": 1}, {"text": "(30)", "options": ["dass", "ob", "weil"], "answer": 0}], "explain": "21 Antwort *auf*. 22 *weil* – Verb am Ende. 23 *würde … ansehen* (Infinitiv). 24 *Wäre es möglich, dass …* 25 *wohne* (ich). 26 *wo* – Ort. 27 *die* Katze (Nominativ). 28 *die* Unterlagen (Akkusativ Plural). 29 Perfekt: *habe … bekommen*. 30 *hoffen, dass …*"}
+                ]
+              },
+              {
+                "title": "Teil 2",
+                "points": 15,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sprachbausteine Teil 2. Welches Wort (a–o) passt in die Lücken 31–40? Jedes Wort passt nur einmal.", "text": "Liebe Eltern,\n\nam Samstag, dem 14. Juni, **(31)** unser Sommerfest statt. Es beginnt um 14 Uhr und endet **(32)** 18 Uhr. Wie jedes Jahr gibt es Spiele für die Kinder, Musik und ein großes Kuchenbuffet. **(33)** dieses Buffet brauchen wir Ihre Hilfe: Bitte backen Sie einen Kuchen und bringen Sie ihn **(34)** 13 Uhr in die Schulküche.\n\nWir suchen außerdem Eltern, die beim Auf- und Abbau helfen. Wenn Sie **(35)** haben, tragen Sie sich bitte in die Liste am Eingang ein. Das Geld aus dem Verkauf geht in **(36)** Jahr an die Schulbibliothek, die dringend neue Bücher braucht.\n\nBei schlechtem Wetter feiern wir in der Turnhalle. Parkplätze gibt es leider nur wenige. **(37)** kommen Sie bitte möglichst zu Fuß oder mit dem Fahrrad. Haben Sie Fragen? Dann wenden Sie sich bitte **(38)** Frau Schulz im Sekretariat.\n\nWir freuen uns **(39)** einen schönen Nachmittag mit Ihnen!\n\nMit freundlichen Grüßen\nIhr Schulteam **(40)** der Elternbeirat", "options": ["a) an", "b) auf", "c) bis", "d) deshalb", "e) diesem", "f) findet", "g) für", "h) nach", "i) ob", "j) seit", "k) trotzdem", "l) um", "m) und", "n) wann", "o) Zeit"], "questions": [{"text": "(31)", "answer": 5}, {"text": "(32)", "answer": 11}, {"text": "(33)", "answer": 6}, {"text": "(34)", "answer": 2}, {"text": "(35)", "answer": 14}, {"text": "(36)", "answer": 4}, {"text": "(37)", "answer": 3}, {"text": "(38)", "answer": 0}, {"text": "(39)", "answer": 1}, {"text": "(40)", "answer": 12}], "explain": "31 *findet … statt*. 32 endet *um* 18 Uhr. 33 *Für* dieses Buffet. 34 *bis* 13 Uhr. 35 *Zeit haben*. 36 in *diesem* Jahr. 37 *Deshalb*. 38 sich wenden *an*. 39 sich freuen *auf*. 40 *und*. Übrig: nach, ob, seit, trotzdem, wann."}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

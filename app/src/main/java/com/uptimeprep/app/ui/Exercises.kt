@@ -178,8 +178,12 @@ fun ExerciseView(
 
 @Composable
 private fun PromptText(prompt: String) {
-    Text(richText(prompt), style = MaterialTheme.typography.titleLarge)
+    // Exam tasks run to a paragraph or more; at title size they'd push the answer off screen.
+    val style = if (prompt.length > LONG_PROMPT) MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.titleLarge
+    Text(richText(prompt), style = style)
 }
+
+private const val LONG_PROMPT = 160
 
 @Composable
 private fun ChoiceView(options: List<String>, answer: Int, locked: Boolean, onResponse: (Response?) -> Unit) {

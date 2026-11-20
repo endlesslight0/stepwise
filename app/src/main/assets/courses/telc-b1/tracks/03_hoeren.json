@@ -32,7 +32,29 @@
             {"type": "choice", "prompt": "Wie viele Punkte bringt das Hörverstehen in der Prüfung?", "options": ["75 Punkte (drei Teile mit je 25)", "25 Punkte", "45 Punkte"], "answer": 0, "explain": "Hören bringt wie Lesen 75 Punkte – zusammen die Hälfte der 225 Punkte der schriftlichen Prüfung."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Hörverstehen Teil 1",
+        "sections": [
+          {
+            "title": "Hörverstehen",
+            "minutes": 10,
+            "parts": [
+              {
+                "title": "Teil 1",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Hier ist der Wetterbericht: Morgen wird es im ganzen Land sonnig und warm, bis zu achtundzwanzig Grad. Erst am Abend ziehen im Westen Gewitter auf. Am Wochenende kühlt es dann deutlich ab."}], "plays": 1, "questions": [{"text": "Am Wochenende wird es wärmer.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "„Am Wochenende kühlt es deutlich ab“ = es wird kälter."},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Liebe Hörerinnen und Hörer, haben Sie Lust auf Theater? Wir verlosen heute zwei Karten für die Premiere von „Romeo und Julia“ im Stadttheater. Rufen Sie einfach bis zwölf Uhr an und nennen Sie das Stichwort „Liebe“."}], "plays": 1, "questions": [{"text": "Man kann Theaterkarten gewinnen.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "*verlosen* = man kann etwas gewinnen."},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Und nun eine Meldung aus der Region: Das Hallenbad in Neustadt bleibt wegen technischer Probleme noch bis Ende des Monats geschlossen. Die Badegäste können in dieser Zeit kostenlos das Bad im Nachbarort benutzen."}], "plays": 1, "questions": [{"text": "Das Bad im Nachbarort kostet in dieser Zeit keinen Eintritt.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "„… können in dieser Zeit kostenlos das Bad im Nachbarort benutzen.“"},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Sie suchen einen Job für die Sommerferien? Der Freizeitpark Sonnenland stellt noch Aushilfen ein – für die Kasse, den Imbiss und die Fahrgeschäfte. Sie sollten mindestens achtzehn Jahre alt sein. Bewerbungen bitte online."}], "plays": 1, "questions": [{"text": "Auch Schüler ab sechzehn können sich bewerben.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "„mindestens achtzehn Jahre alt“."},
+                  {"type": "passage", "prompt": "Sie hören den Text nur einmal. Ist die Aussage richtig oder falsch?", "audio": [{"text": "Eine Bitte der Polizei: Seit gestern Abend wird der achtjährige Leon vermisst. Er trägt eine rote Jacke und eine blaue Mütze. Wer ihn gesehen hat, meldet sich bitte bei der Polizei unter der Nummer eins eins null."}], "plays": 1, "questions": [{"text": "Die Polizei sucht einen Jungen.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "*vermisst werden* = man weiß nicht, wo jemand ist; die Polizei sucht Leon."}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "de-hoeren-u2",
@@ -59,7 +81,25 @@
             {"type": "choice", "prompt": "Was ist „die Tafel“?", "options": ["Eine Organisation, die Lebensmittel an Menschen mit wenig Geld verteilt", "Eine Schultafel", "Ein Restaurant im Park"], "answer": 0, "explain": "Die Tafeln sammeln Lebensmittel, die übrig sind, und geben sie günstig oder kostenlos an Bedürftige weiter – ein typisches Thema in Prüfungstexten."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Hörverstehen Teil 2",
+        "sections": [
+          {
+            "title": "Hörverstehen",
+            "minutes": 15,
+            "parts": [
+              {
+                "title": "Teil 2",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Hörverstehen Teil 2. Sie hören ein Radiointerview zweimal. Sind die Aussagen 1–10 richtig oder falsch?", "audio": [{"speaker": "Moderatorin", "text": "Willkommen zu „Stadtgespräch“. Herr Kowalski, Sie halten Bienen – mitten in der Stadt. Wie sind Sie dazu gekommen?"}, {"speaker": "Herr Kowalski", "text": "Mein Großvater hatte in Polen Bienen, als Kind habe ich ihm oft geholfen. Vor sechs Jahren habe ich dann einen Kurs beim Imkerverein gemacht. Heute stehen meine drei Bienenvölker auf dem Dach unseres Wohnhauses."}, {"speaker": "Moderatorin", "text": "Haben die Nachbarn nichts dagegen?"}, {"speaker": "Herr Kowalski", "text": "Am Anfang hatten einige Angst, gestochen zu werden. Ich habe dann alle zu einem Honigfrühstück eingeladen und erklärt, dass Bienen sehr friedlich sind, wenn man sie in Ruhe lässt. Seitdem gibt es keine Probleme mehr."}, {"speaker": "Moderatorin", "text": "Finden Bienen in der Stadt überhaupt genug Blüten?"}, {"speaker": "Herr Kowalski", "text": "Mehr, als man denkt. In Parks, auf Balkonen und in Gärten blüht vom Frühling bis zum Herbst etwas. Stadthonig ist oft sogar vielfältiger als Honig vom Land, wo manchmal nur ein einziges Feld blüht."}, {"speaker": "Moderatorin", "text": "Wie viel Arbeit machen die Bienen?"}, {"speaker": "Herr Kowalski", "text": "Im Sommer etwa zwei Stunden pro Woche, im Winter fast keine. Das passt gut zu meinem Beruf, ich bin Lehrer und habe im Sommer Ferien."}, {"speaker": "Moderatorin", "text": "Und was machen Sie mit dem Honig?"}, {"speaker": "Herr Kowalski", "text": "Letztes Jahr hatte ich ungefähr sechzig Kilo. Einen Teil essen wir selbst, den Rest verkaufe ich an Nachbarn und Kollegen. Reich wird man damit aber nicht."}, {"speaker": "Moderatorin", "text": "Was raten Sie Leuten, die auch Bienen halten möchten?"}, {"speaker": "Herr Kowalski", "text": "Machen Sie zuerst einen Kurs und suchen Sie sich einen erfahrenen Imker, der Ihnen im ersten Jahr hilft. Und fragen Sie Ihren Vermieter, bevor Sie Bienen auf den Balkon stellen."}], "plays": 2, "questions": [{"text": "1. Herr Kowalski hat als Kind seinem Großvater bei den Bienen geholfen.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "2. Er hat das Imkern ohne Kurs gelernt.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "3. Seine Bienen stehen in einem Garten am Stadtrand.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "4. Einige Nachbarn hatten zuerst Angst vor den Bienen.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "5. Heute beschweren sich die Nachbarn oft.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "6. In der Stadt finden Bienen genug Blüten.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "7. Im Winter machen die Bienen viel Arbeit.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "8. Herr Kowalski arbeitet als Lehrer.", "options": ["richtig", "falsch"], "answer": 0}, {"text": "9. Er verkauft seinen ganzen Honig.", "options": ["richtig", "falsch"], "answer": 1}, {"text": "10. Vor dem Start sollte man mit dem Vermieter sprechen.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "2: Kurs beim Imkerverein. 3: auf dem Dach des Wohnhauses. 5: „Seitdem gibt es keine Probleme mehr.“ 7: im Winter fast keine Arbeit. 9: einen Teil isst die Familie selbst."}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "de-hoeren-u3",
@@ -87,7 +127,29 @@
             {"type": "choice", "prompt": "Worauf achten Sie in Teil 3 besonders?", "options": ["Konkrete Informationen: Zeiten, Orte, Gleise, Nummern", "Die Stimme der Sprecherin", "Jedes einzelne Wort"], "answer": 0, "explain": "In Teil 3 geht es um einzelne wichtige Informationen. Sie müssen nicht alles verstehen – nur das, wonach die Aussage fragt."}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Hörverstehen Teil 3",
+        "sections": [
+          {
+            "title": "Hörverstehen",
+            "minutes": 10,
+            "parts": [
+              {
+                "title": "Teil 3",
+                "points": 25,
+                "exercises": [
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Durchsage", "text": "Information zu Ihrer Verbindung: Der Regionalexpress nach Leipzig fährt heute ausnahmsweise von Gleis zwölf statt von Gleis drei ab. Abfahrt wie geplant um neun Uhr zwanzig."}], "plays": 2, "questions": [{"text": "Der Zug fährt heute von einem anderen Gleis ab.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "*ausnahmsweise* von Gleis 12 statt Gleis 3; die Zeit bleibt gleich."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Ansage", "text": "Praxis Dr. Becker, guten Tag. Die Ergebnisse Ihrer Blutuntersuchung sind da. Bitte rufen Sie uns zurück, um einen Termin für die Besprechung zu vereinbaren. Wir sind heute bis sechzehn Uhr erreichbar."}], "plays": 2, "questions": [{"text": "Die Praxis teilt die Ergebnisse am Telefon mit.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "Man soll anrufen, um einen **Termin** für die Besprechung zu vereinbaren."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Durchsage", "text": "Liebe Kunden, der kleine Max sucht seine Mama. Max ist vier Jahre alt und wartet an der Information im Erdgeschoss."}], "plays": 2, "questions": [{"text": "Ein Kind wartet im Erdgeschoss.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "Max wartet an der Information im Erdgeschoss."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Durchsage", "text": "Passagiere des Fluges nach Istanbul: Wegen schlechten Wetters verschiebt sich der Abflug um etwa eine Stunde. Bitte achten Sie auf die Anzeigetafeln."}], "plays": 2, "questions": [{"text": "Der Flug nach Istanbul fällt aus.", "options": ["richtig", "falsch"], "answer": 1}], "explain": "Der Abflug *verschiebt sich* – er ist später, er fällt nicht aus."},
+                  {"type": "passage", "prompt": "Sie hören den Text zweimal. Ist die Aussage richtig oder falsch?", "audio": [{"speaker": "Jonas", "text": "Hi, hier ist Jonas. Ich kann heute Abend leider nicht zum Fußball kommen, ich muss länger arbeiten. Den Ball, den ich bei dir vergessen habe, hole ich dann am Samstag ab."}], "plays": 2, "questions": [{"text": "Jonas holt den Ball am Samstag ab.", "options": ["richtig", "falsch"], "answer": 0}], "explain": "„… hole ich dann am Samstag ab.“"}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

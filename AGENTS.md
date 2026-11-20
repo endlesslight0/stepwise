@@ -1,6 +1,7 @@
 # Stepwise — gamified Android learning app
 
-Holds several courses (DevOps/SRE interview prep, telc Deutsch B1). Formerly *Uptime*; the
+Holds several courses (DevOps/SRE interview prep, telc Deutsch B1). German course content
+is written in the telc formats but original; keep it that way (no copying from telc tests). Formerly *Uptime*; the
 package id `com.uptimeprep.app` stays so updates keep progress.
 Spec: `docs/SPEC.md`. Vocabulary: `GLOSSARY.md`. Course format: `docs/COURSES.md`.
 
@@ -49,7 +50,8 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
 - `engine/` — pure Kotlin, no Android deps: `AnswerChecker`, `LessonSession`
   (immutable session state machine), `Progress` (XP, streak, hearts, Leitner review deck),
   `Practice` (practice-session selection), `Path` (a track's steps: lessons, unit review,
-  mock interview, chest; unlocks and the current step).
+  mock interview or unit test, chest; unlocks and the current step), `Rubrics` (exam-style
+  rating of open answers), `ExamSession` (timed tests and mock exams, scored in exam points).
   All game rules live here and are unit tested.
 - `data/` — `ContentRepository` (loads every course), JSON-file persistence of `Progress`,
   `Settings`, Story Bank.

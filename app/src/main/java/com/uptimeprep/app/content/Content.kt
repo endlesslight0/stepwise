@@ -24,7 +24,12 @@ object ContentValidator {
             if (!Regex("#[0-9A-Fa-f]{6}").matches(track.color)) out += "${track.id}: bad color '${track.color}'"
             for (unit in track.units) {
                 unique(unit.id)
-                if (unit.lessons.isEmpty()) out += "${unit.id}: no lessons"
+                if (unit.lessons.isEmpty() && unit.test == null) out += "${unit.id}: no lessons"
+                unit.test?.let { exam ->
+                    if (exam.sections.isEmpty() || exam.sections.any { it.parts.isEmpty() || it.minutes <= 0 }) out += "${unit.id}: test needs timed sections with parts"
+                    if (exam.sections.any { s -> s.parts.any { it.points <= 0 || it.exercises.isEmpty() } }) out += "${unit.id}: test parts need points and exercises"
+                    exam.exercises.forEachIndexed { i, ex -> exerciseProblems(ex).forEach { out += "${testRef(unit, i)}: $it" } }
+                }
                 for (lesson in unit.lessons) {
                     unique(lesson.id)
                     if (lesson.exercises.size < MIN_EXERCISES) out += "${lesson.id}: fewer than $MIN_EXERCISES exercises"
@@ -45,8 +50,12 @@ object ContentValidator {
             if (!Regex("#[0-9A-Fa-f]{6}").matches(course.color)) add("${course.id}: bad color '${course.color}'")
             if (course.tracks.none { it.id != course.mixedTrack }) add("${course.id}: no tracks")
             if (course.storyBank && course.behavioralQuestions.isEmpty()) add("${course.id}: story bank without questions")
-            for (track in course.tracks) for (lesson in track.lessons) lesson.exercises.forEachIndexed { i, ex ->
-                if (ex is OpenAnswer && ex.rubric != null && ex.rubric !in course.rubrics) add("${exerciseRef(lesson.id, i)}: unknown rubric '${ex.rubric}'")
+            for (track in course.tracks) for (unit in track.units) {
+                val exercises = unit.lessons.flatMap { l -> l.exercises.mapIndexed { i, ex -> exerciseRef(l.id, i) to ex } } +
+                    unit.test?.exercises.orEmpty().mapIndexed { i, ex -> testRef(unit, i) to ex }
+                for ((ref, ex) in exercises) {
+                    if (ex is OpenAnswer && ex.rubric != null && ex.rubric !in course.rubrics) add("$ref: unknown rubric '${ex.rubric}'")
+                }
             }
             for ((id, rubric) in course.rubrics) {
                 if (rubric.criteria.isEmpty() || rubric.criteria.any { it.levels.size < 2 }) add("${course.id}: rubric '$id' needs criteria with at least 2 levels")

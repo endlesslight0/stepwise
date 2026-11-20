@@ -112,6 +112,22 @@ data class Strings(
     val chestText: (Int) -> String,
     val chestAlready: String,
     val chestOk: String,
+    // timed tests
+    val bubbleTest: String,
+    val testTitle: (String) -> String,
+    val lockedTest: String,
+    val startTest: String,
+    val testDetails: (sections: String, points: Int) -> String,
+    val section: (title: String, minutes: Int) -> String,
+    val lastAttempt: (points: String, max: String) -> String,
+    val skip: String,
+    val next: String,
+    val examQuitTitle: String,
+    val examQuitText: String,
+    val passed: String,
+    val failed: String,
+    val passMark: (String) -> String,
+    val examMistakes: (Int) -> String,
 )
 
 val En = Strings(
@@ -213,6 +229,21 @@ val En = Strings(
     chestText = { "+$it XP for finishing everything in this unit." },
     chestAlready = "Already opened.",
     chestOk = "Nice",
+    bubbleTest = "TEST",
+    testTitle = { "$it: test" },
+    lockedTest = "Finish this unit's lessons to unlock its test.",
+    startTest = "Start test",
+    testDetails = { sections, points -> "$sections\n$points points · no hearts, no hints – you see your result at the end." },
+    section = { title, minutes -> "$title: $minutes min" },
+    lastAttempt = { p, max -> "Last result: $p / $max" },
+    skip = "Skip",
+    next = "Next",
+    examQuitTitle = "Stop the test?",
+    examQuitText = "Your answers so far won't be scored.",
+    passed = "Passed",
+    failed = "Not passed",
+    passMark = { "pass from $it" },
+    examMistakes = { n -> "$n ${if (n == 1) "task goes" else "tasks go"} into your practice deck." },
 )
 
 val De = Strings(
@@ -314,6 +345,21 @@ val De = Strings(
     chestText = { "+$it XP, weil Sie die ganze Einheit geschafft haben." },
     chestAlready = "Schon geöffnet.",
     chestOk = "Super",
+    bubbleTest = "PRÜFUNG",
+    testTitle = { "$it: Prüfungsteil" },
+    lockedTest = "Schließen Sie zuerst die Lektionen dieser Einheit ab.",
+    startTest = "Prüfung starten",
+    testDetails = { sections, points -> "$sections\n$points Punkte · ohne Herzen und ohne Lösungen – das Ergebnis sehen Sie am Ende." },
+    section = { title, minutes -> "$title: $minutes Min." },
+    lastAttempt = { p, max -> "Letztes Ergebnis: $p / $max" },
+    skip = "Überspringen",
+    next = "Weiter",
+    examQuitTitle = "Prüfung abbrechen?",
+    examQuitText = "Ihre bisherigen Antworten werden nicht bewertet.",
+    passed = "Bestanden",
+    failed = "Nicht bestanden",
+    passMark = { "bestanden ab $it" },
+    examMistakes = { n -> "$n ${if (n == 1) "Aufgabe kommt" else "Aufgaben kommen"} in Ihre Übungsrunde." },
 )
 
 fun stringsFor(language: String): Strings = if (language == "de") De else En

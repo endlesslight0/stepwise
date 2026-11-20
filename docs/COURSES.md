@@ -84,3 +84,19 @@ covered (all → first level, one missing → second, …). Bonuses add one poin
 when no criterion is below its second level and not all are at the best. `zeroIfLowest`
 lists criteria whose lowest level scores the whole answer zero. The sum is multiplied by
 `multiplier`; the answer passes at `passPercent` of the maximum.
+
+### Unit tests and mock exams
+
+A unit can end with a timed test in the exam's format. A unit with `"lessons": []` and a
+test is a full mock exam (one path step, open from the start):
+
+```json
+"test": {"title": "Modelltest 1: Schriftliche Prüfung", "passPercent": 60,
+  "sections": [{"title": "Hörverstehen", "minutes": 30, "passPercent": null,
+                "parts": [{"title": "Hören Teil 1", "points": 25, "exercises": [ … ]}]}]}
+```
+
+Each section runs on its own clock. A part's `points` are shared out by what its tasks
+earn: per question for passages, per rubric point for rated answers, all or nothing
+otherwise. Sections pass at `passPercent` (default 60; `null` for none); an exam-level
+`passPercent` also requires the total. Test exercises have refs `<unit id>:test#<n>`.

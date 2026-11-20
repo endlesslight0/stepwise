@@ -7,6 +7,8 @@ import com.uptimeprep.app.content.Course
 import com.uptimeprep.app.content.Exercise
 import com.uptimeprep.app.content.MixedTrack
 import com.uptimeprep.app.content.Track
+import com.uptimeprep.app.content.exercises
+import com.uptimeprep.app.content.testRef
 import com.uptimeprep.app.content.withRubrics
 import com.uptimeprep.app.engine.sessionItems
 import kotlinx.serialization.builtins.ListSerializer
@@ -37,7 +39,8 @@ class ContentRepository(val courses: List<Course>) {
     val tracks: List<Track> = courses.flatMap { it.tracks }
 
     private val byRef: Map<String, Exercise> =
-        tracks.flatMap { it.lessons }.flatMap { it.sessionItems() }.associate { it.ref to it.exercise }
+        tracks.flatMap { it.lessons }.flatMap { it.sessionItems() }.associate { it.ref to it.exercise } +
+            tracks.flatMap { it.units }.flatMap { u -> u.test?.exercises.orEmpty().mapIndexed { i, ex -> testRef(u, i) to ex } }
 
     fun exercise(ref: String): Exercise? = byRef[ref]
 

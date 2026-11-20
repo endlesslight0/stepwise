@@ -6,6 +6,10 @@ import com.uptimeprep.app.content.Track
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
+/** Points per exam section in one attempt at a timed test. [day] is an ISO date. */
+@Serializable
+data class ExamAttempt(val day: String, val points: List<Double>, val max: List<Double>)
+
 /** A missed exercise in the Leitner review deck. [due] is an ISO date. */
 @Serializable
 data class ReviewCard(val box: Int, val due: String)
@@ -29,6 +33,8 @@ data class Progress(
     val review: Map<String, ReviewCard> = emptyMap(),
     /** Refs last answered right first time; a miss removes one. Drives the lesson mastery ring. */
     val mastered: Set<String> = emptySet(),
+    /** Test step id -> every attempt, oldest first. */
+    val examAttempts: Map<String, List<ExamAttempt>> = emptyMap(),
 ) {
     fun xpOn(day: LocalDate): Int = xpByDay[day.toString()] ?: 0
 
@@ -65,6 +71,21 @@ data class Progress(
     fun mastery(lesson: Lesson, disabled: Set<ExerciseKind> = emptySet()): Float {
         val refs = lesson.playableItems(disabled).map { it.ref }
         return if (refs.isEmpty()) 0f else refs.count { it in mastered }.toFloat() / refs.size
+    }
+
+    /**
+     * A finished timed test: the attempt is kept, its step marked done and its mistakes sent to review.
+     * Earns one XP per task answered right, plus [EXAM_PASS_XP] for passing.
+     */
+    fun completeExam(stepId: String, result: ExamResult, today: LocalDate): Progress {
+        val attempt = ExamAttempt(today.toString(), result.sections.map { it.points }, result.sections.map { it.max })
+        return addXp(result.correct.size + if (result.passed) EXAM_PASS_XP else 0, today)
+            .recordMistakes(result.mistakes, today)
+            .copy(
+                mastered = mastered - result.mistakes.toSet() + result.correct,
+                examAttempts = examAttempts + (stepId to examAttempts[stepId].orEmpty() + attempt),
+            )
+            .markCompleted(stepId)
     }
 
     /** A unit's chest pays [CHEST_XP] once. */
@@ -156,6 +177,7 @@ data class Progress(
         const val MAX_HEARTS = 5
         const val DRILL_XP = 5
         const val CHEST_XP = 10
+        const val EXAM_PASS_XP = 10
         const val HEART_REFILL_MS = 30 * 60 * 1000L
         /** Days until next review after passing a card in each Leitner box; passing once more graduates it. */
         val REVIEW_INTERVAL_DAYS = listOf(1, 3, 7, 16, 35)

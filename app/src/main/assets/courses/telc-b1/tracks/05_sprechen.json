@@ -31,7 +31,25 @@
             {"type": "open", "prompt": "Ihre Partnerin erzählt: „Ich bin vor einem Jahr aus Spanien gekommen und arbeite als Krankenpflegerin. Am Wochenende gehe ich gern wandern.“ Reagieren Sie, erzählen Sie etwas Ähnliches von sich und stellen Sie mindestens drei Fragen.", "keyPoints": ["Auf die Partnerin reagieren", "Etwas von sich erzählen", "Mindestens drei passende Fragen stellen", "Interesse zeigen oder nachfragen"], "modelAnswer": "Ach, aus Spanien! Ich war vor zwei Jahren in Barcelona im Urlaub, das hat mir sehr gut gefallen. Woher genau kommst du? Krankenpflegerin ist bestimmt ein anstrengender Beruf. Arbeitest du auch nachts? Ich arbeite in einem Supermarkt, da habe ich auch oft Schichtdienst. Wandern finde ich auch schön, aber ich mache es leider selten. Wo wanderst du denn hier? Gibt es in der Nähe schöne Wege? Vielleicht können wir einmal zusammen wandern gehen!", "rubric": "sprechen-1", "speak": true}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Kontaktaufnahme",
+        "sections": [
+          {
+            "title": "Mündlicher Ausdruck",
+            "minutes": 5,
+            "parts": [
+              {
+                "title": "Teil 1",
+                "points": 15,
+                "exercises": [
+                  {"type": "open", "prompt": "Mündliche Prüfung Teil 1. Lernen Sie Ihren Partner kennen. Erzählen Sie von sich (Wohnort, Arbeit oder Ausbildung, Familie, Freizeit, Deutschlernen) und stellen Sie ihm mindestens drei Fragen.", "keyPoints": ["Wohnort", "Arbeit oder Ausbildung", "Familie", "Freizeit", "Deutschlernen", "Mindestens drei Fragen an den Partner"], "modelAnswer": "Hallo, ich bin Mei, ich komme aus Taiwan und wohne seit einem Jahr in Stuttgart. Ich arbeite als Ingenieurin bei einem Autozulieferer. Meine Familie lebt noch in Taiwan, aber mein Bruder studiert in München, deshalb sehen wir uns oft. In meiner Freizeit wandere ich gern, und ich spiele Badminton in einem Verein. Deutsch lerne ich seit zwei Jahren, zuerst online, jetzt in einem Abendkurs. Und du, wo wohnst du? Was machst du beruflich? Und warum lernst du Deutsch?", "rubric": "sprechen-1", "speak": true}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "de-sprechen-u2",
@@ -59,7 +77,25 @@
             {"type": "open", "prompt": "Ihre Partnerin sagt: „Ich finde, Kinder sollten kein eigenes Handy haben, bevor sie zwölf sind.“ Reagieren Sie: Stimmen Sie zu oder widersprechen Sie, begründen Sie Ihre Meinung, nennen Sie ein Beispiel und fragen Sie nach.", "keyPoints": ["Auf die Aussage reagieren", "Eigene Meinung begründen", "Beispiel oder Erfahrung", "Nachfrage an die Partnerin"], "modelAnswer": "Da bin ich nur zum Teil deiner Meinung. Ich finde auch, dass kleine Kinder nicht stundenlang am Handy spielen sollten. Aber ein einfaches Handy kann sinnvoll sein, zum Beispiel wenn das Kind allein mit dem Bus zur Schule fährt. Dann können die Eltern es anrufen. Mein Sohn ist zehn und hat ein Handy, aber nur zum Telefonieren und ohne Internet. Das funktioniert gut. Was meinst du: Ist ein Handy ohne Internet auch schon zu viel?", "rubric": "sprechen-2", "speak": true}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Gespräch über ein Thema",
+        "sections": [
+          {
+            "title": "Mündlicher Ausdruck",
+            "minutes": 8,
+            "parts": [
+              {
+                "title": "Teil 2",
+                "points": 30,
+                "exercises": [
+                  {"type": "open", "prompt": "Mündliche Prüfung Teil 2. Ihr Text: „Online-Shopping – Fast 70 Prozent der Deutschen kaufen regelmäßig im Internet ein, vor allem Kleidung und Elektronik. Viele Innenstädte klagen über leere Geschäfte.“ Berichten Sie kurz, sagen Sie Ihre Meinung und erzählen Sie von eigenen Erfahrungen. Fragen Sie auch Ihren Partner.", "keyPoints": ["Inhalt des Textes kurz wiedergeben", "Eigene Meinung mit Begründung", "Eigene Erfahrung oder Situation im Heimatland", "Frage an den Partner"], "modelAnswer": "In meinem Text geht es um das Einkaufen im Internet. Fast siebzig Prozent der Deutschen kaufen regelmäßig online, besonders Kleidung und Elektronik. Das Problem ist, dass in den Innenstädten viele Geschäfte leer stehen. Ich finde Online-Shopping praktisch, weil ich wenig Zeit habe. Bücher und Technik kaufe ich fast nur im Internet. Kleidung kaufe ich aber lieber im Geschäft, weil ich sie anprobieren möchte. Ich finde es schade, wenn kleine Läden schließen müssen. In meiner Heimatstadt in Marokko gibt es noch viele Märkte, dort kauft man fast alles persönlich. Wie ist das bei dir? Kaufst du oft online ein?", "rubric": "sprechen-2", "speak": true}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "de-sprechen-u3",
@@ -87,7 +123,25 @@
             {"type": "open", "prompt": "Teil 3. Ihre Nachbarin Frau Roth hat sich das Bein gebrochen und kann zwei Wochen nicht aus dem Haus. Planen Sie mit Ihrem Partner, wie Sie ihr helfen: Einkaufen, ihr Hund, die Post, Besuche. Ihr Partner sagt: „Ich kann jeden Morgen mit dem Hund gehen.“", "keyPoints": ["Auf den Vorschlag reagieren", "Einkaufen organisieren", "Post und Wohnung klären", "Besuche oder Gesellschaft", "Aufgaben fair verteilen"], "modelAnswer": "Das ist sehr nett von dir, morgens hast du ja Zeit. Dann gehe ich abends mit dem Hund, ich komme um sechs von der Arbeit. Das Einkaufen kann ich am Samstag für die ganze Woche machen. Sie soll uns einfach eine Liste geben. Die Post kannst du mitnehmen, wenn du den Hund holst, oder? Und vielleicht können wir sie abwechselnd besuchen, damit sie sich nicht so allein fühlt. Ich könnte am Mittwoch mit ihr Kaffee trinken. Also: Du gehst morgens mit dem Hund und bringst die Post, ich gehe abends und kaufe am Samstag ein, und wir besuchen sie abwechselnd. Passt das so?", "rubric": "sprechen-2", "speak": true}
           ]
         }
-      ]
+      ],
+      "test": {
+        "title": "Prüfungsteil: Gemeinsam etwas planen",
+        "sections": [
+          {
+            "title": "Mündlicher Ausdruck",
+            "minutes": 8,
+            "parts": [
+              {
+                "title": "Teil 3",
+                "points": 30,
+                "exercises": [
+                  {"type": "open", "prompt": "Mündliche Prüfung Teil 3. Ihr Freund aus dem Deutschkurs hat bald Geburtstag. Planen Sie zusammen eine kleine Party: Wann und wo? Wer wird eingeladen? Essen und Getränke? Geschenk? Ihr Partner sagt: „Wir könnten bei mir feiern, aber meine Wohnung ist ziemlich klein.“", "keyPoints": ["Auf den Vorschlag reagieren", "Termin und Ort vereinbaren", "Gäste", "Essen, Getränke und Geschenk", "Aufgaben verteilen und zusammenfassen"], "modelAnswer": "Danke, das ist nett, aber wenn deine Wohnung klein ist, wird es eng. Wie wäre es mit dem Park am Fluss? Dort gibt es Grillplätze. Wir könnten am Samstagnachmittag feiern, dann haben alle Zeit. Einladen sollten wir den ganzen Kurs und unsere Lehrerin. Für das Essen schlage ich vor, dass jeder etwas mitbringt. Ich kümmere mich um die Getränke, und du kaufst die Grillsachen, einverstanden? Als Geschenk könnten wir zusammen einen Gutschein für ein Konzert kaufen, er hört doch so gern Musik. Also: Samstag um drei im Park, ich mache die Getränke, du das Grillen, und wir sammeln Geld für den Gutschein. Ist das okay?", "rubric": "sprechen-2", "speak": true}
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

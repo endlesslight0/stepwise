@@ -26,6 +26,10 @@ import com.uptimeprep.app.engine.Progress
 import com.uptimeprep.app.engine.Response
 import com.uptimeprep.app.content.Track
 import com.uptimeprep.app.engine.ChestStep
+import com.uptimeprep.app.engine.ExamAttempt
+import com.uptimeprep.app.engine.ExamResult
+import com.uptimeprep.app.engine.ExamSession
+import com.uptimeprep.app.engine.TestStep
 import com.uptimeprep.app.engine.InterviewStep
 import com.uptimeprep.app.engine.Path
 import com.uptimeprep.app.engine.PathStep
@@ -57,6 +61,8 @@ sealed interface Screen {
     data class StoryEditor(val storyId: String?) : Screen
     data class Drill(val question: BehavioralQuestion) : Screen
     data object Settings : Screen
+    data object Exam : Screen
+    data class ExamDone(val summary: ExamSummary) : Screen
 }
 
 enum class SessionKind { Lesson, Review, Interview }
@@ -83,12 +89,18 @@ data class SessionSummary(
     val mistakes: Int,
 )
 
+/** A timed test in progress; the current section's clock started at [sectionStartedAt]. */
+data class ActiveExam(val title: String, val session: ExamSession, val sectionStartedAt: Long)
+
+data class ExamSummary(val title: String, val result: ExamResult, val xp: Int, val streak: Int)
+
 data class UiState(
     val loaded: Boolean = false,
     val saved: SavedState = SavedState(),
     val apiKey: String = "",
     val backStack: List<Screen> = listOf(Screen.Learn),
     val active: ActiveSession? = null,
+    val exam: ActiveExam? = null,
     val now: Long = System.currentTimeMillis(),
 ) {
     val screen: Screen get() = backStack.last()
@@ -200,6 +212,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val items = Path.interviewItems(step.unit)
         if (items.isEmpty()) return
         begin(ActiveSession(SessionKind.Interview, "${step.unit.title} mock interview", step.id, LessonSession.start(items, hearts = null)))
+    }
+
+    // ---- timed tests ----
+
+    fun startTest(step: TestStep) {
+        val exam = ActiveExam(step.exam.title, ExamSession.start(step.exam, step.id), System.currentTimeMillis())
+        _state.update { it.copy(exam = exam, backStack = it.backStack + Screen.Exam) }
+    }
+
+    fun answerExam(response: Response) = moveExam { it.answer(response) }
+
+    fun skipExamTask() = moveExam { it.skip() }
+
+    /** The section's time is up. */
+    fun endExamSection() = moveExam { it.endSection() }
+
+    /** Leaving a test early keeps nothing: no attempt, no XP. */
+    fun quitExam() = _state.update { it.copy(exam = null, backStack = it.backStack.dropLast(1)) }
+
+    /** The last attempt at [step], if any. */
+    fun lastAttempt(step: TestStep): ExamAttempt? = _state.value.progress.examAttempts[step.id]?.lastOrNull()
+
+    private fun moveExam(move: (ExamSession) -> ExamSession) {
+        val exam = _state.value.exam ?: return
+        val next = move(exam.session)
+        if (next.finished) return finishExam(exam, next)
+        val restartClock = next.section != exam.session.section
+        _state.update {
+            it.copy(exam = exam.copy(session = next, sectionStartedAt = if (restartClock) System.currentTimeMillis() else exam.sectionStartedAt))
+        }
+    }
+
+    private fun finishExam(exam: ActiveExam, session: ExamSession) {
+        val state = _state.value
+        val result = session.result()
+        val before = state.progress
+        val after = before.completeExam(session.stepId, result, state.today)
+        persist { after }
+        val summary = ExamSummary(exam.title, result, after.totalXp - before.totalXp, after.streak(state.today))
+        _state.update { it.copy(exam = null, backStack = it.backStack.dropLast(1) + Screen.ExamDone(summary)) }
     }
 
     /** Opens a unit's chest; returns the XP it paid (0 if it was already open). */

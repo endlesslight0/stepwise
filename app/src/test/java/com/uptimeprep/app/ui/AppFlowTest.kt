@@ -219,4 +219,28 @@ class AppFlowTest {
         }
         waitForText("Fehlerfrei!")
     }
+
+    @Test fun `a Modelltest runs section by section to a result in exam points`() {
+        val german = content.course("telc-b1")!!
+        val modelltest = german.tracks.single { it.id == "de-modelltest" }
+        val written = modelltest.units.first().test!!
+        waitForText("Learn")
+        tapDescription("Switch course or track")
+        waitForText("Courses")
+        tap(german.title)
+        tapDescription("Switch course or track")
+        waitForText("Tracks")
+        tap(modelltest.title)
+
+        waitForDescription("${written.title}, next up")
+        tapDescription(written.title)
+        waitForText("PRÜFUNG STARTEN")
+        tap("PRÜFUNG STARTEN")
+        repeat(written.sections.sumOf { s -> s.parts.sumOf { it.exercises.size } }) {
+            waitForText("Überspringen")
+            tap("Überspringen")
+        }
+        waitForText("Nicht bestanden")
+        rule.onNodeWithText("bestanden ab 135").assertIsDisplayed()
+    }
 }

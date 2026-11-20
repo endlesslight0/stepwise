@@ -1,32 +1,45 @@
-# Uptime
+# Stepwise
 
-A gamified Android trainer for **senior DevOps / SRE / Platform Engineer**
-interviews — technical rounds and the behavioral round.
+A gamified Android learning app with several courses. (Formerly *Uptime*; updates
+install over it and keep your progress.)
 
-- **7 tracks, 57 lessons, 378 exercises**: Kubernetes & Containers · SRE Practices &
-  Incidents · IaC, CI/CD & Platform · System Design · Linux & Networking · AWS ·
-  Behavioral Interview — plus a **Mixed** track that interleaves all of them into 48
-  lessons, like a real interview loop.
-- **8 exercise kinds**: single choice, multi-select, fill-the-blank, build-a-command,
-  order-the-steps, match pairs, categorize, and open interview questions graded
-  against a rubric.
-- **Gamified**: XP, daily goal, streaks, hearts, a lesson path that unlocks as you go.
-- **Spaced repetition**: every missed question enters a Leitner review deck
-  (1 → 3 → 7 → 16 → 35 days). Practice never costs hearts and earns one back.
-- **Story Bank**: write STAR stories, tag competencies, see coverage gaps, and run
-  timed mock-interview drills against 30 common behavioral questions.
-- **Optional AI coach**: paste a Claude API key in *Profile → Settings* to get
-  interviewer-style scoring on open answers and STAR stories. Everything else works
-  offline.
-- Optional daily reminder notification.
+## Courses
+
+**DevOps & SRE interviews** — senior DevOps / SRE / Platform Engineer interview prep.
+- 7 tracks, 57 lessons, 378 exercises: Kubernetes & Containers · SRE Practices & Incidents ·
+  IaC, CI/CD & Platform · System Design · Linux & Networking · AWS · Behavioral Interview —
+  plus a **Mixed** track that interleaves them like a real interview loop.
+- **Story Bank**: STAR stories, competency coverage, timed behavioral drills.
+
+**telc Deutsch B1** — preparation for the telc Deutsch B1 (Zertifikat Deutsch) exam,
+entirely in German. Original content in the exam's formats, 222 exercises:
+- **Leseverstehen** Teil 1–3, **Sprachbausteine** Teil 1–2 with grammar units.
+- **Hörverstehen** Teil 1–3, read aloud by the phone's text-to-speech (needs a German voice:
+  *Settings → Text-to-speech*), with the exam's play limits.
+- **Schriftlicher Ausdruck**: e-mails rated by telc's criteria (Leitpunkte, Kommunikative
+  Gestaltung, Formale Richtigkeit, bonus points) — by yourself or by the AI coach, which
+  also lists corrections.
+- **Mündlicher Ausdruck** Teil 1–3: answer out loud; the phone transcribes (on-device when
+  a German offline pack is installed), or type.
+- A **timed Prüfungsteil** at the end of each exam-part unit, and **Modelltest 1** (written:
+  225 points, pass from 135; oral: 75 points, pass from 45), scored in telc points.
+
+## Everywhere
+
+- **Gamified**: XP, daily goal, streaks, hearts (or unlimited), a path that unlocks as you go.
+- **Spaced repetition**: missed questions enter a review deck (1 → 3 → 7 → 16 → 35 days);
+  Practice serves the current course and never costs hearts.
+- **Optional AI coach**: paste a Claude API key in *Profile → Settings*. Everything else
+  works offline.
+- Optional daily reminder.
 
 ## Install on your phone
 
-1. Copy `dist/uptime-1.0.9.apk` to the phone (USB, cloud drive, or
-   `adb install dist/uptime-1.0.9.apk`).
+1. Copy `dist/stepwise-1.1.0.apk` to the phone (USB, cloud drive, or
+   `adb install dist/stepwise-1.1.0.apk`).
 2. Open it from *My Files*; allow "Install unknown apps" for that source when asked.
 
 ## Develop
 
-See `AGENTS.md` for build/test commands and architecture, `docs/SPEC.md` for the
-product spec, and `GLOSSARY.md` for vocabulary.
+See `AGENTS.md` for build/test commands and architecture, `docs/SPEC.md` for the product
+spec, `docs/COURSES.md` for adding a course, and `GLOSSARY.md` for vocabulary.
