@@ -9,6 +9,7 @@ import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.content.Order
+import com.uptimeprep.app.content.Passage
 import kotlin.math.ceil
 
 object AnswerChecker {
@@ -28,7 +29,13 @@ object AnswerChecker {
             response.categories == exercise.items.map { it.category }
         is OpenAnswer -> response is Response.Covered &&
             response.keyPoints.size >= requiredKeyPoints(exercise)
+        is Passage -> questionsRight(exercise, response) == exercise.questions.size
     }
+
+    /** How many of [passage]'s questions [response] answers correctly. */
+    fun questionsRight(passage: Passage, response: Response): Int =
+        if (response !is Response.Answers) 0
+        else passage.questions.withIndex().count { (i, q) -> response.picks.getOrNull(i) == q.answer }
 
     fun requiredKeyPoints(open: OpenAnswer): Int = ceil(open.keyPoints.size * OPEN_PASS_RATIO).toInt()
 }

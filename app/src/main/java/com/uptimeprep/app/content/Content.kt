@@ -84,6 +84,13 @@ object ContentValidator {
                 if (ex.keyPoints.size < 3) add("open needs at least 3 key points")
                 if (ex.modelAnswer.isBlank()) add("blank model answer")
             }
+            is Passage -> {
+                if (ex.text.isBlank()) add("blank text")
+                if (ex.questions.isEmpty()) add("no questions")
+                ex.questions.forEach { q ->
+                    optionProblems(ex.optionsOf(q), listOf(q.answer)).forEach { add("question '${q.text}': $it") }
+                }
+            }
         }
     }
 

@@ -24,6 +24,9 @@ courses/<dir>/
 
 ## Tracks
 
+Session screens (instructions, buttons, feedback, the path's labels) come in the course's
+`language`; `ui/Strings.kt` has English and German — add a `Strings` for a new language.
+
 A track is `{id, title, subtitle, color, icon, units: [{id, title, description, lessons:
 [{id, title, exercises: [...]}]}]}`. Each exercise has a `type`; see `content/Model.kt`
 for the kinds and their fields. Track, unit and lesson ids must be unique across **all**
@@ -32,3 +35,21 @@ courses, because saved progress is keyed by them; an exercise's identity is
 
 `ContentRepositoryTest` parses and validates every bundled course; run
 `./gradlew testDebugUnitTest` after editing content.
+
+### Exercise types
+
+`choice`, `multi`, `fill`, `build`, `order`, `match`, `categorize`, `open` (see the DevOps
+tracks for examples) and `passage`: a `text` with several `questions`, each picking one
+option — the reading, cloze and matching tasks of language exams:
+
+```json
+{"type": "passage", "prompt": "Welches Wort passt in die Lücken?", "text": "… **(21)** …",
+ "options": ["a) ab", "b) bis"],
+ "questions": [{"text": "(21)", "answer": 1},
+               {"text": "Ist das richtig?", "options": ["richtig", "falsch"], "answer": 0}],
+ "explain": "…"}
+```
+
+A question uses its own `options`, or the passage's shared ones. Number questions in their
+`text` as the exam does; the app shows it as written. It counts as right when every
+question is.

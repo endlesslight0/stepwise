@@ -9,6 +9,9 @@ import com.uptimeprep.app.content.MatchPair
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.content.Order
+import com.uptimeprep.app.content.Passage
+import com.uptimeprep.app.content.PassageQuestion
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,5 +74,33 @@ class AnswerCheckerTest {
 
     @Test fun `a response of the wrong kind is incorrect`() {
         assertFalse(AnswerChecker.check(choice, Response.Sequence(listOf("liveness"))))
+    }
+
+    private val passage = Passage(
+        prompt = "Lesen Sie die Anzeigen. Welche passt?",
+        text = "a) Sprachkurs am Abend\nb) Fahrradverleih\nc) Kinderbetreuung",
+        options = listOf("a", "b", "c", "x"),
+        questions = listOf(
+            PassageQuestion("Sie möchten abends Deutsch lernen.", answer = 0),
+            PassageQuestion("Sie suchen einen Babysitter.", answer = 2),
+            PassageQuestion("Ist der Kurs kostenlos?", options = listOf("richtig", "falsch"), answer = 1),
+        ),
+        explain = "",
+    )
+
+    @Test fun `a passage is right only when every question is`() {
+        assertTrue(AnswerChecker.check(passage, Response.Answers(listOf(0, 2, 1))))
+        assertFalse(AnswerChecker.check(passage, Response.Answers(listOf(0, 2, 0))))
+        assertFalse(AnswerChecker.check(passage, Response.Answers(listOf(0, 2))))
+    }
+
+    @Test fun `a passage reports how many of its questions were right`() {
+        assertEquals(2, AnswerChecker.questionsRight(passage, Response.Answers(listOf(0, 1, 1))))
+        assertEquals(0, AnswerChecker.questionsRight(passage, Response.Picked(0)))
+    }
+
+    @Test fun `a passage question offers the passage's shared options unless it has its own`() {
+        assertEquals(listOf("a", "b", "c", "x"), passage.optionsOf(passage.questions[0]))
+        assertEquals(listOf("richtig", "falsch"), passage.optionsOf(passage.questions[2]))
     }
 }

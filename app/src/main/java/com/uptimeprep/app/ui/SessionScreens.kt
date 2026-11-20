@@ -82,6 +82,7 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
     val feedback = session.feedback
     var pending by remember(item.ref, session.turn) { mutableStateOf<Response?>(null) }
     var confirmQuit by remember { mutableStateOf(false) }
+    val s = LocalStrings.current
     BackHandler { confirmQuit = true }
     val haptics = LocalHapticFeedback.current
 
@@ -104,8 +105,8 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp),
             ) {
                 val tag = when (active.kind) {
-                    SessionKind.Review -> "PRACTICE"
-                    SessionKind.Interview -> "MOCK INTERVIEW"
+                    SessionKind.Review -> s.practiceTag
+                    SessionKind.Interview -> s.interviewTag
                     SessionKind.Lesson -> null
                 }
                 if (tag != null) {
@@ -127,7 +128,7 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
         if (feedback == null) {
             Box(Modifier.padding(ScreenPadding)) {
                 ChunkyButton(
-                    text = if (item.exercise is OpenAnswer) "Submit self-check" else "Check",
+                    text = if (item.exercise is OpenAnswer) s.submitSelfCheck else s.check,
                     enabled = pending != null,
                     onClick = { pending?.let(vm::submit) },
                 )
@@ -141,10 +142,10 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
     if (confirmQuit) {
         AlertDialog(
             onDismissRequest = { confirmQuit = false },
-            title = { Text("Quit this session?") },
-            text = { Text("You'll lose your progress in this lesson. Hearts you've spent stay spent.") },
-            confirmButton = { TextButton(onClick = { confirmQuit = false; vm.quitSession() }) { Text("Quit", color = Bad) } },
-            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text("Keep learning") } },
+            title = { Text(s.quitTitle) },
+            text = { Text(s.quitText) },
+            confirmButton = { TextButton(onClick = { confirmQuit = false; vm.quitSession() }) { Text(s.quit, color = Bad) } },
+            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(s.keepLearning) } },
         )
     }
 }
@@ -152,7 +153,8 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
 @Composable
 private fun FeedbackPanel(correct: Boolean, exercise: Exercise, onContinue: () -> Unit) {
     val color = if (correct) Good else Bad
-    val title = remember(correct) { if (correct) listOf("Nice!", "Correct!", "Great job!", "Spot on!").random() else "Not quite" }
+    val s = LocalStrings.current
+    val title = remember(correct, s) { if (correct) s.praise.random() else s.wrong }
     Column(
         Modifier.fillMaxWidth()
             .background(color.copy(alpha = 0.14f).compositeOver(MaterialTheme.colorScheme.surface))
@@ -167,17 +169,17 @@ private fun FeedbackPanel(correct: Boolean, exercise: Exercise, onContinue: () -
         // Capped and scrollable so the button always stays on screen.
         Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
             if (!correct && exercise !is OpenAnswer) {
-                Text("Correct answer:", fontWeight = FontWeight.Bold, color = color)
-                Text(exercise.correctAnswerText(), style = MaterialTheme.typography.bodyLarge)
+                Text(s.correctAnswer, fontWeight = FontWeight.Bold, color = color)
+                Text(exercise.correctAnswerText(s), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(6.dp))
             }
             if (exercise.explain.isNotBlank()) Text(richText(exercise.explain), style = MaterialTheme.typography.bodyMedium)
             if (!correct) {
                 Spacer(Modifier.height(6.dp))
-                Text("You'll see this one again at the end.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(s.seeAgain, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        ChunkyButton(if (correct) "Continue" else "Got it", onClick = onContinue, color = color)
+        ChunkyButton(if (correct) s.continueLabel else s.gotIt, onClick = onContinue, color = color)
     }
 }
 
@@ -185,6 +187,7 @@ private fun FeedbackPanel(correct: Boolean, exercise: Exercise, onContinue: () -
 fun SummaryScreen(summary: SessionSummary, onContinue: () -> Unit) {
     var started by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { started = true }
+    val s = LocalStrings.current
     val scale by animateFloatAsState(if (started) 1f else 0.4f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow), label = "scale")
 
     Column(
@@ -194,11 +197,11 @@ fun SummaryScreen(summary: SessionSummary, onContinue: () -> Unit) {
     ) {
         Spacer(Modifier.weight(1f))
         val (icon, tint, title) = when {
-            summary.outOfHearts -> Triple(Icons.Filled.HeartBroken, Heart, "Out of hearts")
-            summary.perfect -> Triple(Icons.Filled.EmojiEvents, Gold, "Flawless!")
-            summary.kind == SessionKind.Review -> Triple(Icons.Filled.Bolt, MaterialTheme.colorScheme.secondary, "Practice complete!")
-            summary.kind == SessionKind.Interview -> Triple(Icons.Filled.RecordVoiceOver, MaterialTheme.colorScheme.secondary, "Mock interview done!")
-            else -> Triple(Icons.Filled.EmojiEvents, MaterialTheme.colorScheme.primary, "Lesson complete!")
+            summary.outOfHearts -> Triple(Icons.Filled.HeartBroken, Heart, s.outOfHearts)
+            summary.perfect -> Triple(Icons.Filled.EmojiEvents, Gold, s.flawless)
+            summary.kind == SessionKind.Review -> Triple(Icons.Filled.Bolt, MaterialTheme.colorScheme.secondary, s.practiceDone)
+            summary.kind == SessionKind.Interview -> Triple(Icons.Filled.RecordVoiceOver, MaterialTheme.colorScheme.secondary, s.interviewDone)
+            else -> Triple(Icons.Filled.EmojiEvents, MaterialTheme.colorScheme.primary, s.lessonDone)
         }
         Box(
             Modifier.size(140.dp).scale(scale).clip(CircleShape).background(tint.copy(alpha = 0.15f)),
@@ -210,28 +213,28 @@ fun SummaryScreen(summary: SessionSummary, onContinue: () -> Unit) {
         if (summary.outOfHearts) {
             Spacer(Modifier.height(12.dp))
             Text(
-                "Hearts refill over time. Practise your past mistakes to earn hearts back — practice never costs hearts.",
+                s.outOfHeartsText,
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
             )
         } else {
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile("TOTAL XP", "+${summary.xp}", Gold, Icons.Filled.Bolt, Modifier.weight(1f))
-                StatTile("ACCURACY", "${(summary.accuracy * 100).roundToInt()}%", Good, Icons.Filled.TrackChanges, Modifier.weight(1f))
-                StatTile("STREAK", "${summary.streak}", Flame, Icons.Filled.LocalFireDepartment, Modifier.weight(1f))
+                StatTile(s.totalXp, "+${summary.xp}", Gold, Icons.Filled.Bolt, Modifier.weight(1f))
+                StatTile(s.accuracy, "${(summary.accuracy * 100).roundToInt()}%", Good, Icons.Filled.TrackChanges, Modifier.weight(1f))
+                StatTile(s.streak, "${summary.streak}", Flame, Icons.Filled.LocalFireDepartment, Modifier.weight(1f))
             }
             Spacer(Modifier.height(20.dp))
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (summary.goalJustReached) "🎉 Daily goal reached!" else "Daily goal",
+                        if (summary.goalJustReached) s.goalReached else s.dailyGoal,
                         style = MaterialTheme.typography.titleMedium,
                     )
                     ProgressPill(summary.todayXp.toFloat() / summary.dailyGoal, Modifier.fillMaxWidth(), color = Gold)
-                    Text("${summary.todayXp} / ${summary.dailyGoal} XP today", style = MaterialTheme.typography.bodyMedium)
+                    Text(s.xpToday(summary.todayXp, summary.dailyGoal), style = MaterialTheme.typography.bodyMedium)
                     if (summary.mistakes > 0) {
                         Text(
-                            "${summary.mistakes} missed ${if (summary.mistakes == 1) "question was" else "questions were"} added to your practice deck.",
+                            s.missedAdded(summary.mistakes),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -239,7 +242,7 @@ fun SummaryScreen(summary: SessionSummary, onContinue: () -> Unit) {
             }
         }
         Spacer(Modifier.weight(1f))
-        ChunkyButton("Continue", onClick = onContinue)
+        ChunkyButton(s.continueLabel, onClick = onContinue)
     }
 }
 

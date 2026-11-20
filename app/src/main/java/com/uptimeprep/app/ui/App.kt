@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,11 @@ private fun AppContent(vm: AppViewModel) {
     // Sessions handle back themselves (they ask before quitting).
     BackHandler(enabled = state.backStack.size > 1 && state.screen != Screen.Session) { vm.back() }
 
+    CompositionLocalProvider(LocalStrings provides stringsFor(vm.currentCourse().language)) { Screens(state, vm) }
+}
+
+@Composable
+private fun Screens(state: UiState, vm: AppViewModel) {
     when (val screen = state.screen) {
         Screen.Session -> SessionScreen(state, vm)
         is Screen.SessionDone -> SummaryScreen(screen.summary, onContinue = { vm.back() })

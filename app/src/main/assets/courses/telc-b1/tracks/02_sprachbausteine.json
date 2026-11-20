@@ -1,0 +1,162 @@
+{
+  "id": "de-sprache",
+  "title": "Sprachbausteine & Grammatik",
+  "subtitle": "Grammatik und Wortschatz für Sprachbausteine Teil 1 und 2",
+  "color": "#7C3AED",
+  "icon": "grammar",
+  "units": [
+    {
+      "id": "de-sprache-u1",
+      "title": "Konnektoren und Nebensätze",
+      "description": "weil, obwohl, dass, wenn, als, damit, deshalb, trotzdem – und wohin das Verb gehört.",
+      "lessons": [
+        {
+          "id": "de-sprache-1-1",
+          "title": "weil, dass, wenn, obwohl",
+          "exercises": [
+            {"type": "fill", "prompt": "Ich lerne Deutsch, ___ ich in Deutschland arbeiten möchte.", "options": ["weil", "denn", "deshalb"], "answer": 0, "explain": "*weil* leitet einen Nebensatz ein: Das Verb steht am Ende (*… weil ich arbeiten möchte*). Mit *denn* bleibt die Hauptsatz-Stellung: *denn ich möchte … arbeiten*."},
+            {"type": "build", "prompt": "Verbinden Sie mit *weil*: „Ich komme heute nicht. Ich bin krank.“", "answer": ["Ich", "komme", "heute", "nicht,", "weil", "ich", "krank", "bin."], "distractors": ["denn", "ist"], "explain": "Im Nebensatz mit *weil* steht das konjugierte Verb am Ende: *…, weil ich krank bin.*"},
+            {"type": "fill", "prompt": "___ es regnet, gehen wir spazieren.", "options": ["Obwohl", "Weil", "Denn"], "answer": 0, "explain": "*obwohl* = trotz dieser Tatsache. Es regnet – wir gehen **trotzdem** spazieren."},
+            {"type": "choice", "prompt": "Welcher Satz ist richtig?", "options": ["Ich glaube, dass er heute kommt.", "Ich glaube, dass er kommt heute.", "Ich glaube, dass kommt er heute."], "answer": 0, "explain": "Nach *dass* steht das Verb am Ende des Nebensatzes."},
+            {"type": "fill", "prompt": "Ruf mich bitte an, ___ du am Bahnhof bist.", "options": ["wenn", "als", "ob"], "answer": 0, "explain": "*wenn* für die Gegenwart und Zukunft (und für Wiederholungen). *als* nur für ein einmaliges Ereignis in der Vergangenheit."},
+            {"type": "categorize", "prompt": "Wohin kommt das Verb nach diesen Wörtern?", "categories": ["Verb am Ende (Nebensatz)", "Verb direkt danach (Position 2)", "keine Änderung (und, aber, oder, denn)"], "items": [{"text": "weil", "category": 0}, {"text": "obwohl", "category": 0}, {"text": "dass", "category": 0}, {"text": "deshalb", "category": 1}, {"text": "trotzdem", "category": 1}, {"text": "denn", "category": 2}, {"text": "aber", "category": 2}], "explain": "Subjunktionen (*weil, obwohl, dass*) schicken das Verb ans Ende. Adverbien (*deshalb, trotzdem*) stehen auf Position 1, das Verb folgt direkt. *und, aber, oder, denn, sondern* ändern nichts."}
+          ]
+        },
+        {
+          "id": "de-sprache-1-2",
+          "title": "als, damit, deshalb, trotzdem, ob",
+          "exercises": [
+            {"type": "fill", "prompt": "___ ich ein Kind war, wohnten wir in Hamburg.", "options": ["Als", "Wenn", "Wann"], "answer": 0, "explain": "Ein Zeitraum oder Ereignis in der Vergangenheit, einmalig → *als*. *wann* ist ein Fragewort."},
+            {"type": "fill", "prompt": "Ich spare Geld, ___ meine Tochter studieren kann.", "options": ["damit", "um", "sodass"], "answer": 0, "explain": "*damit* nennt ein Ziel und hat ein eigenes Subjekt (*meine Tochter*). *um … zu* geht nur, wenn beide Teile dasselbe Subjekt haben."},
+            {"type": "build", "prompt": "Verbinden Sie mit *um … zu*: „Ich lerne jeden Tag. Ich will die Prüfung bestehen.“", "answer": ["Ich", "lerne", "jeden", "Tag,", "um", "die", "Prüfung", "zu", "bestehen."], "distractors": ["damit", "will"], "explain": "Gleiches Subjekt (*ich*) → *um … zu* + Infinitiv am Ende. Das Modalverb *wollen* fällt weg."},
+            {"type": "fill", "prompt": "Der Zug hatte Verspätung. ___ habe ich den Termin verpasst.", "options": ["Deshalb", "Weil", "Obwohl"], "answer": 0, "explain": "*deshalb* nennt die Folge und steht auf Position 1 – das Verb kommt direkt danach: *Deshalb habe ich …*"},
+            {"type": "fill", "prompt": "Ich war sehr müde. ___ bin ich noch ins Kino gegangen.", "options": ["Trotzdem", "Deshalb", "Obwohl"], "answer": 0, "explain": "*trotzdem* = obwohl ich müde war. Es ist ein Adverb: *Trotzdem bin ich …*"},
+            {"type": "fill", "prompt": "Können Sie mir sagen, ___ der Bus hier hält?", "options": ["ob", "dass", "wenn"], "answer": 0, "explain": "Eine indirekte Ja/Nein-Frage beginnt mit *ob*: *Hält der Bus hier?* → *…, ob der Bus hier hält.*"},
+            {"type": "choice", "prompt": "Welcher Satz ist richtig?", "options": ["Deshalb bleibe ich zu Hause.", "Deshalb ich bleibe zu Hause.", "Deshalb zu Hause ich bleibe."], "answer": 0, "explain": "Nach *deshalb* auf Position 1 folgt sofort das Verb, dann das Subjekt."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-sprache-u2",
+      "title": "Präpositionen",
+      "description": "Akkusativ, Dativ, Wechselpräpositionen und Verben mit festen Präpositionen.",
+      "lessons": [
+        {
+          "id": "de-sprache-2-1",
+          "title": "Akkusativ oder Dativ?",
+          "exercises": [
+            {"type": "categorize", "prompt": "Welchen Kasus brauchen diese Präpositionen?", "categories": ["immer Akkusativ", "immer Dativ", "Wechselpräposition (wo? / wohin?)"], "items": [{"text": "für", "category": 0}, {"text": "ohne", "category": 0}, {"text": "durch", "category": 0}, {"text": "mit", "category": 1}, {"text": "bei", "category": 1}, {"text": "seit", "category": 1}, {"text": "in", "category": 2}, {"text": "auf", "category": 2}, {"text": "an", "category": 2}], "explain": "Akkusativ: *durch, für, gegen, ohne, um*. Dativ: *aus, bei, mit, nach, seit, von, zu*. Wechselpräpositionen: *Wo?* → Dativ, *Wohin?* → Akkusativ."},
+            {"type": "fill", "prompt": "Ich wohne seit drei Jahren in ___ Stadt.", "options": ["dieser", "diese", "diesen"], "answer": 0, "explain": "*Wo* wohne ich? → Dativ. *die Stadt* → in *dieser* Stadt."},
+            {"type": "fill", "prompt": "Stell die Flaschen bitte in ___ Kühlschrank.", "options": ["den", "dem", "der"], "answer": 0, "explain": "*Wohin* stelle ich sie? → Akkusativ: in *den* Kühlschrank."},
+            {"type": "fill", "prompt": "Das Bild hängt an ___ Wand.", "options": ["der", "die", "den"], "answer": 0, "explain": "*Wo* hängt es? → Dativ. *die Wand* → an *der* Wand."},
+            {"type": "fill", "prompt": "Ich fahre morgen mit ___ Zug nach Köln.", "options": ["dem", "den", "der"], "answer": 0, "explain": "*mit* steht immer mit Dativ: *der Zug* → mit *dem* Zug."},
+            {"type": "fill", "prompt": "Wegen ___ Streiks fallen heute viele Züge aus.", "options": ["des", "dem", "den"], "answer": 0, "explain": "*wegen* steht in geschriebener Sprache mit Genitiv: *der Streik* → wegen *des* Streiks. (Mündlich hört man oft den Dativ.)"}
+          ]
+        },
+        {
+          "id": "de-sprache-2-2",
+          "title": "Verben mit Präpositionen",
+          "exercises": [
+            {"type": "match", "prompt": "Welche Präposition gehört zu welchem Verb?", "pairs": [{"left": "warten", "right": "auf"}, {"left": "sich interessieren", "right": "für"}, {"left": "teilnehmen", "right": "an"}, {"left": "sich kümmern", "right": "um"}, {"left": "sich beschweren", "right": "über"}, {"left": "träumen", "right": "von"}], "explain": "Diese Verben haben feste Präpositionen – lernen Sie sie immer zusammen: *warten auf + Akk.*, *teilnehmen an + Dat.*, *träumen von + Dat.*"},
+            {"type": "fill", "prompt": "Ich freue mich schon ___ den Urlaub im Sommer.", "options": ["auf", "über", "an"], "answer": 0, "explain": "*sich freuen auf* = etwas liegt in der Zukunft. *sich freuen über* = etwas ist schon passiert (*über das Geschenk*)."},
+            {"type": "fill", "prompt": "Hast du dich schon ___ die Stelle beworben?", "options": ["um", "auf", "für"], "answer": 0, "explain": "*sich bewerben um* eine Stelle (*bei* einer Firma)."},
+            {"type": "fill", "prompt": "Ich habe gestern lange ___ meine Großmutter gedacht.", "options": ["an", "von", "über"], "answer": 0, "explain": "*denken an + Akkusativ*."},
+            {"type": "fill", "prompt": "___ wartest du? – Auf den Bus.", "options": ["Worauf", "Wofür", "Wovon"], "answer": 0, "explain": "Fragen nach Dingen: *wo(r)* + Präposition des Verbs. *warten auf* → *Worauf?* (Bei Personen: *Auf wen?*)"},
+            {"type": "fill", "prompt": "Wir haben uns ___ das laute Hotelzimmer beschwert.", "options": ["über", "auf", "für"], "answer": 0, "explain": "*sich beschweren über + Akkusativ*."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-sprache-u3",
+      "title": "Verbformen",
+      "description": "Perfekt, Präteritum, Konjunktiv II und Passiv sicher verwenden.",
+      "lessons": [
+        {
+          "id": "de-sprache-3-1",
+          "title": "Perfekt und Präteritum",
+          "exercises": [
+            {"type": "fill", "prompt": "Gestern ___ ich mit meiner Familie in den Zoo gegangen.", "options": ["bin", "habe", "war"], "answer": 0, "explain": "Verben der Bewegung (*gehen, fahren, kommen*) bilden das Perfekt mit *sein*."},
+            {"type": "fill", "prompt": "Wir ___ den ganzen Abend ferngesehen.", "options": ["haben", "sind", "hatten"], "answer": 0, "explain": "Die meisten Verben bilden das Perfekt mit *haben*."},
+            {"type": "choice", "prompt": "Welche Form ist das Präteritum von *gehen* (ich)?", "options": ["ich ging", "ich gang", "ich gehte"], "answer": 0, "explain": "*gehen* ist unregelmäßig: *gehen – ging – ist gegangen*."},
+            {"type": "match", "prompt": "Infinitiv und Partizip II", "pairs": [{"left": "bringen", "right": "gebracht"}, {"left": "schreiben", "right": "geschrieben"}, {"left": "anrufen", "right": "angerufen"}, {"left": "verstehen", "right": "verstanden"}, {"left": "fahren", "right": "gefahren"}, {"left": "studieren", "right": "studiert"}], "explain": "Trennbare Verben: *an-ge-rufen*. Untrennbare (*ver-, be-, er-*): kein *ge-* (*verstanden*). Verben auf *-ieren*: kein *ge-* (*studiert*)."},
+            {"type": "fill", "prompt": "Als Kind ___ ich oft bei meinen Großeltern.", "options": ["war", "bin", "wurde"], "answer": 0, "explain": "*sein, haben* und Modalverben benutzt man auch mündlich meistens im Präteritum: *ich war, ich hatte, ich konnte*."},
+            {"type": "fill", "prompt": "Leider ___ ich gestern nicht kommen, weil ich arbeiten musste.", "options": ["konnte", "kann", "könnte"], "answer": 0, "explain": "Vergangenheit von *können*: *ich konnte*. (*könnte* ist Konjunktiv II.)"}
+          ]
+        },
+        {
+          "id": "de-sprache-3-2",
+          "title": "Konjunktiv II und Passiv",
+          "exercises": [
+            {"type": "fill", "prompt": "Wenn ich mehr Zeit ___, würde ich öfter Sport machen.", "options": ["hätte", "habe", "hatte"], "answer": 0, "explain": "Irreale Bedingung → Konjunktiv II: *Wenn ich Zeit hätte, würde ich …*"},
+            {"type": "fill", "prompt": "___ Sie mir bitte helfen?", "options": ["Könnten", "Konnten", "Können würden"], "answer": 0, "explain": "Höfliche Bitte mit Konjunktiv II: *Könnten Sie …? Würden Sie …?* Sehr nützlich für Brief und Prüfungsgespräch."},
+            {"type": "choice", "prompt": "Wie geben Sie höflich einen Rat?", "options": ["An deiner Stelle würde ich zum Arzt gehen.", "Du gehst zum Arzt!", "Du gingst zum Arzt."], "answer": 0, "explain": "Ratschläge: *An deiner Stelle würde ich …*, *Du solltest …* – beides mit Konjunktiv II."},
+            {"type": "fill", "prompt": "Das Paket ___ morgen geliefert.", "options": ["wird", "ist", "hat"], "answer": 0, "explain": "Passiv Präsens: *werden* + Partizip II."},
+            {"type": "fill", "prompt": "Die Brücke ___ im Jahr 1890 gebaut.", "options": ["wurde", "wird", "hat"], "answer": 0, "explain": "Passiv Präteritum: *wurde* + Partizip II."},
+            {"type": "build", "prompt": "Bilden Sie das Passiv: „Man repariert das Auto.“", "answer": ["Das", "Auto", "wird", "repariert."], "distractors": ["ist", "man"], "explain": "Das Akkusativobjekt (*das Auto*) wird zum Subjekt, *man* fällt weg: *Das Auto wird repariert.*"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-sprache-u4",
+      "title": "Relativsätze, Adjektive, Pronomen",
+      "description": "Sätze verbinden, Endungen richtig wählen, Wiederholungen vermeiden.",
+      "lessons": [
+        {
+          "id": "de-sprache-4-1",
+          "title": "Relativsätze",
+          "exercises": [
+            {"type": "fill", "prompt": "Das ist der Mann, ___ mir gestern geholfen hat.", "options": ["der", "den", "dem"], "answer": 0, "explain": "Er hat mir geholfen → Subjekt → Nominativ: *der*."},
+            {"type": "fill", "prompt": "Die Frau, ___ ich im Kurs kennengelernt habe, kommt aus Peru.", "options": ["die", "der", "denen"], "answer": 0, "explain": "Ich habe *sie* kennengelernt → Akkusativ feminin: *die*."},
+            {"type": "fill", "prompt": "Das Kind, ___ ich das Buch geschenkt habe, hat sich sehr gefreut.", "options": ["dem", "das", "den"], "answer": 0, "explain": "Ich habe *ihm* das Buch geschenkt → Dativ neutral: *dem*."},
+            {"type": "fill", "prompt": "Das ist die Firma, bei ___ ich seit drei Jahren arbeite.", "options": ["der", "die", "dem"], "answer": 0, "explain": "*bei* + Dativ, *die Firma* → *bei der*."},
+            {"type": "build", "prompt": "Verbinden Sie mit einem Relativsatz: „Ich habe einen Freund. Er wohnt in Wien.“", "answer": ["Ich", "habe", "einen", "Freund,", "der", "in", "Wien", "wohnt."], "distractors": ["den", "wohne"], "explain": "*Er* ist Subjekt → Relativpronomen im Nominativ: *der*. Das Verb steht am Ende."},
+            {"type": "choice", "prompt": "Welcher Satz ist richtig?", "options": ["Die Leute, mit denen ich arbeite, sind nett.", "Die Leute, mit die ich arbeite, sind nett.", "Die Leute, mit denen arbeite ich, sind nett."], "answer": 0, "explain": "*mit* + Dativ Plural → *denen*. Im Relativsatz steht das Verb am Ende."}
+          ]
+        },
+        {
+          "id": "de-sprache-4-2",
+          "title": "Adjektivendungen und Pronomen",
+          "exercises": [
+            {"type": "fill", "prompt": "Ich suche eine ___ Wohnung in der Nähe des Bahnhofs.", "options": ["günstige", "günstiger", "günstigen"], "answer": 0, "explain": "Akkusativ feminin nach *eine*: *eine günstige Wohnung*."},
+            {"type": "fill", "prompt": "Wir wohnen in einem ___ Haus.", "options": ["alten", "alte", "altes"], "answer": 0, "explain": "Dativ nach *einem* → Endung *-en*."},
+            {"type": "fill", "prompt": "Das ist ein sehr ___ Angebot!", "options": ["gutes", "guter", "guten"], "answer": 0, "explain": "Nominativ neutral nach *ein*: *ein gutes Angebot*."},
+            {"type": "fill", "prompt": "Kannst du mir dein Fahrrad leihen? – Ja, ich leihe ___ dir gern.", "options": ["es", "ihn", "ihm"], "answer": 0, "explain": "*das Fahrrad* → Akkusativ neutral: *es*."},
+            {"type": "fill", "prompt": "Hast du schon mit Herrn Weber gesprochen? – Nein, ich rufe ___ morgen an.", "options": ["ihn", "ihm", "er"], "answer": 0, "explain": "*anrufen* + Akkusativ: *ich rufe ihn an*."},
+            {"type": "fill", "prompt": "Sehr geehrte Frau Lang, ich interessiere mich für ___ Angebot.", "options": ["Ihr", "dein", "ihre"], "answer": 0, "explain": "In formellen Briefen: *Sie, Ihnen, Ihr* – immer groß geschrieben."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-sprache-u5",
+      "title": "Sprachbausteine im Prüfungsformat",
+      "description": "Teil 1: Brief mit Lücken (a/b/c). Teil 2: Text mit Lücken und Wortliste.",
+      "lessons": [
+        {
+          "id": "de-sprache-5-1",
+          "title": "Teil 1: Brief mit Lücken",
+          "exercises": [
+            {"type": "choice", "prompt": "Was prüft Sprachbausteine Teil 1 vor allem?", "options": ["Grammatik in einem Brief: 10 Lücken, je drei Möglichkeiten", "Wortschatz mit einer Liste aus 15 Wörtern", "Das Verstehen von Anzeigen"], "answer": 0, "explain": "Teil 1 ist ein Brief oder eine E-Mail mit zehn Lücken (21–30), jeweils a, b oder c. Meistens geht es um Grammatik: Konnektoren, Kasus, Verbformen, Pronomen."},
+            {"type": "passage", "prompt": "Sprachbausteine Teil 1. Lesen Sie den Brief. Welches Wort passt in die Lücken 21–30?", "text": "Liebe Sabine,\n\nvielen Dank für deine Einladung zu deinem Geburtstag! Ich freue mich sehr, **(21)** ich dich endlich wiedersehe. Leider kann ich erst am Samstagabend kommen, **(22)** ich bis 18 Uhr arbeiten muss. Kannst du mir sagen, **(23)** ich etwas mitbringen soll? Ich könnte zum Beispiel einen Salat machen oder einen Kuchen **(24)**.\n\nÜbrigens habe ich letzte Woche eine neue Stelle **(25)**. Ich arbeite jetzt in einem Hotel in der Nähe **(26)** Bahnhofs. Die Kollegen sind sehr nett, und ich lerne jeden Tag etwas Neues. Am Anfang war es nicht leicht, **(27)** jetzt macht mir die Arbeit großen Spaß.\n\nWie geht es eigentlich **(28)** Bruder? Hat er die Prüfung bestanden? Grüß ihn bitte von mir!\n\nIch **(29)** mich, wenn du mir bald antwortest.\n\nViele Grüße\n**(30)** Maria", "questions": [{"text": "(21)", "options": ["dass", "wenn", "ob"], "answer": 0}, {"text": "(22)", "options": ["deshalb", "denn", "weil"], "answer": 2}, {"text": "(23)", "options": ["wann", "ob", "dass"], "answer": 1}, {"text": "(24)", "options": ["gebacken", "backe", "backen"], "answer": 2}, {"text": "(25)", "options": ["gefunden", "finden", "fand"], "answer": 0}, {"text": "(26)", "options": ["des", "dem", "der"], "answer": 0}, {"text": "(27)", "options": ["denn", "oder", "aber"], "answer": 2}, {"text": "(28)", "options": ["dein", "deinen", "deinem"], "answer": 2}, {"text": "(29)", "options": ["freue", "würde", "werde"], "answer": 0}, {"text": "(30)", "options": ["deine", "deinen", "dein"], "answer": 0}], "explain": "21 *dass* (sich freuen, dass …). 22 *weil* – Verb am Ende (*arbeiten muss*). 23 *ob* – indirekte Ja/Nein-Frage. 24 *backen* – Infinitiv nach *könnte*. 25 *gefunden* – Perfekt. 26 *des* – in der Nähe + Genitiv. 27 *aber* – Gegensatz, Hauptsatz folgt. 28 *deinem* – Wie geht es + Dativ. 29 *freue* (ich freue mich). 30 *deine* – Maria ist eine Frau."},
+            {"type": "choice", "prompt": "Welche Grußformel passt zu einem Brief an eine Freundin?", "options": ["Liebe Grüße", "Mit freundlichen Grüßen", "Hochachtungsvoll"], "answer": 0, "explain": "Persönlich: *Liebe/Viele Grüße*. Formell: *Mit freundlichen Grüßen*. *Hochachtungsvoll* ist sehr altmodisch."},
+            {"type": "fill", "prompt": "Sehr geehrte Frau Schmidt, ich schreibe Ihnen, ___ ich eine Frage zu Ihrer Anzeige habe.", "options": ["weil", "deshalb", "trotzdem"], "answer": 0, "explain": "Nach dem Komma folgt ein Nebensatz mit dem Verb am Ende (*habe*) – also *weil*."}
+          ]
+        },
+        {
+          "id": "de-sprache-5-2",
+          "title": "Teil 2: Lücken mit Wortliste",
+          "exercises": [
+            {"type": "choice", "prompt": "Sprachbausteine Teil 2: Wie oft dürfen Sie jedes Wort aus der Liste benutzen?", "options": ["Nur einmal", "Beliebig oft", "Zweimal"], "answer": 0, "explain": "Es gibt 15 Wörter (a–o) für 10 Lücken. Jedes Wort passt nur einmal, fünf bleiben übrig."},
+            {"type": "passage", "prompt": "Sprachbausteine Teil 2. Lesen Sie den Text. Welches Wort (a–o) passt in die Lücken 31–40? Jedes Wort passt nur einmal.", "text": "Liebe Mieterinnen und Mieter,\n\nwie Sie sicher schon **(31)** haben, wird im nächsten Monat das Treppenhaus renoviert. Die Arbeiten beginnen am 3. Juni und dauern **(32)** zwei Wochen. In dieser Zeit kann es leider etwas lauter sein. Wir bitten Sie **(33)** um Verständnis.\n\nBitte stellen Sie **(34)** dem 2. Juni keine Fahrräder, Schuhe oder Kinderwagen mehr in den Flur. Gegenstände, die dann noch im Treppenhaus stehen, müssen die Handwerker **(35)** entfernen.\n\nDer Aufzug funktioniert während der Arbeiten nur eingeschränkt. Wenn Sie Hilfe beim Tragen brauchen, zum Beispiel **(36)** Sie älter oder krank sind, melden Sie sich bitte bei uns. Wir **(37)** dann gemeinsam eine Lösung.\n\nHaben Sie noch Fragen? Dann rufen Sie uns an oder schreiben Sie uns eine E-Mail. Sie erreichen uns montags **(38)** freitags von 9 bis 16 Uhr.\n\nVielen Dank für Ihre **(39)**!\n\nMit freundlichen **(40)**\nIhre Hausverwaltung Becker & Partner", "options": ["a) ab", "b) bis", "c) deshalb", "d) etwa", "e) finden", "f) gehört", "g) gestern", "h) Grüßen", "i) Ihnen", "j) leider", "k) Mithilfe", "l) obwohl", "m) sehen", "n) sondern", "o) weil"], "questions": [{"text": "(31)", "answer": 5}, {"text": "(32)", "answer": 3}, {"text": "(33)", "answer": 2}, {"text": "(34)", "answer": 0}, {"text": "(35)", "answer": 9}, {"text": "(36)", "answer": 14}, {"text": "(37)", "answer": 4}, {"text": "(38)", "answer": 1}, {"text": "(39)", "answer": 10}, {"text": "(40)", "answer": 7}], "explain": "31 *gehört* (wie Sie schon gehört haben). 32 *etwa* = ungefähr. 33 *deshalb*. 34 *ab* dem 2. Juni. 35 *leider*. 36 *weil* – Grund, Verb am Ende. 37 *finden* (eine Lösung finden). 38 montags *bis* freitags. 39 *Mithilfe*. 40 *Mit freundlichen Grüßen*. Übrig: Ihnen, gestern, obwohl, sehen, sondern."},
+            {"type": "choice", "prompt": "Wie gehen Sie in Teil 2 am besten vor?", "options": ["Erst die sicheren Lücken füllen und benutzte Wörter streichen, dann die schwierigen", "Immer der Reihe nach, ohne zu springen", "Zuerst die Wörter übersetzen und dann raten"], "answer": 0, "explain": "Füllen Sie zuerst die Lücken, bei denen Sie sicher sind. Je weniger Wörter übrig sind, desto leichter werden die schwierigen Lücken."},
+            {"type": "fill", "prompt": "Können Sie mir bitte einen Termin ___?", "options": ["geben", "machen", "stellen"], "answer": 0, "explain": "Feste Verbindung: *einen Termin geben / vereinbaren / ausmachen*. Teil 2 prüft oft solche Kollokationen."},
+            {"type": "match", "prompt": "Welche Wörter gehören zusammen?", "pairs": [{"left": "eine Frage", "right": "stellen"}, {"left": "eine Entscheidung", "right": "treffen"}, {"left": "Bescheid", "right": "geben"}, {"left": "Rücksicht", "right": "nehmen"}, {"left": "eine Rolle", "right": "spielen"}], "explain": "Nomen-Verb-Verbindungen sind typisch für Sprachbausteine Teil 2: *eine Frage stellen, eine Entscheidung treffen, Bescheid geben, Rücksicht nehmen, eine Rolle spielen*."}
+          ]
+        }
+      ]
+    }
+  ]
+}

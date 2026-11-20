@@ -61,21 +61,24 @@ import com.uptimeprep.app.content.Fill
 import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
+import com.uptimeprep.app.content.Passage
+import com.uptimeprep.app.content.PassageQuestion
 import com.uptimeprep.app.content.Order
 import com.uptimeprep.app.engine.AnswerChecker
 import com.uptimeprep.app.engine.Response
 import kotlinx.coroutines.launch
 
 /** Short instruction shown above the prompt. */
-fun Exercise.instruction(): String = when (this) {
-    is Choice -> "Select the correct answer"
-    is MultiChoice -> "Select all that apply"
-    is Fill -> "Fill in the blank"
-    is Build -> "Build the answer"
-    is Order -> "Put these in the right order"
-    is Match -> "Tap the matching pairs"
-    is Categorize -> "Sort each item"
-    is OpenAnswer -> "Interview question"
+fun Exercise.instruction(s: Strings = En): String = when (this) {
+    is Choice -> s.choose
+    is MultiChoice -> s.chooseAll
+    is Fill -> s.fillBlank
+    is Build -> s.build
+    is Order -> s.order
+    is Match -> s.match
+    is Categorize -> s.categorize
+    is OpenAnswer -> s.openQuestion
+    is Passage -> s.read
 }
 
 /** Settings name and one-line description of an exercise kind. */
@@ -87,7 +90,8 @@ fun ExerciseKind.title(): String = when (this) {
     ExerciseKind.Order -> "Order the steps"
     ExerciseKind.Match -> "Match pairs"
     ExerciseKind.Categorize -> "Sort into categories"
-    ExerciseKind.Open -> "Interview questions"
+    ExerciseKind.Open -> "Open answers"
+    ExerciseKind.Read -> "Reading"
 }
 
 fun ExerciseKind.description(): String = when (this) {
@@ -98,11 +102,12 @@ fun ExerciseKind.description(): String = when (this) {
     ExerciseKind.Order -> "Put a procedure's steps in order."
     ExerciseKind.Match -> "Pair terms with their meanings."
     ExerciseKind.Categorize -> "Sort items into groups."
-    ExerciseKind.Open -> "Answer as in an interview, then check the rubric."
+    ExerciseKind.Open -> "Answer in your own words, then check the rubric."
+    ExerciseKind.Read -> "Read a text and answer its questions."
 }
 
 /** Human-readable correct answer for the feedback panel. */
-fun Exercise.correctAnswerText(): String = when (this) {
+fun Exercise.correctAnswerText(s: Strings = En): String = when (this) {
     is Choice -> options[answer]
     is Fill -> options[answer]
     is MultiChoice -> answers.sorted().joinToString("\n") { "• ${options[it]}" }
@@ -110,7 +115,11 @@ fun Exercise.correctAnswerText(): String = when (this) {
     is Order -> items.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n")
     is Match -> pairs.joinToString("\n") { "${it.left} → ${it.right}" }
     is Categorize -> items.joinToString("\n") { "${it.text} → ${categories[it.category]}" }
-    is OpenAnswer -> "Cover at least ${AnswerChecker.requiredKeyPoints(this)} of ${keyPoints.size} key points."
+    is OpenAnswer -> s.coverKeyPoints(AnswerChecker.requiredKeyPoints(this), keyPoints.size)
+    // Short labels ("(21)", "Text 1") name the question; long ones are replaced by its position.
+    is Passage -> questions.mapIndexed { i, q ->
+        "${if (q.text.length <= 10) q.text else "${i + 1}."} ${optionsOf(q)[q.answer]}"
+    }.joinToString("\n")
 }
 
 /**
@@ -126,7 +135,7 @@ fun ExerciseView(
     onResponse: (Response?) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(exercise.instruction(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(exercise.instruction(LocalStrings.current), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         if (exercise !is Fill) PromptText(exercise.prompt)
         when (exercise) {
             is Choice -> ChoiceView(exercise.options, exercise.answer, locked, onResponse)
@@ -137,6 +146,7 @@ fun ExerciseView(
             is Match -> MatchView(exercise, locked, onResponse)
             is Categorize -> CategorizeView(exercise, locked, onResponse)
             is OpenAnswer -> OpenAnswerView(exercise, locked, hasCoach, grade, onResponse)
+            is Passage -> PassageView(exercise, locked, onResponse)
         }
     }
 }
@@ -251,7 +261,7 @@ private fun TokenBuilder(tokens: List<String>, vertical: Boolean, locked: Boolea
     ) {
         if (picked.isEmpty()) {
             Text(
-                if (vertical) "Tap steps below in order" else "Tap tokens below",
+                if (vertical) LocalStrings.current.tapSteps else LocalStrings.current.tapTokens,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterStart),
             )
         } else if (vertical) {
@@ -321,7 +331,7 @@ private fun MatchView(ex: Match, locked: Boolean, onResponse: (Response?) -> Uni
     }
     if (!locked) {
         Text(
-            if (pendingLeft != null) "Now tap its match on the right" else "Tap a term on the left, then its match. Tap a pair to undo.",
+            if (pendingLeft != null) LocalStrings.current.matchNext else LocalStrings.current.matchHint,
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -369,6 +379,7 @@ private fun OpenAnswerView(
     var error by remember { mutableStateOf<String?>(null) }
     val covered = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf<Int>() }
     val scope = rememberCoroutineScope()
+    val s = LocalStrings.current
     fun report() = onResponse(if (revealed) Response.Covered(covered.toSet()) else null)
 
     LaunchedEffect(revealed) { report() }
@@ -378,11 +389,11 @@ private fun OpenAnswerView(
         onValueChange = { answer = it },
         enabled = !locked && !revealed,
         modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp),
-        placeholder = { Text("Type your answer, or answer out loud and then reveal the rubric…") },
+        placeholder = { Text(s.openPlaceholder) },
     )
     if (!revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text("Self-check") }
+            OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
             if (hasCoach) {
                 OutlinedButton(
                     enabled = answer.isNotBlank() && !loading,
@@ -395,18 +406,18 @@ private fun OpenAnswerView(
                                     covered.clear(); covered.addAll(fb.covered)
                                     revealed = true
                                 }
-                                .onFailure { error = it.message ?: "Coach unavailable" }
+                                .onFailure { error = it.message ?: s.coachUnavailable }
                             loading = false
                         }
                     },
                     modifier = Modifier.weight(1f),
                 ) {
                     if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else { Icon(Icons.Filled.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("AI coach") }
+                    else { Icon(Icons.Filled.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(s.coachButton) }
                 }
             }
         }
-        if (loading) Text("Your interviewer is reading your answer…", style = MaterialTheme.typography.bodySmall)
+        if (loading) Text(s.coachReading, style = MaterialTheme.typography.bodySmall)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     }
     AnimatedVisibility(revealed) {
@@ -417,7 +428,7 @@ private fun OpenAnswerView(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.AutoAwesome, null, tint = MaterialTheme.colorScheme.secondary)
                             Spacer(Modifier.width(6.dp))
-                            Text("Coach score: ${fb.score}/100", style = MaterialTheme.typography.titleMedium)
+                            Text(s.coachScore(fb.score), style = MaterialTheme.typography.titleMedium)
                         }
                         Text("👍 ${fb.strengths}", style = MaterialTheme.typography.bodyMedium)
                         Text("🎯 ${fb.improvements}", style = MaterialTheme.typography.bodyMedium)
@@ -425,7 +436,7 @@ private fun OpenAnswerView(
                 }
             }
             Text(
-                "Tick the key points your answer covered (need ${AnswerChecker.requiredKeyPoints(ex)}):",
+                s.tickKeyPoints(AnswerChecker.requiredKeyPoints(ex)),
                 style = MaterialTheme.typography.titleMedium,
             )
             ex.keyPoints.forEachIndexed { i, point ->
@@ -445,7 +456,7 @@ private fun OpenAnswerView(
                 }
             }
             var showModel by remember { mutableStateOf(false) }
-            TextButton(onClick = { showModel = !showModel }) { Text(if (showModel) "Hide model answer" else "Show model answer") }
+            TextButton(onClick = { showModel = !showModel }) { Text(if (showModel) s.hideModel else s.showModel) }
             AnimatedVisibility(showModel) {
                 Text(
                     richText(ex.modelAnswer),
@@ -456,3 +467,67 @@ private fun OpenAnswerView(
         }
     }
 }
+
+/**
+ * A text and its questions. Short option lists (richtig/falsch, a/b/c) are chips; long shared ones
+ * (headlines, ads, a word bank) open inline under the question, so the text stays in view.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PassageView(ex: Passage, locked: Boolean, onResponse: (Response?) -> Unit) {
+    val picks = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) {
+        MutableList<Int?>(ex.questions.size) { null }.toMutableStateList()
+    }
+    var open by rememberSaveable { mutableStateOf<Int?>(null) }
+    fun report() = onResponse(if (picks.all { it != null }) Response.Answers(picks.map { it!! }) else null)
+
+    Text(
+        richText(ex.text),
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
+    )
+    ex.questions.forEachIndexed { i, q ->
+        val options = ex.optionsOf(q)
+        val pick = picks[i]
+        val accent = when {
+            !locked || pick == null -> MaterialTheme.colorScheme.primary
+            pick == q.answer -> com.uptimeprep.app.ui.theme.Good
+            else -> com.uptimeprep.app.ui.theme.Bad
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Content numbers its own questions ("1. …", "(21)") the way the exam does.
+            if (q.text.isNotBlank()) Text(richText(q.text), style = MaterialTheme.typography.titleMedium)
+            if (isShortList(options)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    options.forEachIndexed { o, option ->
+                        OptionCard(
+                            selected = pick == o, enabled = !locked, accent = if (pick == o) accent else MaterialTheme.colorScheme.primary,
+                            onClick = { picks[i] = o; report() },
+                        ) { Text(option, fontWeight = FontWeight.SemiBold) }
+                    }
+                }
+            } else {
+                OptionCard(
+                    selected = pick != null, enabled = !locked, accent = accent,
+                    onClick = { open = if (open == i) null else i },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(pick?.let { options[it] } ?: LocalStrings.current.pickOption, style = MaterialTheme.typography.bodyLarge) }
+                AnimatedVisibility(open == i && !locked) {
+                    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        options.forEachIndexed { o, option ->
+                            OptionCard(
+                                selected = pick == o,
+                                onClick = { picks[i] = o; open = null; report() },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(option, style = MaterialTheme.typography.bodyMedium) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Options short enough to sit side by side as chips. */
+private fun isShortList(options: List<String>): Boolean = options.size <= 4 && options.all { it.length <= 24 }

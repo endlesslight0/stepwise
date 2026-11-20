@@ -29,6 +29,7 @@ import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.content.Order
+import com.uptimeprep.app.content.Passage
 import com.uptimeprep.app.data.ContentRepository
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -92,6 +93,8 @@ class AppFlowTest {
             is Match -> ex.pairs.forEach { tap(it.left); tap(it.right) }
             is Categorize -> error("not used in the lesson under test")
             is OpenAnswer -> { tap("Self-check"); ex.keyPoints.forEach { tap(it) } }
+            // Long shared option lists open under each question; the next unanswered one says "Choose".
+            is Passage -> ex.questions.forEach { q -> tap(De.pickOption); tap(ex.optionsOf(q)[q.answer]) }
         }
     }
 
@@ -193,5 +196,27 @@ class AppFlowTest {
         waitForText("Story Bank")
         tap("Profile")
         waitForText("XP · last 7 days")
+    }
+
+    @Test fun `the German course hides the Story Bank and plays its lessons in German`() {
+        val german = content.course("telc-b1")!!
+        val lesson = german.tracks.first().lessons.first()
+        waitForText("Learn")
+        tapDescription("Switch course or track")
+        waitForText("Courses")
+        tap(german.title)
+
+        waitForDescription("${lesson.title}, next up")
+        assertTrue(rule.onAllNodesWithText("Stories").fetchSemanticsNodes().isEmpty())
+        tapDescription(lesson.title)
+        waitForText("Aufgaben ·")
+        tap("STARTEN")
+        lesson.exercises.forEach { ex ->
+            waitForText(ex.instruction(De))
+            answerCorrectly(ex)
+            tap("PRÜFEN")
+            tap("WEITER")
+        }
+        waitForText("Fehlerfrei!")
     }
 }

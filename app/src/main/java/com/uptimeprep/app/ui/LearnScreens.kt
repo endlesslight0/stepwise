@@ -224,9 +224,9 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
         AlertDialog(
             onDismissRequest = { chestXp = null },
             icon = { Icon(Icons.Filled.CardGiftcard, null, tint = Gold) },
-            title = { Text("Bonus chest!") },
-            text = { Text(if (xp > 0) "+$xp XP for finishing everything in this unit." else "Already opened.") },
-            confirmButton = { TextButton(onClick = { chestXp = null }) { Text("Nice") } },
+            title = { Text(LocalStrings.current.chestTitleDialog) },
+            text = { Text(if (xp > 0) LocalStrings.current.chestText(xp) else LocalStrings.current.chestAlready) },
+            confirmButton = { TextButton(onClick = { chestXp = null }) { Text(LocalStrings.current.chestOk) } },
         )
     }
 
@@ -317,7 +317,7 @@ private fun UnitBanner(track: Track, unitIndex: Int, color: Color) {
         Box(Modifier.matchParentSize().offset(y = 4.dp).clip(shape).background(color.darker()))
         Column(Modifier.fillMaxWidth().clip(shape).background(color).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
-                "UNIT ${unitIndex + 1} · ${track.title.uppercase()}",
+                LocalStrings.current.unitLabel(unitIndex + 1, track.title),
                 color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -338,11 +338,11 @@ private fun UnitDividerRow(unit: CourseUnit) {
     }
 }
 
-private fun stepTitle(step: PathStep): String = when (step) {
+private fun stepTitle(step: PathStep, s: Strings): String = when (step) {
     is LessonStep -> step.lesson.title
-    is ReviewStep -> "${step.unit.title}: review"
-    is InterviewStep -> "${step.unit.title}: mock interview"
-    is ChestStep -> "${step.unit.title}: bonus chest"
+    is ReviewStep -> s.reviewTitle(step.unit.title)
+    is InterviewStep -> s.interviewTitle(step.unit.title)
+    is ChestStep -> s.chestTitle(step.unit.title)
 }
 
 private fun stepIcon(step: PathStep): ImageVector = when (step) {
@@ -375,6 +375,7 @@ private fun PathNode(
     }
     val iconTint = if (locked) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f) else Color.White
     val icon = if (locked && step is LessonStep) Icons.Filled.Lock else stepIcon(step)
+    val s = LocalStrings.current
     val stateText = when (nodeState) {
         NodeState.Done -> "done"
         NodeState.Current -> "next up"
@@ -385,10 +386,10 @@ private fun PathNode(
         if (nodeState == NodeState.Current) {
             SpeechBubble(
                 title = when (step) {
-                    is LessonStep -> "START"
-                    is ReviewStep -> "REVIEW"
-                    is InterviewStep -> "MOCK INTERVIEW"
-                    is ChestStep -> "OPEN ME"
+                    is LessonStep -> s.bubbleStart
+                    is ReviewStep -> s.bubbleReview
+                    is InterviewStep -> s.bubbleInterview
+                    is ChestStep -> s.bubbleChest
                 },
                 subtitle = (step as? LessonStep)?.lesson?.title ?: step.unit.title,
                 color = color,
@@ -399,7 +400,7 @@ private fun PathNode(
             contentAlignment = Alignment.Center,
         ) {
             if (nodeState == NodeState.Current) MasteryRing(mastery, color)
-            OvalButton(face, icon, iconTint, "${stepTitle(step)}, $stateText", onClick)
+            OvalButton(face, icon, iconTint, "${stepTitle(step, s)}, $stateText", onClick)
         }
     }
 }
@@ -488,29 +489,27 @@ private fun StepSheet(
     onStart: () -> Unit,
 ) {
     val done = progress.isCompleted(step.id)
+    val s = LocalStrings.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = ScreenPadding).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stepTitle(step), style = MaterialTheme.typography.headlineSmall)
+            Text(stepTitle(step, s), style = MaterialTheme.typography.headlineSmall)
             val (details, action) = when (step) {
                 is LessonStep -> {
                     val n = vm.lessonItems(step.lesson).size
                     val mastered = (vm.mastery(step.lesson) * n).roundToInt()
-                    if (!unlocked) "Complete the previous lesson to unlock this one." to null
-                    else "$n exercises · up to ${n + LessonSession.PERFECT_BONUS_XP} XP\nMastered $mastered of $n" to
-                        (if (done) "Practice again" else "Start")
+                    if (!unlocked) s.lockedLesson to null
+                    else s.lessonDetails(n, n + LessonSession.PERFECT_BONUS_XP, mastered) to (if (done) s.practiceAgain else s.start)
                 }
                 is ReviewStep -> {
                     val n = vm.reviewItemCount(step)
-                    if (!unlocked) "Finish this unit's lessons to unlock its review." to null
-                    else "$n questions from this unit, the ones you missed first. No hearts needed, and it earns one back." to
-                        (if (n > 0) "Start review" else null)
+                    if (!unlocked) s.lockedReview to null
+                    else s.reviewDetails(n) to (if (n > 0) s.startReview else null)
                 }
                 is InterviewStep ->
-                    if (!unlocked) "Finish this unit's lessons to unlock its mock interview." to null
-                    else "${Path.interviewItems(step.unit).size} interview questions, about 3 minutes each. Answer out loud or type, then check yourself against the rubric." to
-                        "Start interview"
+                    if (!unlocked) s.lockedInterview to null
+                    else s.interviewDetails(Path.interviewItems(step.unit).size) to s.startInterview
                 is ChestStep ->
-                    (if (done) "Opened: +${Progress.CHEST_XP} XP collected." else "Finish this unit's review and mock interview to open it.") to null
+                    (if (done) s.chestOpened(Progress.CHEST_XP) else s.chestLocked) to null
             }
             Text(details, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (action != null) ChunkyButton(action, color = color, onClick = onStart)

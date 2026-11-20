@@ -19,4 +19,7 @@ sealed interface Response {
 
     /** For [com.uptimeprep.app.content.OpenAnswer]: indices of the key points the answer covered. */
     data class Covered(val keyPoints: Set<Int>) : Response
+
+    /** For [com.uptimeprep.app.content.Passage]: the chosen option per question, in question order. */
+    data class Answers(val picks: List<Int>) : Response
 }

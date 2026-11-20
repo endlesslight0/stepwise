@@ -30,4 +30,24 @@ class ContentTest {
         assertTrue(problems.any { "t-l1#1" in it && "___" in it })
         assertEquals(2, problems.size)
     }
+
+    @Test fun `validator checks a passage's questions against their options`() {
+        val track = ContentParser.parseTrack("""
+            {"id":"r","title":"R","subtitle":"s","color":"#112233","icon":"x","units":[
+              {"id":"r-u1","title":"U","description":"d","lessons":[
+                {"id":"r-l1","title":"L","exercises":[
+                  {"type":"passage","prompt":"p","text":"t","options":["a","b"],"questions":[{"text":"q1","answer":1},{"text":"q2","answer":2}],"explain":"e"},
+                  {"type":"passage","prompt":"p","text":"","questions":[],"explain":"e"},
+                  {"type":"passage","prompt":"p","text":"t","questions":[{"text":"q","options":["richtig","falsch"],"answer":0}],"explain":"e"},
+                  {"type":"choice","prompt":"p","options":["a","b"],"answer":0,"explain":"e"}
+                ]}
+              ]}
+            ]}
+        """.trimIndent())
+        val problems = ContentValidator.problems(listOf(track))
+        assertTrue(problems.any { "r-l1#0" in it && "q2" in it && "answer" in it })
+        assertTrue(problems.any { "r-l1#1" in it && "no questions" in it })
+        assertTrue(problems.any { "r-l1#1" in it && "blank text" in it })
+        assertEquals(problems.toString(), 3, problems.size)
+    }
 }

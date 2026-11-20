@@ -80,7 +80,7 @@ sealed interface Exercise {
 }
 
 /** The kinds of exercise, which the learner can switch on and off in Settings. */
-enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open }
+enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open, Read }
 
 val Exercise.kind: ExerciseKind
     get() = when (this) {
@@ -92,6 +92,7 @@ val Exercise.kind: ExerciseKind
         is Match -> ExerciseKind.Match
         is Categorize -> ExerciseKind.Categorize
         is OpenAnswer -> ExerciseKind.Open
+        is Passage -> ExerciseKind.Read
     }
 
 @Serializable
@@ -175,3 +176,29 @@ data class OpenAnswer(
     val modelAnswer: String,
     override val explain: String = "",
 ) : Exercise
+
+/** One question about a [Passage]: pick one of its [options], or of the passage's shared ones. */
+@Serializable
+data class PassageQuestion(
+    val text: String,
+    val options: List<String> = emptyList(),
+    val answer: Int,
+)
+
+/**
+ * A text with several questions: the exam's reading tasks (match headlines or ads, a/b/c on a
+ * longer text) and multi-gap cloze texts, whose gaps are numbered in [text]. Right when every
+ * question is right.
+ */
+@Serializable
+@SerialName("passage")
+data class Passage(
+    override val prompt: String,
+    val text: String,
+    /** Options shared by every question that has none of its own (e.g. the headlines a–j). */
+    val options: List<String> = emptyList(),
+    val questions: List<PassageQuestion>,
+    override val explain: String,
+) : Exercise {
+    fun optionsOf(question: PassageQuestion): List<String> = question.options.ifEmpty { options }
+}

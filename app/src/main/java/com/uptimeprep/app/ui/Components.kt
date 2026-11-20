@@ -33,6 +33,12 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Icon
@@ -74,6 +80,12 @@ fun trackIcon(name: String): ImageVector = when (name) {
     "mixed" -> Icons.Filled.Shuffle
     "work" -> Icons.Filled.Work
     "german" -> Icons.Filled.Translate
+    "reading" -> Icons.AutoMirrored.Filled.MenuBook
+    "grammar" -> Icons.Filled.Spellcheck
+    "listening" -> Icons.Filled.Headphones
+    "writing" -> Icons.Filled.EditNote
+    "speaking" -> Icons.Filled.Forum
+    "exam" -> Icons.AutoMirrored.Filled.Assignment
     else -> Icons.Filled.School
 }
 
