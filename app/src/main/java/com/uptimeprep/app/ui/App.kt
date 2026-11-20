@@ -84,10 +84,9 @@ private fun AppContent(vm: AppViewModel) {
                     AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
                         Column(Modifier.fillMaxSize()) {
                             when (s) {
-                                Screen.Learn -> { StatsBar(state); LearnScreen(state, vm) }
+                                Screen.Learn -> LearnScreen(state, vm)
                                 Screen.Stories -> StoriesScreen(state, vm)
                                 Screen.Profile -> ProfileScreen(state, vm)
-                                is Screen.Track -> TrackScreen(s.trackId, state, vm)
                                 is Screen.StoryEditor -> StoryEditorScreen(s.storyId, state, vm)
                                 is Screen.Drill -> DrillScreen(s.question, state, vm)
                                 Screen.Settings -> SettingsScreen(state, vm)

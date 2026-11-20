@@ -1,5 +1,7 @@
 package com.uptimeprep.app.engine
 
+import com.uptimeprep.app.content.ExerciseKind
+import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.Track
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -25,6 +27,8 @@ data class Progress(
     val heartsSince: Long = 0L,
     /** Exercise ref -> card. */
     val review: Map<String, ReviewCard> = emptyMap(),
+    /** Refs last answered right first time; a miss removes one. Drives the lesson mastery ring. */
+    val mastered: Set<String> = emptySet(),
 ) {
     fun xpOn(day: LocalDate): Int = xpByDay[day.toString()] ?: 0
 
@@ -48,14 +52,31 @@ data class Progress(
         return count
     }
 
+    /** Completes a lesson or a path step that is played like one (e.g. a mock interview). */
     fun completeLesson(lessonId: String, result: SessionResult, today: LocalDate): Progress =
-        addXp(result.xp, today).recordMistakes(result.mistakes, today).copy(
-            completedLessons = completedLessons + (lessonId to (completedLessons[lessonId] ?: 0) + 1),
-        )
+        addXp(result.xp, today).recordMistakes(result.mistakes, today)
+            .copy(mastered = mastered - result.mistakes.toSet() + result.firstTryCorrect)
+            .markCompleted(lessonId)
+
+    /**
+     * Share of [lesson]'s questions currently mastered (answered right first time, not missed since),
+     * counting only the kinds that aren't [disabled] — the questions the learner can actually get.
+     */
+    fun mastery(lesson: Lesson, disabled: Set<ExerciseKind> = emptySet()): Float {
+        val refs = lesson.playableItems(disabled).map { it.ref }
+        return if (refs.isEmpty()) 0f else refs.count { it in mastered }.toFloat() / refs.size
+    }
+
+    /** A unit's chest pays [CHEST_XP] once. */
+    fun openChest(stepId: String, today: LocalDate): Progress =
+        if (isCompleted(stepId)) this else addXp(CHEST_XP, today).markCompleted(stepId)
+
+    private fun markCompleted(id: String): Progress =
+        copy(completedLessons = completedLessons + (id to (completedLessons[id] ?: 0) + 1))
 
     /** Missed exercises enter (or restart) the review deck, due today, even from unfinished lessons. */
     fun recordMistakes(refs: List<String>, today: LocalDate): Progress =
-        copy(review = review + refs.associateWith { ReviewCard(box = 0, due = today.toString()) })
+        copy(review = review + refs.associateWith { ReviewCard(box = 0, due = today.toString()) }, mastered = mastered - refs.toSet())
 
     /** A wrong answer in a lesson is charged straight away, so leaving the app can't dodge it. */
     fun recordLessonMiss(ref: String, today: LocalDate, nowMillis: Long, costsHeart: Boolean): Progress =
@@ -64,8 +85,9 @@ data class Progress(
     /**
      * A review (practice) session: promotes due cards answered first time, resets missed ones, earns
      * a heart. Cards that come up before they're due (as practice top-up) keep their schedule.
+     * With [stepId] (a unit review on the path), that step is also marked done.
      */
-    fun completeReview(result: SessionResult, today: LocalDate, nowMillis: Long): Progress {
+    fun completeReview(result: SessionResult, today: LocalDate, nowMillis: Long, stepId: String? = null): Progress {
         val deck = review.toMutableMap()
         for (ref in result.firstTryCorrect) {
             val card = deck[ref] ?: continue
@@ -76,7 +98,10 @@ data class Progress(
         for (ref in result.mistakes) {
             deck[ref] = ReviewCard(0, today.plusDays(REVIEW_INTERVAL_DAYS[0].toLong()).toString())
         }
-        return addXp(result.xp, today).copy(review = deck).gainHeart(nowMillis)
+        val reviewed = addXp(result.xp, today)
+            .copy(review = deck, mastered = mastered - result.mistakes.toSet() + result.firstTryCorrect)
+            .gainHeart(nowMillis)
+        return if (stepId == null) reviewed else reviewed.markCompleted(stepId)
     }
 
     /** A behavioral story drill from the Story Bank. */
@@ -130,6 +155,7 @@ data class Progress(
     companion object {
         const val MAX_HEARTS = 5
         const val DRILL_XP = 5
+        const val CHEST_XP = 10
         const val HEART_REFILL_MS = 30 * 60 * 1000L
         /** Days until next review after passing a card in each Leitner box; passing once more graduates it. */
         val REVIEW_INTERVAL_DAYS = listOf(1, 3, 7, 16, 35)

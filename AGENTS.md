@@ -30,7 +30,8 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
   their refs via `Lesson.refs`).
 - `engine/` — pure Kotlin, no Android deps: `AnswerChecker`, `LessonSession`
   (immutable session state machine), `Progress` (XP, streak, hearts, Leitner review deck),
-  `Practice` (practice-session selection).
+  `Practice` (practice-session selection), `Path` (a track's steps: lessons, unit review,
+  mock interview, chest; unlocks and the current step).
   All game rules live here and are unit tested.
 - `data/` — JSON-file persistence of `Progress`, `Settings`, Story Bank.
 - `ai/` — optional Claude coach via the official `anthropic-java` SDK. Replies are streamed

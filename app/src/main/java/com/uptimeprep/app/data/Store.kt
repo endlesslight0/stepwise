@@ -28,6 +28,8 @@ data class Settings(
     val disabledKinds: Set<ExerciseKind> = emptySet(),
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 19,
+    /** Track shown on the Learn tab; null means the first track. */
+    val currentTrackId: String? = null,
 )
 
 /** Exercise kinds by name; names this version doesn't know (e.g. after a downgrade) are skipped. */

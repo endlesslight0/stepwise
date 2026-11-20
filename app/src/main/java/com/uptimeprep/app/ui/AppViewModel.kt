@@ -22,6 +22,12 @@ import com.uptimeprep.app.engine.LessonSession
 import com.uptimeprep.app.engine.Practice
 import com.uptimeprep.app.engine.Progress
 import com.uptimeprep.app.engine.Response
+import com.uptimeprep.app.content.Track
+import com.uptimeprep.app.engine.ChestStep
+import com.uptimeprep.app.engine.InterviewStep
+import com.uptimeprep.app.engine.Path
+import com.uptimeprep.app.engine.PathStep
+import com.uptimeprep.app.engine.ReviewStep
 import com.uptimeprep.app.engine.SessionItem
 import com.uptimeprep.app.engine.SessionStatus
 import com.uptimeprep.app.engine.playableItems
@@ -44,7 +50,6 @@ sealed interface Screen {
     data object Learn : Screen
     data object Stories : Screen
     data object Profile : Screen
-    data class Track(val trackId: String) : Screen
     data object Session : Screen
     data class SessionDone(val summary: SessionSummary) : Screen
     data class StoryEditor(val storyId: String?) : Screen
@@ -52,12 +57,13 @@ sealed interface Screen {
     data object Settings : Screen
 }
 
-enum class SessionKind { Lesson, Review }
+enum class SessionKind { Lesson, Review, Interview }
 
 data class ActiveSession(
     val kind: SessionKind,
     val title: String,
-    val lessonId: String?,
+    /** The path step this session completes (a lesson, unit review or mock interview); null for free practice. */
+    val stepId: String?,
     val session: LessonSession,
 )
 
@@ -146,10 +152,50 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The exercises [lesson] plays with the learner's enabled exercise kinds. */
     fun lessonItems(lesson: Lesson): List<SessionItem> = lesson.playableItems(_state.value.settings.disabledKinds)
 
+    /** Share of [lesson]'s playable questions mastered; drives the ring and gold nodes. */
+    fun mastery(lesson: Lesson): Float = _state.value.progress.mastery(lesson, _state.value.settings.disabledKinds)
+
     /** Due review cards of enabled kinds. */
     fun dueReviewCount(): Int = dueItems().withoutKinds(_state.value.settings.disabledKinds).size
 
     fun practiceItemCount(): Int = buildPractice().size
+
+    // ---- path ----
+
+    /** The track shown on the Learn tab. */
+    fun currentTrack(): Track =
+        content.tracks.firstOrNull { it.id == _state.value.settings.currentTrackId } ?: content.tracks.first()
+
+    // Saved directly: updateSettings would also reschedule the reminder, which a track switch doesn't need.
+    fun selectTrack(trackId: String) = updateSaved { it.copy(settings = it.settings.copy(currentTrackId = trackId)) }
+
+    fun pathSteps(track: Track): List<PathStep> = Path.steps(track, _state.value.settings.disabledKinds)
+
+    fun reviewItemCount(step: ReviewStep): Int = reviewItems(step).size
+
+    private fun reviewItems(step: ReviewStep): List<SessionItem> {
+        val state = _state.value
+        return Path.reviewItems(step.unit, state.progress, state.settings.disabledKinds)
+    }
+
+    fun startReview(step: ReviewStep) {
+        val items = reviewItems(step)
+        if (items.isEmpty()) return
+        begin(ActiveSession(SessionKind.Review, "${step.unit.title} review", step.id, LessonSession.start(items, hearts = null)))
+    }
+
+    fun startInterview(step: InterviewStep) {
+        val items = Path.interviewItems(step.unit)
+        if (items.isEmpty()) return
+        begin(ActiveSession(SessionKind.Interview, "${step.unit.title} mock interview", step.id, LessonSession.start(items, hearts = null)))
+    }
+
+    /** Opens a unit's chest; returns the XP it paid (0 if it was already open). */
+    fun openChest(step: ChestStep): Int {
+        val before = _state.value.progress.totalXp
+        persist { it.openChest(step.id, _state.value.today) }
+        return _state.value.progress.totalXp - before
+    }
 
     fun startPractice() {
         val items = buildPractice()
@@ -213,8 +259,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val before = state.progress
         val after = when {
             outOfHearts -> before.recordUnfinished(active, today)
-            active.kind == SessionKind.Lesson -> before.completeLesson(active.lessonId!!, result, today)
-            else -> before.completeReview(result, today, now)
+            active.kind == SessionKind.Review -> before.completeReview(result, today, now, active.stepId)
+            else -> before.completeLesson(active.stepId!!, result, today)
         }
         val goal = state.settings.dailyGoalXp
         val summary = SessionSummary(

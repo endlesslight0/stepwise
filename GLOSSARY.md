@@ -5,6 +5,10 @@
   keeping their original refs.
 - **Unit** — an ordered group of lessons within a track, with a title and theme.
 - **Lesson** — an ordered list of exercises played in one sitting.
+- **Path step** — a node on a track's path: a lesson, or one of each unit's extras — the
+  **unit review**, the **mock interview** (timed open questions) and the **bonus chest**.
+- **Mastery** — share of a lesson's questions answered right first time and not missed
+  since; a fully mastered lesson's node turns gold.
 - **Exercise** — a single question. Kinds: `choice`, `multi`, `fill`, `build`, `order`,
   `match`, `categorize`, `open`. Each kind can be switched off in Settings; switched-off
   kinds are skipped in lessons and practice.

@@ -2,7 +2,9 @@ package com.uptimeprep.app.engine
 
 import com.uptimeprep.app.content.Choice
 import com.uptimeprep.app.content.CourseUnit
+import com.uptimeprep.app.content.ExerciseKind
 import com.uptimeprep.app.content.Lesson
+import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.content.Track
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -168,6 +170,30 @@ class ProgressTest {
         val p = Progress().recordMistakes(listOf("a#1", "gone#7"), today)
 
         assertEquals(listOf("a#1"), p.withoutUnknownCards(setOf("a#1", "a#2")).review.keys.toList())
+    }
+
+    @Test fun `a chest pays out once`() {
+        val opened = Progress().openChest("u1:chest", today)
+
+        assertEquals(Progress.CHEST_XP, opened.totalXp)
+        assertTrue(opened.isCompleted("u1:chest"))
+        assertEquals(opened, opened.openChest("u1:chest", today))
+    }
+
+    @Test fun `mastery counts a lesson's questions answered right first time, and a miss removes one`() {
+        val lesson = Lesson("a", "A", listOf(Choice("q0", listOf("x"), 0, ""), Choice("q1", listOf("x"), 0, "")))
+        val p = Progress().completeLesson("a", result(firstTry = listOf("a#0", "a#1")), today)
+
+        assertEquals(1f, p.mastery(lesson))
+        assertEquals(0.5f, p.recordMistakes(listOf("a#1"), today).mastery(lesson))
+    }
+
+    @Test fun `mastery only counts question kinds that are switched on`() {
+        val lesson = Lesson("a", "A", listOf(Choice("q0", listOf("x"), 0, ""), OpenAnswer("o", listOf("x", "y", "z"), "m")))
+        val p = Progress().completeLesson("a", result(firstTry = listOf("a#0")), today)
+
+        assertEquals(0.5f, p.mastery(lesson))
+        assertEquals(1f, p.mastery(lesson, disabled = setOf(ExerciseKind.Open)))
     }
 
     @Test fun `lessons unlock in order within a track`() {

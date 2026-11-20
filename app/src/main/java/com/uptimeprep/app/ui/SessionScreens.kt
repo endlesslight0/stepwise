@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.HeartBroken
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -45,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,6 +72,7 @@ import com.uptimeprep.app.ui.theme.Gold
 import com.uptimeprep.app.ui.theme.Good
 import com.uptimeprep.app.ui.theme.Heart
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 @Composable
 fun SessionScreen(state: UiState, vm: AppViewModel) {
@@ -92,15 +96,20 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
             IconButton(onClick = { confirmQuit = true }) { Icon(Icons.Filled.Close, "Quit") }
             ProgressPill(session.progress, Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
-            HeartsChip(session.hearts)
+            if (active.kind == SessionKind.Interview) AnswerTimer(session.turn) else HeartsChip(session.hearts)
             Spacer(Modifier.width(8.dp))
         }
         Box(Modifier.weight(1f)) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp),
             ) {
-                if (active.kind == SessionKind.Review) {
-                    Tag("PRACTICE", MaterialTheme.colorScheme.secondary)
+                val tag = when (active.kind) {
+                    SessionKind.Review -> "PRACTICE"
+                    SessionKind.Interview -> "MOCK INTERVIEW"
+                    SessionKind.Lesson -> null
+                }
+                if (tag != null) {
+                    Tag(tag, MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.height(10.dp))
                 }
                 key(item.ref, session.turn) {
@@ -188,6 +197,7 @@ fun SummaryScreen(summary: SessionSummary, onContinue: () -> Unit) {
             summary.outOfHearts -> Triple(Icons.Filled.HeartBroken, Heart, "Out of hearts")
             summary.perfect -> Triple(Icons.Filled.EmojiEvents, Gold, "Flawless!")
             summary.kind == SessionKind.Review -> Triple(Icons.Filled.Bolt, MaterialTheme.colorScheme.secondary, "Practice complete!")
+            summary.kind == SessionKind.Interview -> Triple(Icons.Filled.RecordVoiceOver, MaterialTheme.colorScheme.secondary, "Mock interview done!")
             else -> Triple(Icons.Filled.EmojiEvents, MaterialTheme.colorScheme.primary, "Lesson complete!")
         }
         Box(
@@ -252,3 +262,23 @@ fun StatTile(label: String, value: String, color: Color, icon: ImageVector, modi
         }
     }
 }
+
+/** Counts down a mock-interview answer's time budget; it only warns, it never cuts the answer off. */
+@Composable
+private fun AnswerTimer(turn: Int) {
+    var left by remember(turn) { mutableIntStateOf(ANSWER_SECONDS) }
+    LaunchedEffect(turn) {
+        while (true) {
+            delay(1_000)
+            left -= 1
+        }
+    }
+    val over = left < 0
+    StatChip(
+        Icons.Filled.Timer,
+        if (over) "+%d:%02d".format(-left / 60, -left % 60) else "%d:%02d".format(left / 60, left % 60),
+        if (over) Heart else MaterialTheme.colorScheme.secondary,
+    )
+}
+
+private const val ANSWER_SECONDS = 180

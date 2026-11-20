@@ -16,8 +16,21 @@ including the behavioral round.
 
 ## Experience
 
-- **Home / path:** tracks listed as cards; each track is a vertical path of units →
-  lessons. Lessons unlock in order within a track; tracks are independent.
+- **Home / path:** the Learn tab *is* the current track's path, opened at the next step.
+  The top bar has a track switcher, streak, today's XP / goal, hearts and a Practice button
+  (badge = due reviews); a pinned banner names the unit in view. Each unit runs: its lessons
+  → **Review** (the unit's missed questions first, topped up from the unit; no hearts, earns
+  one) → **Mock interview** (up to 3 of the unit's open questions with a 3-minute timer per
+  answer; no hearts; hidden when open questions are switched off) → **Bonus chest** (+10 XP,
+  once). Lessons unlock in order within a track; the review and mock interview unlock once
+  the unit's lessons are done, the chest once both of those are done; none of them block the
+  next unit. Tracks are independent.
+- **Nodes:** raised ovals that sink when pressed. The icon shows the step type (lesson ★,
+  review, mock interview, chest), colour shows state (track colour = done/open, grey =
+  locked, gold = lesson fully mastered). The current node has a mastery ring and a bobbing
+  speech bubble naming it; titles appear only in the bubble and the step sheet.
+- **Mastery:** a lesson question counts as mastered once answered right first time and
+  until it's missed again; only switched-on kinds count.
 - **Mixed track:** the last track reshuffles every exercise of every other track into
   interleaved lessons of 7–8 (each track spread evenly through the sequence), like a real
   interview loop. Generated in code with a fixed seed, so lessons are stable; exercises
@@ -61,6 +74,8 @@ input.
 4. Content validation — every bundled track JSON parses and is internally consistent;
    `MixedTrack.from` covers every exercise once, interleaves tracks, and is deterministic.
 5. `Practice.queue` — practice-session selection (due first, top-up rules, switched-off kinds).
+   `Path` — a unit's steps, their unlock rules, the current step, unit review and mock
+   interview selection; `Progress` mastery and chest.
 6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
    real activity and play a lesson end to end, plus checks for dark-mode legibility, back
    asking before quitting a lesson, and drafts surviving activity recreation. They give

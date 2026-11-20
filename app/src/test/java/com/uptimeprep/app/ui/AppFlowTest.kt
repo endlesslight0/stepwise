@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
@@ -63,6 +64,15 @@ class AppFlowTest {
         throw AssertionError("'$text' never appeared", e)
     }
 
+    /** Path nodes have no visible text; they're found by their content description. */
+    private fun waitForDescription(description: String) =
+        rule.waitUntil(30_000) { rule.onAllNodesWithContentDescription(description, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun tapDescription(description: String) {
+        rule.onAllNodesWithContentDescription(description, substring = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
     private fun tap(text: String) {
         val node = rule.onAllNodesWithText(text).onFirst()
         // Only nodes inside a scrollable container can be scrolled to.
@@ -85,12 +95,11 @@ class AppFlowTest {
         }
     }
 
-    /** Opens the first Kubernetes lesson from the home screen and starts it. */
+    /** Opens the first Kubernetes lesson from the home path and starts it. */
     private fun startFirstLesson(): Lesson {
-        waitForText("Kubernetes & Containers")
-        tap("Kubernetes & Containers")
         val lesson = content.tracks.first { it.id == "k8s" }.lessons.first()
-        tap(lesson.title)
+        waitForDescription(lesson.title)
+        tapDescription(lesson.title)
         waitForText("exercises ·")
         // The path's "START" bubble and the sheet's button share the label; the sheet's is last.
         rule.onAllNodesWithText("START").onLast().performSemanticsAction(SemanticsActions.OnClick)
@@ -111,7 +120,7 @@ class AppFlowTest {
         waitForText("Flawless!")
         rule.onNodeWithText("Flawless!").assertIsDisplayed()
         tap("CONTINUE")
-        waitForText(lesson.title)
+        waitForDescription("${lesson.title}, done")
     }
 
     @Test fun `a wrong answer shows the correction, costs a heart and the lesson can be quit`() {
@@ -129,7 +138,7 @@ class AppFlowTest {
         rule.onNodeWithContentDescription("Quit").performSemanticsAction(SemanticsActions.OnClick)
         waitForText("Quit this session?")
         tap("Quit")
-        waitForText(lesson.title)
+        waitForDescription("${lesson.title}, next up")
     }
 
     @Test @Config(qualifiers = "+night")
@@ -163,6 +172,19 @@ class AppFlowTest {
         rule.activityRule.scenario.recreate()
 
         waitForText("Black Friday outage")
+    }
+
+    @Test fun `home is the current track's path, and the switcher changes track`() {
+        val k8s = content.tracks.first { it.id == "k8s" }
+        val sre = content.tracks.first { it.id == "sre" }
+        waitForDescription("${k8s.lessons.first().title}, next up")
+        rule.onNodeWithText(k8s.units.first().title).assertIsDisplayed() // pinned unit banner
+
+        tapDescription("Switch track")
+        waitForText("Tracks")
+        tap(sre.title)
+
+        waitForDescription("${sre.lessons.first().title}, next up")
     }
 
     @Test fun `story bank and profile tabs render`() {
