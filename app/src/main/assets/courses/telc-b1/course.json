@@ -4,5 +4,309 @@
   "subtitle": "Prüfungsvorbereitung: Lesen, Sprachbausteine, Hören, Schreiben, Sprechen",
   "color": "#DC2626",
   "icon": "german",
-  "language": "de"
+  "language": "de",
+  "rubrics": {
+    "schreiben": {
+      "title": "Schriftlicher Ausdruck",
+      "criteria": [
+        {
+          "name": "Berücksichtigung der Leitpunkte",
+          "fromKeyPoints": true,
+          "levels": [
+            {
+              "label": "A",
+              "points": 5,
+              "description": "Sie gehen auf alle vier Leitpunkte passend ein."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Sie gehen auf drei Leitpunkte passend ein."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Sie gehen auf zwei Leitpunkte passend ein."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Sie gehen auf höchstens einen Leitpunkt passend ein."
+            }
+          ]
+        },
+        {
+          "name": "Kommunikative Gestaltung",
+          "levels": [
+            {
+              "label": "A",
+              "points": 5,
+              "description": "Der Brief passt sehr gut: logischer Aufbau, gut verbundene Sätze, passender Ton, Anrede und Gruß."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Der Brief passt meistens, mit kleinen Schwächen in Aufbau, Verbindungen oder Ton."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Der Brief passt nur knapp: Aufbau, Verbindungen oder Ton sind oft unpassend."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Der Text funktioniert als Brief nicht."
+            }
+          ]
+        },
+        {
+          "name": "Formale Richtigkeit",
+          "levels": [
+            {
+              "label": "A",
+              "points": 5,
+              "description": "Fast keine Fehler."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Einige Fehler, aber der Text ist gut zu verstehen."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Fehler an wichtigen Stellen machen den Text schwer verständlich."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "So viele Fehler, dass man den Text kaum versteht."
+            }
+          ]
+        }
+      ],
+      "bonuses": [
+        "Besonders vielfältiger Wortschatz und Satzbau",
+        "Inhaltlich besonders ausführlich und reichhaltig"
+      ],
+      "zeroIfLowest": [
+        0,
+        2
+      ],
+      "multiplier": 3
+    },
+    "sprechen-1": {
+      "title": "Mündlicher Ausdruck, Teil 1",
+      "criteria": [
+        {
+          "name": "Ausdrucksfähigkeit",
+          "levels": [
+            {
+              "label": "A",
+              "points": 4,
+              "description": "Sehr passend: treffende Wörter, man versteht klar, was Sie sagen wollen."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Meistens passend, mit kleinen Lücken im Wortschatz."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Nur knapp ausreichend: oft fehlen die passenden Wörter."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Reicht durchweg nicht, um sich verständlich zu machen."
+            }
+          ]
+        },
+        {
+          "name": "Aufgabenbewältigung",
+          "levels": [
+            {
+              "label": "A",
+              "points": 4,
+              "description": "Sehr gut: Sie machen aktiv mit, reagieren auf Ihre Partnerin und sprechen flüssig."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Meistens gut, mit kleinen Pausen oder wenig eigener Initiative."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Nur knapp: Sie reagieren selten oder das Gespräch stockt oft."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Die Aufgabe wird durchweg nicht bewältigt."
+            }
+          ]
+        },
+        {
+          "name": "Formale Richtigkeit",
+          "levels": [
+            {
+              "label": "A",
+              "points": 4,
+              "description": "Fast keine Fehler."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Einige Fehler, aber man versteht Sie gut."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Fehler an wichtigen Stellen machen Sie schwer verständlich."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "So viele Fehler, dass keine Verständigung zustande kommt."
+            }
+          ]
+        },
+        {
+          "name": "Aussprache und Intonation",
+          "levels": [
+            {
+              "label": "A",
+              "points": 3,
+              "description": "Man versteht Sie problemlos."
+            },
+            {
+              "label": "B",
+              "points": 2,
+              "description": "Manchmal ist es schwer, Sie zu verstehen."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Oft ist es schwer, Sie zu verstehen."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Man kann Sie (fast) nicht verstehen."
+            }
+          ]
+        }
+      ]
+    },
+    "sprechen-2": {
+      "title": "Mündlicher Ausdruck, Teil 2 und 3",
+      "criteria": [
+        {
+          "name": "Ausdrucksfähigkeit",
+          "levels": [
+            {
+              "label": "A",
+              "points": 4,
+              "description": "Sehr passend: treffende Wörter, man versteht klar, was Sie sagen wollen."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Meistens passend, mit kleinen Lücken im Wortschatz."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Nur knapp ausreichend: oft fehlen die passenden Wörter."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Reicht durchweg nicht, um sich verständlich zu machen."
+            }
+          ]
+        },
+        {
+          "name": "Aufgabenbewältigung",
+          "levels": [
+            {
+              "label": "A",
+              "points": 4,
+              "description": "Sehr gut: Sie machen aktiv mit, reagieren auf Ihre Partnerin und sprechen flüssig."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Meistens gut, mit kleinen Pausen oder wenig eigener Initiative."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Nur knapp: Sie reagieren selten oder das Gespräch stockt oft."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Die Aufgabe wird durchweg nicht bewältigt."
+            }
+          ]
+        },
+        {
+          "name": "Formale Richtigkeit",
+          "levels": [
+            {
+              "label": "A",
+              "points": 4,
+              "description": "Fast keine Fehler."
+            },
+            {
+              "label": "B",
+              "points": 3,
+              "description": "Einige Fehler, aber man versteht Sie gut."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Fehler an wichtigen Stellen machen Sie schwer verständlich."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "So viele Fehler, dass keine Verständigung zustande kommt."
+            }
+          ]
+        },
+        {
+          "name": "Aussprache und Intonation",
+          "levels": [
+            {
+              "label": "A",
+              "points": 3,
+              "description": "Man versteht Sie problemlos."
+            },
+            {
+              "label": "B",
+              "points": 2,
+              "description": "Manchmal ist es schwer, Sie zu verstehen."
+            },
+            {
+              "label": "C",
+              "points": 1,
+              "description": "Oft ist es schwer, Sie zu verstehen."
+            },
+            {
+              "label": "D",
+              "points": 0,
+              "description": "Man kann Sie (fast) nicht verstehen."
+            }
+          ]
+        }
+      ],
+      "multiplier": 2
+    }
+  },
+  "coachRole": "Sie sind eine erfahrene Prüferin für Deutsch B1 und kennen das Format der telc-Prüfung genau. Sie bewerten schriftliche und mündliche Leistungen nach den Bewertungskriterien dieser Prüfung: fair, konkret und ermutigend. Ihre Hinweise zeigen den Lernenden, wie sie in der Prüfung mehr Punkte bekommen. Gesprochene Antworten erhalten Sie als automatische Transkription; Aussprache können Sie daraus nur grob einschätzen."
 }

@@ -61,13 +61,17 @@ import com.uptimeprep.app.content.Fill
 import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
+import com.uptimeprep.app.ai.RubricFeedback
 import com.uptimeprep.app.audio.ScriptPlayer
+import com.uptimeprep.app.content.Rubric
+import com.uptimeprep.app.engine.Rubrics
 import com.uptimeprep.app.content.Passage
 import com.uptimeprep.app.content.PassageQuestion
 import com.uptimeprep.app.content.Order
 import com.uptimeprep.app.engine.AnswerChecker
 import com.uptimeprep.app.engine.Response
 import kotlinx.coroutines.launch
+import androidx.compose.ui.text.style.TextDecoration
 import java.util.Locale
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.DisposableEffect
@@ -139,6 +143,7 @@ fun ExerciseView(
     locked: Boolean,
     hasCoach: Boolean,
     grade: suspend (OpenAnswer, String) -> Result<AnswerFeedback>,
+    gradeRubric: suspend (OpenAnswer, String) -> Result<RubricFeedback>,
     onResponse: (Response?) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -152,7 +157,10 @@ fun ExerciseView(
             is Order -> TokenBuilder(exercise.items, vertical = true, locked, onResponse)
             is Match -> MatchView(exercise, locked, onResponse)
             is Categorize -> CategorizeView(exercise, locked, onResponse)
-            is OpenAnswer -> OpenAnswerView(exercise, locked, hasCoach, grade, onResponse)
+            is OpenAnswer -> when (val rubric = exercise.grading) {
+                null -> OpenAnswerView(exercise, locked, hasCoach, grade, onResponse)
+                else -> RubricAnswerView(exercise, rubric, locked, hasCoach, gradeRubric, onResponse)
+            }
             is Passage -> PassageView(exercise, locked, onResponse)
         }
     }
@@ -586,5 +594,173 @@ private fun ListenPanel(ex: Passage, locked: Boolean) {
     }
     if (locked || readInstead) {
         TextCard(ex.audio.joinToString("\n") { if (it.speaker.isBlank()) it.text else "**${it.speaker}:** ${it.text}" }, s.transcript)
+    }
+}
+
+/**
+ * An open answer graded like the exam: the learner (or the AI coach) ticks the key points covered,
+ * which set the content criterion, and picks a level for each other criterion; the points and the
+ * pass mark update as they go.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RubricAnswerView(
+    ex: OpenAnswer,
+    rubric: Rubric,
+    locked: Boolean,
+    hasCoach: Boolean,
+    grade: suspend (OpenAnswer, String) -> Result<RubricFeedback>,
+    onResponse: (Response?) -> Unit,
+) {
+    val s = LocalStrings.current
+    var answer by rememberSaveable { mutableStateOf("") }
+    var revealed by rememberSaveable { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var feedback by remember { mutableStateOf<RubricFeedback?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val intListSaver = listSaver<MutableList<Int>, Int>(save = { it.toList() }, restore = { it.toMutableStateList() })
+    val covered = rememberSaveable(saver = intListSaver) { mutableStateListOf() }
+    val bonuses = rememberSaveable(saver = intListSaver) { mutableStateListOf() }
+    // -1 = not rated yet.
+    val levels = rememberSaveable(saver = intListSaver) { MutableList(rubric.criteria.size) { -1 }.toMutableStateList() }
+    val scope = rememberCoroutineScope()
+
+    fun rating(): Response.Rated? {
+        val all = rubric.criteria.mapIndexed { i, c ->
+            if (c.fromKeyPoints) Rubrics.levelFromKeyPoints(c, covered.size, ex.keyPoints.size) else levels[i]
+        }
+        return if (all.any { it < 0 }) null else Response.Rated(all, bonuses.toSet())
+    }
+    fun report() = onResponse(if (revealed) rating() else null)
+    LaunchedEffect(revealed) { report() }
+
+    OutlinedTextField(
+        value = answer,
+        onValueChange = { answer = it },
+        enabled = !locked && !revealed,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
+        placeholder = { Text(s.openPlaceholder) },
+        supportingText = { Text(s.words(answer.split(Regex("\\s+")).count { it.isNotBlank() })) },
+    )
+    if (!revealed) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
+            if (hasCoach) {
+                OutlinedButton(
+                    enabled = answer.isNotBlank() && !loading,
+                    onClick = {
+                        loading = true; error = null
+                        scope.launch {
+                            grade(ex, answer)
+                                .onSuccess { fb ->
+                                    feedback = fb
+                                    covered.clear(); covered.addAll(fb.covered)
+                                    bonuses.clear(); bonuses.addAll(fb.bonuses)
+                                    fb.levels.forEachIndexed { i, l -> if (i in levels.indices) levels[i] = l }
+                                    revealed = true
+                                }
+                                .onFailure { error = it.message ?: s.coachUnavailable }
+                            loading = false
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else { Icon(Icons.Filled.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(s.coachButton) }
+                }
+            }
+        }
+        if (loading) Text(s.coachReading, style = MaterialTheme.typography.bodySmall)
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
+    AnimatedVisibility(revealed) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            feedback?.let { fb ->
+                SectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("👍 ${fb.strengths}", style = MaterialTheme.typography.bodyMedium)
+                        Text("🎯 ${fb.improvements}", style = MaterialTheme.typography.bodyMedium)
+                        if (fb.corrections.isNotEmpty()) {
+                            Text(s.correctionsTitle, style = MaterialTheme.typography.titleSmall)
+                            fb.corrections.forEach { c ->
+                                Text(
+                                    buildAnnotatedString {
+                                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough, color = com.uptimeprep.app.ui.theme.Bad)) { append(c.original) }
+                                        append(" → ")
+                                        withStyle(SpanStyle(color = com.uptimeprep.app.ui.theme.Good, fontWeight = FontWeight.SemiBold)) { append(c.corrected) }
+                                        if (c.note.isNotBlank()) append("  (${c.note})")
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Text(s.rateYourself, style = MaterialTheme.typography.titleMedium)
+            rubric.criteria.forEachIndexed { i, criterion ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(criterion.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    if (criterion.fromKeyPoints) {
+                        Text(s.keyPointsTitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        ex.keyPoints.forEachIndexed { k, point ->
+                            CheckRow(point, k in covered, enabled = !locked) { on ->
+                                if (on) covered.add(k) else covered.remove(k)
+                                report()
+                            }
+                        }
+                        val level = criterion.levels[Rubrics.levelFromKeyPoints(criterion, covered.size, ex.keyPoints.size)]
+                        Text("→ ${level.label}: ${level.description}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            criterion.levels.forEachIndexed { l, level ->
+                                OptionCard(selected = levels[i] == l, enabled = !locked, onClick = { levels[i] = l; report() }) {
+                                    Text(level.label, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        criterion.levels.getOrNull(levels[i])?.let {
+                            Text(it.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            if (rubric.bonuses.isNotEmpty()) {
+                Text(s.bonusTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                rubric.bonuses.forEachIndexed { b, bonus ->
+                    CheckRow(bonus, b in bonuses, enabled = !locked) { on ->
+                        if (on) bonuses.add(b) else bonuses.remove(b)
+                        report()
+                    }
+                }
+            }
+            rating()?.let { r ->
+                val points = Rubrics.points(rubric, r)
+                val pass = (rubric.maxPoints * rubric.passPercent + 99) / 100
+                Text(
+                    s.rubricPoints(points, rubric.maxPoints, pass),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (points >= pass) com.uptimeprep.app.ui.theme.Good else com.uptimeprep.app.ui.theme.Bad,
+                )
+            }
+            var showModel by remember { mutableStateOf(false) }
+            TextButton(onClick = { showModel = !showModel }) { Text(if (showModel) s.hideModel else s.showModel) }
+            AnimatedVisibility(showModel) { TextCard(ex.modelAnswer) }
+        }
+    }
+}
+
+@Composable
+private fun CheckRow(text: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled) { onChange(!checked) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            if (checked) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank, null,
+            tint = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }

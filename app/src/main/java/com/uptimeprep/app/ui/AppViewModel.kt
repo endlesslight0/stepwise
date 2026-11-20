@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewModelScope
 import com.uptimeprep.app.ai.AnswerFeedback
 import com.uptimeprep.app.ai.Coach
+import com.uptimeprep.app.ai.RubricFeedback
 import com.uptimeprep.app.ai.StoryFeedback
 import com.uptimeprep.app.content.BehavioralQuestion
 import com.uptimeprep.app.content.Course
@@ -330,13 +331,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun gradeAnswer(exercise: OpenAnswer, answer: String): Result<AnswerFeedback> =
         coach { gradeAnswer(exercise, answer) }
 
+    suspend fun gradeWithRubric(exercise: OpenAnswer, answer: String): Result<RubricFeedback> =
+        coach { gradeWithRubric(exercise, answer, currentCourse().language) }
+
     suspend fun reviewStory(story: Story, question: String?): Result<StoryFeedback> =
         coach { reviewStory(story, question) }
 
     /** Like runCatching, but lets cancellation (leaving the screen) propagate and stop the request. */
     private suspend fun <T> coach(call: suspend Coach.() -> T): Result<T> =
         try {
-            Result.success(Coach(_state.value.apiKey).call())
+            Result.success(Coach(_state.value.apiKey, role = currentCourse().coachRole).call())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

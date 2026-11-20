@@ -119,6 +119,7 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
                         locked = feedback != null,
                         hasCoach = state.hasCoach,
                         grade = vm::gradeAnswer,
+                        gradeRubric = vm::gradeWithRubric,
                         onResponse = { pending = it },
                     )
                 }

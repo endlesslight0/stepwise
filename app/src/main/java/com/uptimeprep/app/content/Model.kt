@@ -23,6 +23,10 @@ data class Course(
     val storyBank: Boolean = false,
     /** Id of a generated track interleaving all the others ([MixedTrack]); null for none. */
     val mixedTrack: String? = null,
+    /** Rubrics its open answers can be graded by, by id. */
+    val rubrics: Map<String, Rubric> = emptyMap(),
+    /** Who the AI coach plays when grading this course's answers; null for the interview coach. */
+    val coachRole: String? = null,
     @Transient val tracks: List<Track> = emptyList(),
     @Transient val behavioralQuestions: List<BehavioralQuestion> = emptyList(),
 ) {
@@ -167,7 +171,10 @@ data class Categorize(
     override val explain: String,
 ) : Exercise
 
-/** Interview-style open question, graded by covering [keyPoints] (self-check or AI coach). */
+/**
+ * Open question (an interview answer, a letter), self-checked or graded by the AI coach. Graded by
+ * covering [keyPoints], or, when the course gives it a [rubric], by that rubric's criteria.
+ */
 @Serializable
 @SerialName("open")
 data class OpenAnswer(
@@ -175,7 +182,41 @@ data class OpenAnswer(
     val keyPoints: List<String>,
     val modelAnswer: String,
     override val explain: String = "",
+    /** Id of one of the course's [Course.rubrics]. */
+    val rubric: String? = null,
+    /** The resolved [rubric], filled in when the course loads. */
+    @Transient val grading: Rubric? = null,
 ) : Exercise
+
+/** One level of a rubric criterion, best first (e.g. A = 5 points … D = 0). */
+@Serializable
+data class Level(val label: String, val points: Int, val description: String)
+
+@Serializable
+data class Criterion(
+    val name: String,
+    val levels: List<Level>,
+    /** Rated by key points covered: all → first level, one missing → second, and so on. */
+    val fromKeyPoints: Boolean = false,
+)
+
+/**
+ * How an exam rates open answers (telc's criteria for writing and speaking). Bonus points (one each)
+ * count only when no criterion is below its second level and not every criterion is at its best.
+ */
+@Serializable
+data class Rubric(
+    val title: String,
+    val criteria: List<Criterion>,
+    val bonuses: List<String> = emptyList(),
+    /** Criteria whose lowest level scores the whole answer zero. */
+    val zeroIfLowest: List<Int> = emptyList(),
+    /** The raw sum is multiplied by this (telc weights writing × 3). */
+    val multiplier: Int = 1,
+    val passPercent: Int = 60,
+) {
+    val maxPoints: Int get() = criteria.sumOf { c -> c.levels.maxOf { it.points } } * multiplier
+}
 
 /** One question about a [Passage]: pick one of its [options], or of the passage's shared ones. */
 @Serializable
@@ -210,3 +251,12 @@ data class Passage(
 ) : Exercise {
     fun optionsOf(question: PassageQuestion): List<String> = question.options.ifEmpty { options }
 }
+
+/** Fills in each open answer's [OpenAnswer.grading] from the course's [rubrics]. */
+fun Track.withRubrics(rubrics: Map<String, Rubric>): Track = copy(units = units.map { unit ->
+    unit.copy(lessons = unit.lessons.map { lesson ->
+        lesson.copy(exercises = lesson.exercises.map { ex ->
+            if (ex is OpenAnswer && ex.rubric != null) ex.copy(grading = rubrics[ex.rubric]) else ex
+        })
+    })
+})

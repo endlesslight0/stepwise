@@ -1,0 +1,94 @@
+{
+  "id": "de-schreiben",
+  "title": "Schriftlicher Ausdruck",
+  "subtitle": "E-Mails mit vier Leitpunkten – bewertet wie bei telc",
+  "color": "#EA580C",
+  "icon": "writing",
+  "units": [
+    {
+      "id": "de-schreiben-u1",
+      "title": "Bausteine für E-Mails",
+      "description": "Anrede, Gruß, Aufbau und Redemittel für persönliche und halbformelle E-Mails.",
+      "lessons": [
+        {
+          "id": "de-schreiben-1-1",
+          "title": "Anrede, Gruß und Ton",
+          "exercises": [
+            {"type": "categorize", "prompt": "Formell oder informell?", "categories": ["formell (Sie)", "informell (du)"], "items": [{"text": "Sehr geehrte Frau Krause,", "category": 0}, {"text": "Liebe Anna,", "category": 1}, {"text": "Mit freundlichen Grüßen", "category": 0}, {"text": "Liebe Grüße", "category": 1}, {"text": "Ich würde mich über eine baldige Antwort freuen.", "category": 0}, {"text": "Schreib mir bald!", "category": 1}], "explain": "Bei Firmen, Behörden und Personen, die Sie siezen: formell. Bei Freunden und Familie: informell. Bleiben Sie in einer E-Mail bei **einem** Ton."},
+            {"type": "choice", "prompt": "Sie schreiben an eine Firma und kennen keinen Namen. Wie beginnen Sie?", "options": ["Sehr geehrte Damen und Herren,", "Hallo Firma,", "Liebe Damen und Herren,"], "answer": 0, "explain": "*Sehr geehrte Damen und Herren,* ist die Standardanrede, wenn Sie keinen Namen kennen."},
+            {"type": "fill", "prompt": "Sehr geehrter Herr Braun, vielen Dank für ___ E-Mail.", "options": ["Ihre", "deine", "seine"], "answer": 0, "explain": "Formell: *Ihre* – groß geschrieben, weil es zu *Sie* gehört."},
+            {"type": "choice", "prompt": "Wie geht es nach der Anrede mit Komma weiter?", "options": ["Klein: „vielen Dank für …“ (außer Nomen und Sie/Ihr)", "Immer groß: „Vielen Dank …“", "Mit einem Ausrufezeichen"], "answer": 0, "explain": "Nach *Liebe Anna,* oder *Sehr geehrte …,* schreibt man klein weiter, denn der Satz geht weiter. Nomen und *Sie/Ihnen/Ihr* bleiben groß."},
+            {"type": "order", "prompt": "Bringen Sie die Teile einer E-Mail in die richtige Reihenfolge.", "items": ["Betreff", "Anrede", "Einleitung: Grund des Schreibens", "Die vier Leitpunkte", "Schluss, z. B. Bitte um Antwort", "Gruß und Name"], "explain": "So ist jede Prüfungs-E-Mail aufgebaut. Eine klare Einleitung und ein Schluss zählen bei der kommunikativen Gestaltung."},
+            {"type": "choice", "prompt": "Wie viel Zeit haben Sie in der Prüfung für den Schriftlichen Ausdruck?", "options": ["30 Minuten", "60 Minuten", "15 Minuten"], "answer": 0, "explain": "30 Minuten: etwa 5 Minuten planen, 20 Minuten schreiben, 5 Minuten Fehler suchen."}
+          ]
+        },
+        {
+          "id": "de-schreiben-1-2",
+          "title": "Redemittel",
+          "exercises": [
+            {"type": "match", "prompt": "Was möchten Sie sagen – und mit welchem Satz?", "pairs": [{"left": "sich bedanken", "right": "Vielen Dank für deine Einladung."}, {"left": "sich entschuldigen", "right": "Es tut mir leid, dass ich nicht kommen kann."}, {"left": "einen Vorschlag machen", "right": "Wie wäre es, wenn wir uns am Samstag treffen?"}, {"left": "um etwas bitten", "right": "Könnten Sie mir bitte Informationen schicken?"}, {"left": "sich beschweren", "right": "Leider muss ich mich über die Lieferung beschweren."}, {"left": "Freude ausdrücken", "right": "Ich freue mich sehr, dass du kommst."}], "explain": "Mit festen Redemitteln bearbeiten Sie Leitpunkte schnell und sicher. Lernen Sie für jede Funktion zwei, drei Sätze auswendig."},
+            {"type": "fill", "prompt": "Ich schreibe Ihnen, ___ ich mich für Ihren Kurs interessiere.", "options": ["weil", "deshalb", "denn"], "answer": 0, "explain": "*weil* + Verb am Ende (*interessiere*). Mit *denn* hieße es: *denn ich interessiere mich …*"},
+            {"type": "fill", "prompt": "___ Sie mir bitte mitteilen, wann der Kurs beginnt?", "options": ["Könnten", "Konnten", "Kann"], "answer": 0, "explain": "Höfliche Bitte: *Könnten Sie …?* (Konjunktiv II)."},
+            {"type": "build", "prompt": "Bilden Sie einen höflichen Schlusssatz.", "answer": ["Ich", "würde", "mich", "über", "eine", "schnelle", "Antwort", "freuen."], "distractors": ["an", "werde"], "explain": "*sich freuen über* + Akkusativ. Mit *würde* klingt der Satz höflich."},
+            {"type": "choice", "prompt": "Welcher Satz passt NICHT in eine formelle Beschwerde?", "options": ["Na super, das war ja mal wieder nix!", "Leider war ich mit dem Service nicht zufrieden.", "Ich bitte Sie, mir den Betrag zu erstatten."], "answer": 0, "explain": "Ironie und Umgangssprache passen nicht in eine formelle E-Mail. Bleiben Sie sachlich und höflich – auch wenn Sie sich ärgern."},
+            {"type": "choice", "prompt": "Wie verbinden Sie die Leitpunkte gut miteinander?", "options": ["Mit Konnektoren wie *außerdem, deshalb, zum Schluss*", "Jeden Punkt mit „Leitpunkt 2:“ beginnen", "Alle Punkte in einem einzigen Satz"], "answer": 0, "explain": "Konnektoren machen aus Einzelsätzen einen Text. Das bringt Punkte bei der kommunikativen Gestaltung."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-schreiben-u2",
+      "title": "Leitpunkte bearbeiten",
+      "description": "Alle vier Punkte vollständig und in einer sinnvollen Reihenfolge bearbeiten.",
+      "lessons": [
+        {
+          "id": "de-schreiben-2-1",
+          "title": "Alle vier Punkte",
+          "exercises": [
+            {"type": "choice", "prompt": "Was passiert, wenn Sie einen der vier Leitpunkte vergessen?", "options": ["Kriterium I sinkt von A auf B: 3 statt 5 Punkte, mal 3 sind das 6 Punkte weniger.", "Nichts.", "Die ganze Prüfung ist nicht bestanden."], "answer": 0, "explain": "Jeder Leitpunkt zählt. Fehlen zwei oder mehr, verlieren Sie noch mehr. Haken Sie die Punkte beim Schreiben ab."},
+            {"type": "multi", "prompt": "Ihre Freundin Ina hat Sie zum Gartenfest eingeladen, Sie können nicht kommen. Leitpunkte: sich bedanken – absagen mit Grund – anderes Treffen vorschlagen – um Fotos bitten. Welche Sätze bearbeiten einen Leitpunkt?", "options": ["Vielen Dank für die nette Einladung zu deinem Gartenfest!", "Leider kann ich nicht kommen, weil meine Eltern zu Besuch sind.", "Wie wäre es, wenn wir uns nächste Woche zum Kaffee treffen?", "Das Wetter ist heute schön.", "Kannst du mir ein paar Fotos vom Fest schicken?"], "answers": [0, 1, 2, 4], "explain": "Der Satz über das Wetter bearbeitet keinen Leitpunkt. Solche Sätze dürfen vorkommen, bringen aber keine Punkte."},
+            {"type": "choice", "prompt": "Leitpunkt: „Grund für Ihr Schreiben“. Welcher Satz bearbeitet ihn?", "options": ["Ich habe Ihre Anzeige in der Zeitung gelesen und interessiere mich für den Kochkurs.", "Mit freundlichen Grüßen", "Ich koche gern."], "answer": 0, "explain": "Der Grund des Schreibens gehört an den Anfang: Worauf beziehen Sie sich, und was möchten Sie?"},
+            {"type": "order", "prompt": "Bringen Sie die E-Mail in eine sinnvolle Reihenfolge.", "items": ["Liebe Ina,", "vielen Dank für deine Einladung zum Gartenfest!", "Leider kann ich nicht kommen, weil meine Eltern an dem Wochenende zu Besuch sind.", "Wie wäre es, wenn wir uns stattdessen nächste Woche treffen?", "Ich wünsche dir ein tolles Fest!", "Liebe Grüße, Tom"], "explain": "Dank → Absage mit Grund → Vorschlag → guter Wunsch → Gruß. Eine logische Reihenfolge zählt bei der kommunikativen Gestaltung."}
+          ]
+        },
+        {
+          "id": "de-schreiben-2-2",
+          "title": "Eine kurze E-Mail schreiben",
+          "exercises": [
+            {"type": "choice", "prompt": "Welche Reihenfolge der Leitpunkte ist am besten?", "options": ["Eine logische Reihenfolge – Sie dürfen die Punkte umstellen.", "Immer genau die Reihenfolge der Aufgabe.", "Egal, Hauptsache alle sind drin."], "answer": 0, "explain": "Die Aufgabe sagt ausdrücklich: Überlegen Sie sich eine passende Reihenfolge. Die Reihenfolge wird bei der kommunikativen Gestaltung bewertet."},
+            {"type": "open", "prompt": "Ihre Freundin Ina hat Sie zu ihrem Gartenfest am Samstag eingeladen. Sie können leider nicht kommen. Schreiben Sie Ina eine E-Mail:\n\n• Bedanken Sie sich für die Einladung.\n• Sagen Sie ab und nennen Sie den Grund.\n• Schlagen Sie ein anderes Treffen vor.\n• Bitten Sie um Fotos vom Fest.\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Bedanken Sie sich für die Einladung.", "Sagen Sie ab und nennen Sie den Grund.", "Schlagen Sie ein anderes Treffen vor.", "Bitten Sie um Fotos vom Fest."], "modelAnswer": "Liebe Ina,\n\nvielen Dank für deine Einladung zu deinem Gartenfest! Ich habe mich sehr darüber gefreut. Leider kann ich am Samstag nicht kommen, weil meine Eltern an diesem Wochenende zu Besuch sind. Sie kommen extra aus Polen, und ich habe sie lange nicht gesehen.\n\nWie wäre es, wenn wir uns stattdessen nächste Woche treffen? Am Donnerstagabend habe ich Zeit. Wir könnten zusammen in das neue Café am Markt gehen.\n\nKannst du mir ein paar Fotos vom Fest schicken? Ich möchte gern sehen, wie schön dein Garten jetzt ist.\n\nIch wünsche dir ein tolles Fest!\n\nLiebe Grüße\nTom", "rubric": "schreiben"},
+            {"type": "choice", "prompt": "Wie lang sollte Ihr Text ungefähr sein?", "options": ["So lang, dass alle vier Punkte gut bearbeitet sind – meistens etwa 80 bis 120 Wörter.", "Genau 50 Wörter.", "Mindestens 300 Wörter."], "answer": 0, "explain": "telc nennt keine feste Wortzahl. Für vier gut bearbeitete Leitpunkte braucht man meistens etwa 100 Wörter. Viel mehr kostet Zeit und bringt mehr Fehler."},
+            {"type": "fill", "prompt": "Bei der kommunikativen Gestaltung zählen auch ___ und Gruß.", "options": ["Anrede", "Betreff", "Unterschrift"], "answer": 0, "explain": "telc bewertet den Bezug zum Empfänger: passende Anrede, Gruß- und Abschiedsformel."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-schreiben-u3",
+      "title": "E-Mails wie in der Prüfung",
+      "description": "Halbformelle und persönliche E-Mails mit vier Leitpunkten, bewertet wie bei telc.",
+      "lessons": [
+        {
+          "id": "de-schreiben-3-1",
+          "title": "Halbformelle E-Mails",
+          "exercises": [
+            {"type": "choice", "prompt": "Sie schreiben an eine Kursleiterin, die Sie nicht kennen. Welche Anrede ist am sichersten?", "options": ["Sehr geehrte Frau Weber,", "Liebe Frau Weber,", "Hallo Weber,"], "answer": 0, "explain": "*Sehr geehrte Frau …* passt immer. *Liebe Frau Weber* geht, wenn Sie die Person schon kennen."},
+            {"type": "open", "prompt": "Sie haben in der Zeitung eine Anzeige gelesen: „Kochkurs ‚Schnelle Küche‘ bei Frau Weber – für Anfänger, abends“. Schreiben Sie an Frau Weber:\n\n• Grund für Ihr Schreiben\n• Fragen zu Terminen und Dauer des Kurses\n• Fragen zu den Kosten\n• Was man mitbringen muss\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Grund für Ihr Schreiben", "Fragen zu Terminen und Dauer des Kurses", "Fragen zu den Kosten", "Was man mitbringen muss"], "modelAnswer": "Sehr geehrte Frau Weber,\n\nich habe Ihre Anzeige in der Zeitung gelesen und interessiere mich sehr für Ihren Kochkurs. Ich arbeite den ganzen Tag und habe abends oft wenig Zeit zum Kochen. Deshalb möchte ich lernen, schnell gesunde Gerichte zu machen.\n\nKönnten Sie mir bitte sagen, an welchen Tagen der Kurs stattfindet und wie lange er dauert? Außerdem möchte ich wissen, wie viel der Kurs kostet und ob die Lebensmittel im Preis enthalten sind. Muss ich etwas mitbringen, zum Beispiel eine Schürze oder Behälter für das Essen?\n\nIch würde mich über eine baldige Antwort freuen.\n\nMit freundlichen Grüßen\nAyşe Demir", "rubric": "schreiben"},
+            {"type": "fill", "prompt": "Ich habe am 3. Mai bei Ihnen einen Schrank bestellt. ___ war die Tür bei der Lieferung beschädigt.", "options": ["Leider", "Deshalb", "Trotzdem"], "answer": 0, "explain": "*Leider* leitet das Problem höflich ein."},
+            {"type": "open", "prompt": "Sie haben in einem Online-Shop einen Schrank bestellt. Bei der Lieferung war eine Tür beschädigt. Schreiben Sie an den Kundenservice:\n\n• Was Sie wann bestellt haben\n• Was das Problem ist\n• Was Sie jetzt erwarten\n• Bis wann Sie eine Antwort möchten\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Was Sie wann bestellt haben", "Was das Problem ist", "Was Sie jetzt erwarten", "Bis wann Sie eine Antwort möchten"], "modelAnswer": "Sehr geehrte Damen und Herren,\n\nam 3. Mai habe ich in Ihrem Online-Shop einen weißen Kleiderschrank (Bestellnummer 48213) bestellt. Der Schrank wurde gestern geliefert.\n\nLeider musste ich beim Auspacken feststellen, dass eine Tür beschädigt ist: Sie hat einen langen Kratzer und schließt nicht richtig. Fotos schicke ich Ihnen im Anhang.\n\nIch bitte Sie, mir so schnell wie möglich eine neue Tür zu schicken. Wenn das nicht möglich ist, möchte ich den Schrank zurückgeben und mein Geld zurückbekommen.\n\nBitte antworten Sie mir bis zum 20. Mai.\n\nMit freundlichen Grüßen\nJonas Becker", "rubric": "schreiben"}
+          ]
+        },
+        {
+          "id": "de-schreiben-3-2",
+          "title": "Persönliche E-Mails",
+          "exercises": [
+            {"type": "open", "prompt": "Ihr Freund Marco schreibt: „Hallo! Du wohnst jetzt schon zwei Monate in der neuen Stadt. Wie geht es dir dort? Erzähl mal!“ Antworten Sie Marco:\n\n• Wie es Ihnen in der neuen Stadt gefällt\n• Was Sie in Ihrer neuen Arbeit machen\n• Was Ihnen fehlt\n• Laden Sie Marco ein und schlagen Sie einen Termin vor.\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Wie es Ihnen in der neuen Stadt gefällt", "Was Sie in Ihrer neuen Arbeit machen", "Was Ihnen fehlt", "Laden Sie Marco ein und schlagen Sie einen Termin vor."], "modelAnswer": "Lieber Marco,\n\nvielen Dank für deine Nachricht! Mir geht es gut, und die neue Stadt gefällt mir sehr. Sie ist nicht so groß, aber es gibt viele Parks und einen schönen Fluss, an dem ich oft spazieren gehe.\n\nIn meiner neuen Arbeit bin ich in einem Hotel an der Rezeption. Ich begrüße die Gäste, beantworte Fragen und mache Reservierungen. Die Kollegen sind sehr nett.\n\nNur meine Freunde fehlen mir, besonders unsere Fußballabende!\n\nHast du nicht Lust, mich bald zu besuchen? Wie wäre es mit dem Wochenende vom 14. Juni? Du kannst bei mir schlafen.\n\nViele Grüße\nAlex", "rubric": "schreiben"},
+            {"type": "choice", "prompt": "Welcher Schluss passt zu einer persönlichen E-Mail?", "options": ["Ich freue mich auf deine Antwort. Liebe Grüße, Mira", "Hochachtungsvoll, Mira", "Mit freundlichen Grüßen, Frau Mira Klein"], "answer": 0, "explain": "Persönlich: *Liebe/Viele Grüße* und der Vorname."},
+            {"type": "open", "prompt": "Ihre Freundin Sara schreibt: „Ich habe endlich eine neue Wohnung! Am Samstag ziehe ich um. Kannst du mir helfen?“ Antworten Sie Sara:\n\n• Gratulieren Sie zur neuen Wohnung.\n• Sagen Sie, ob und wann Sie helfen können.\n• Schlagen Sie vor, was Sie mitbringen.\n• Fragen Sie nach der neuen Adresse oder dem Weg.\n\nSchreiben Sie eine E-Mail (etwa 100 Wörter). Bearbeiten Sie alle vier Punkte in einer passenden Reihenfolge und denken Sie an Anrede und Gruß.", "keyPoints": ["Gratulieren Sie zur neuen Wohnung.", "Sagen Sie, ob und wann Sie helfen können.", "Schlagen Sie vor, was Sie mitbringen.", "Fragen Sie nach der neuen Adresse oder dem Weg."], "modelAnswer": "Liebe Sara,\n\nherzlichen Glückwunsch zur neuen Wohnung! Ich freue mich sehr für dich, du hast so lange gesucht.\n\nNatürlich helfe ich dir am Samstag. Ich kann ab zehn Uhr kommen, weil ich morgens noch einkaufen muss. Bis zum Abend habe ich Zeit.\n\nSoll ich etwas mitbringen? Ich habe einen Akkuschrauber und kann auch Kuchen und Kaffee für die Pause mitbringen.\n\nWo genau ist deine neue Wohnung? Schick mir bitte die Adresse. Kann man dort gut parken, oder fahre ich besser mit der U-Bahn?\n\nBis Samstag!\nLiebe Grüße\nKatja", "rubric": "schreiben"},
+            {"type": "choice", "prompt": "Dürfen Sie in der persönlichen E-Mail Abkürzungen wie „LG“ oder Smileys benutzen?", "options": ["Besser nicht – schreiben Sie ganze Wörter wie „Liebe Grüße“.", "Ja, so viele wie möglich.", "Nur Abkürzungen."], "answer": 0, "explain": "Auch eine persönliche Prüfungs-E-Mail ist ein Text, der bewertet wird. Ganze Sätze und Formeln zeigen Ihr Deutsch."}
+          ]
+        }
+      ]
+    }
+  ]
+}

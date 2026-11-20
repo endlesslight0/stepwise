@@ -21,6 +21,8 @@ courses/<dir>/
 | `language` | BCP 47 language of the content (`en`, `de`); session screens use it. Default `en`. |
 | `storyBank` | `true` shows the Story Bank tab for this course; needs `behavioral_questions.json`. |
 | `mixedTrack` | Id of a generated track that interleaves the course's other tracks; omit for none. |
+| `rubrics` | Named rubrics for grading open answers like an exam (see below). |
+| `coachRole` | The AI coach's persona (system prompt) for this course, e.g. a telc examiner. |
 
 ## Tracks
 
@@ -59,3 +61,23 @@ should be spoken when it matters ("vierzehn Uhr fünfunddreißig").
 A question uses its own `options`, or the passage's shared ones. Number questions in their
 `text` as the exam does; the app shows it as written. It counts as right when every
 question is.
+
+### Rubrics
+
+An `open` exercise with `"rubric": "<id>"` is rated like an exam instead of by key points:
+the learner (or the AI coach) picks a level per criterion and sees the points and pass mark.
+
+```json
+"rubrics": {"schreiben": {
+  "title": "Schriftlicher Ausdruck",
+  "criteria": [{"name": "Berücksichtigung der Leitpunkte", "fromKeyPoints": true,
+                "levels": [{"label": "A", "points": 5, "description": "…"}, …]}, …],
+  "bonuses": ["Besonders vielfältiger Wortschatz und Satzbau", …],
+  "zeroIfLowest": [0, 2], "multiplier": 3, "passPercent": 60}}
+```
+
+Levels are best first. A `fromKeyPoints` criterion follows the exercise's `keyPoints`
+covered (all → first level, one missing → second, …). Bonuses add one point each, but only
+when no criterion is below its second level and not all are at the best. `zeroIfLowest`
+lists criteria whose lowest level scores the whole answer zero. The sum is multiplied by
+`multiplier`; the answer passes at `passPercent` of the maximum.

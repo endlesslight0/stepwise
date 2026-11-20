@@ -45,6 +45,13 @@ object ContentValidator {
             if (!Regex("#[0-9A-Fa-f]{6}").matches(course.color)) add("${course.id}: bad color '${course.color}'")
             if (course.tracks.none { it.id != course.mixedTrack }) add("${course.id}: no tracks")
             if (course.storyBank && course.behavioralQuestions.isEmpty()) add("${course.id}: story bank without questions")
+            for (track in course.tracks) for (lesson in track.lessons) lesson.exercises.forEachIndexed { i, ex ->
+                if (ex is OpenAnswer && ex.rubric != null && ex.rubric !in course.rubrics) add("${exerciseRef(lesson.id, i)}: unknown rubric '${ex.rubric}'")
+            }
+            for ((id, rubric) in course.rubrics) {
+                if (rubric.criteria.isEmpty() || rubric.criteria.any { it.levels.size < 2 }) add("${course.id}: rubric '$id' needs criteria with at least 2 levels")
+                if (rubric.zeroIfLowest.any { it !in rubric.criteria.indices }) add("${course.id}: rubric '$id' zeroIfLowest out of range")
+            }
         }
     }
 

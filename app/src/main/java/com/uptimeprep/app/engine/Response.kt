@@ -22,4 +22,7 @@ sealed interface Response {
 
     /** For [com.uptimeprep.app.content.Passage]: the chosen option per question, in question order. */
     data class Answers(val picks: List<Int>) : Response
+
+    /** For an [com.uptimeprep.app.content.OpenAnswer] with a rubric: level per criterion (0 = best) and bonuses earned. */
+    data class Rated(val levels: List<Int>, val bonuses: Set<Int>) : Response
 }

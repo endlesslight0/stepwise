@@ -7,6 +7,7 @@ import com.uptimeprep.app.content.Course
 import com.uptimeprep.app.content.Exercise
 import com.uptimeprep.app.content.MixedTrack
 import com.uptimeprep.app.content.Track
+import com.uptimeprep.app.content.withRubrics
 import com.uptimeprep.app.engine.sessionItems
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -59,7 +60,7 @@ class ContentRepository(val courses: List<Course>) {
         private fun loadCourse(assets: AssetSource, dir: String): Course {
             val manifest = parse("$dir/course.json") { ContentParser.parseCourse(assets.read("$dir/course.json") ?: error("missing")) }
             val tracks = assets.list("$dir/tracks").filter { it.endsWith(".json") }.sorted().map { name ->
-                parse("$dir/tracks/$name") { ContentParser.parseTrack(assets.read("$dir/tracks/$name")!!) }
+                parse("$dir/tracks/$name") { ContentParser.parseTrack(assets.read("$dir/tracks/$name")!!) }.withRubrics(manifest.rubrics)
             }
             val questions = assets.read("$dir/behavioral_questions.json")?.let { text ->
                 parse("$dir/behavioral_questions.json") { Json.decodeFromString(ListSerializer(BehavioralQuestion.serializer()), text) }

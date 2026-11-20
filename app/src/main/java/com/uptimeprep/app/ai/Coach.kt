@@ -19,6 +19,7 @@ import com.anthropic.models.messages.RawMessageStreamEvent
 import com.anthropic.models.messages.StopReason
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.data.Story
+import com.uptimeprep.app.engine.Rubrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -48,6 +49,21 @@ data class StoryFeedback(
     val followUps: List<String>,
 )
 
+@Serializable
+data class Correction(val original: String, val corrected: String, val note: String)
+
+/** The coach's rating of an answer against a rubric: a level per criterion (0 = best). */
+@Serializable
+data class RubricFeedback(
+    /** Indices of the key points the answer covered. */
+    val covered: List<Int>,
+    val levels: List<Int>,
+    val bonuses: List<Int>,
+    val strengths: String,
+    val improvements: String,
+    val corrections: List<Correction> = emptyList(),
+)
+
 class CoachException(message: String) : Exception(message)
 
 /**
@@ -58,6 +74,8 @@ class Coach(
     private val apiKey: String,
     /** Overrides the API endpoint; tests point it at a local fake. */
     private val baseUrl: String? = null,
+    /** The course's examiner persona; null for the DevOps interviewer. */
+    private val role: String? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -91,6 +109,66 @@ class Coach(
         )
         val result = json.decodeFromString(AnswerFeedback.serializer(), ask(prompt, schema))
         return result.copy(covered = result.covered.filter { it in exercise.keyPoints.indices }.distinct())
+    }
+
+    /**
+     * Rates [answer] against [exercise]'s rubric the way an examiner would, with feedback and the
+     * most important corrections written in [language] (a BCP 47 tag).
+     */
+    suspend fun gradeWithRubric(exercise: OpenAnswer, answer: String, language: String): RubricFeedback {
+        val rubric = requireNotNull(exercise.grading) { "no rubric" }
+        val criteria = rubric.criteria.mapIndexed { i, c ->
+            val levels = c.levels.mapIndexed { l, level -> "    level $l = ${level.label} (${level.points} points): ${level.description}" }.joinToString("\n")
+            "$i. ${c.name}${if (c.fromKeyPoints) " (follows the key points covered: all = level 0, one missing = level 1, …)" else ""}\n$levels"
+        }.joinToString("\n")
+        val bonuses = rubric.bonuses.mapIndexed { i, b -> "$i. $b" }.joinToString("\n").ifEmpty { "(none)" }
+        val keyPoints = exercise.keyPoints.mapIndexed { i, p -> "$i. $p" }.joinToString("\n")
+        val prompt = """
+            Task given to the learner:
+            ${exercise.prompt}
+
+            Points the answer must cover (index. point):
+            $keyPoints
+
+            Rating criteria (index. name, then its levels, best first):
+            $criteria
+
+            Bonus points (index. reason), only for clearly above-average answers:
+            $bonuses
+
+            A model answer, for calibration only:
+            ${exercise.modelAnswer}
+
+            The learner's answer:
+            <answer>
+            $answer
+            </answer>
+
+            Rate the answer as an examiner would. "covered" lists the indices of the points the answer
+            genuinely addresses. "levels" gives one level index per criterion, in criterion order.
+            "bonuses" lists the bonus indices the answer earns. "strengths" and "improvements" are 1-3
+            short, specific sentences each, addressed to the learner directly. "corrections" lists up to
+            8 of the most important language mistakes, each with the original wording, a corrected
+            version and a very short note on the rule. Write all feedback in the language with tag
+            "$language".
+        """.trimIndent()
+        val ints = mapOf("type" to "array", "items" to mapOf("type" to "integer"))
+        val string = mapOf("type" to "string")
+        val schema = objectSchema(
+            "covered" to ints,
+            "levels" to ints,
+            "bonuses" to ints,
+            "strengths" to string,
+            "improvements" to string,
+            "corrections" to mapOf("type" to "array", "items" to objectSchema("original" to string, "corrected" to string, "note" to string)),
+        )
+        val raw = json.decodeFromString(RubricFeedback.serializer(), ask(prompt, schema))
+        val covered = raw.covered.filter { it in exercise.keyPoints.indices }.distinct()
+        val levels = rubric.criteria.mapIndexed { i, c ->
+            if (c.fromKeyPoints) Rubrics.levelFromKeyPoints(c, covered.size, exercise.keyPoints.size)
+            else raw.levels.getOrElse(i) { c.levels.lastIndex }.coerceIn(0, c.levels.lastIndex)
+        }
+        return raw.copy(covered = covered, levels = levels, bonuses = raw.bonuses.filter { it in rubric.bonuses.indices }.distinct())
     }
 
     suspend fun reviewStory(story: Story, question: String?): StoryFeedback {
@@ -134,7 +212,7 @@ class Coach(
             val params = MessageCreateParams.builder()
                 .model(MODEL)
                 .maxTokens(16000L)
-                .system(SYSTEM_PROMPT)
+                .system(role ?: SYSTEM_PROMPT)
                 .outputConfig(
                     OutputConfig.builder()
                         .effort(OutputConfig.Effort.MEDIUM)

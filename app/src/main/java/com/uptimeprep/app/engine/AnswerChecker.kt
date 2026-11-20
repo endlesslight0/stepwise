@@ -27,8 +27,10 @@ object AnswerChecker {
             response.pairs.size == exercise.pairs.size && response.pairs.all { (l, r) -> l == r }
         is Categorize -> response is Response.Categorized &&
             response.categories == exercise.items.map { it.category }
-        is OpenAnswer -> response is Response.Covered &&
-            response.keyPoints.size >= requiredKeyPoints(exercise)
+        is OpenAnswer -> when (val rubric = exercise.grading) {
+            null -> response is Response.Covered && response.keyPoints.size >= requiredKeyPoints(exercise)
+            else -> response is Response.Rated && Rubrics.passed(rubric, response)
+        }
         is Passage -> questionsRight(exercise, response) == exercise.questions.size
     }
 

@@ -29,4 +29,6 @@
 - **Story** — a learner-authored STAR (Situation, Task, Action, Result) story tagged
   with competencies.
 - **Drill** — a timed mock behavioral question answered with a story.
+- **Rubric** — exam criteria with levels and points (telc writing and speaking) that an open
+  answer is rated by, by the learner or the AI coach.
 - **AI coach** — optional Claude-backed feedback for open answers and stories.
