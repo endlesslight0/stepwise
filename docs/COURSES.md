@@ -62,6 +62,9 @@ A question uses its own `options`, or the passage's shared ones. Number question
 `text` as the exam does; the app shows it as written. It counts as right when every
 question is.
 
+An `open` exercise with `"speak": true` is answered aloud: a microphone button dictates into
+the answer field with the device's speech recognizer (on-device preferred); typing still works.
+
 ### Rubrics
 
 An `open` exercise with `"rubric": "<id>"` is rated like an exam instead of by key points:

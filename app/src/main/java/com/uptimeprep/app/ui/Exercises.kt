@@ -62,6 +62,7 @@ import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.ai.RubricFeedback
+import com.uptimeprep.app.audio.Dictation
 import com.uptimeprep.app.audio.ScriptPlayer
 import com.uptimeprep.app.content.Rubric
 import com.uptimeprep.app.engine.Rubrics
@@ -71,6 +72,13 @@ import com.uptimeprep.app.content.Order
 import com.uptimeprep.app.engine.AnswerChecker
 import com.uptimeprep.app.engine.Response
 import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.Dp
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.content.pm.PackageManager
+import android.Manifest
 import androidx.compose.ui.text.style.TextDecoration
 import java.util.Locale
 import androidx.compose.runtime.mutableIntStateOf
@@ -86,7 +94,7 @@ fun Exercise.instruction(s: Strings = En): String = when (this) {
     is Order -> s.order
     is Match -> s.match
     is Categorize -> s.categorize
-    is OpenAnswer -> s.openQuestion
+    is OpenAnswer -> if (speak) s.speak else s.openQuestion
     is Passage -> if (audio.isEmpty()) s.read else s.listen
 }
 
@@ -102,6 +110,7 @@ fun ExerciseKind.title(): String = when (this) {
     ExerciseKind.Open -> "Open answers"
     ExerciseKind.Read -> "Reading"
     ExerciseKind.Listen -> "Listening"
+    ExerciseKind.Speak -> "Speaking"
 }
 
 fun ExerciseKind.description(): String = when (this) {
@@ -115,6 +124,7 @@ fun ExerciseKind.description(): String = when (this) {
     ExerciseKind.Open -> "Answer in your own words, then check the rubric."
     ExerciseKind.Read -> "Read a text and answer its questions."
     ExerciseKind.Listen -> "Hear a text read aloud, then answer. Switch off when you can't use sound."
+    ExerciseKind.Speak -> "Answer out loud; the phone writes it down (or type). Switch off when you can't talk."
 }
 
 /** Human-readable correct answer for the feedback panel. */
@@ -399,13 +409,7 @@ private fun OpenAnswerView(
 
     LaunchedEffect(revealed) { report() }
 
-    OutlinedTextField(
-        value = answer,
-        onValueChange = { answer = it },
-        enabled = !locked && !revealed,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp),
-        placeholder = { Text(s.openPlaceholder) },
-    )
+    AnswerField(answer, { answer = it }, enabled = !locked && !revealed, speak = ex.speak, minHeight = 140.dp)
     if (!revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
@@ -634,14 +638,7 @@ private fun RubricAnswerView(
     fun report() = onResponse(if (revealed) rating() else null)
     LaunchedEffect(revealed) { report() }
 
-    OutlinedTextField(
-        value = answer,
-        onValueChange = { answer = it },
-        enabled = !locked && !revealed,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
-        placeholder = { Text(s.openPlaceholder) },
-        supportingText = { Text(s.words(answer.split(Regex("\\s+")).count { it.isNotBlank() })) },
-    )
+    AnswerField(answer, { answer = it }, enabled = !locked && !revealed, speak = ex.speak, minHeight = 220.dp, countWords = true)
     if (!revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
@@ -725,6 +722,13 @@ private fun RubricAnswerView(
                     }
                 }
             }
+            if (rubric.criteria.none { it.fromKeyPoints }) {
+                // Not scored directly, but a quick check before rating the task's fulfilment.
+                Text(s.checklistTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                ex.keyPoints.forEachIndexed { k, point ->
+                    CheckRow(point, k in covered, enabled = !locked) { on -> if (on) covered.add(k) else covered.remove(k) }
+                }
+            }
             if (rubric.bonuses.isNotEmpty()) {
                 Text(s.bonusTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 rubric.bonuses.forEachIndexed { b, bonus ->
@@ -762,5 +766,70 @@ private fun CheckRow(text: String, checked: Boolean, enabled: Boolean, onChange:
         )
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/**
+ * The text field for open answers. For speaking tasks it has a microphone: dictated words are
+ * appended to what is already there, so the learner can speak in several goes and fix things by typing.
+ */
+@Composable
+private fun AnswerField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    enabled: Boolean,
+    speak: Boolean,
+    minHeight: Dp,
+    countWords: Boolean = false,
+) {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val dictation = remember(speak) { if (speak) Dictation(context, s.speechTag) else null }
+    DisposableEffect(dictation) { onDispose { dictation?.release() } }
+    var listening by remember { mutableStateOf(false) }
+    var denied by remember { mutableStateOf(false) }
+    val current by rememberUpdatedState(value)
+    var base by remember { mutableStateOf("") }
+
+    fun listen() {
+        base = current.trimEnd()
+        listening = true
+        dictation?.start(
+            onText = { text, _ -> onValueChange(listOf(base, text).filter { it.isNotBlank() }.joinToString(" ")) },
+            onEnd = { listening = false },
+        )
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        denied = !granted
+        if (granted) listen()
+    }
+    LaunchedEffect(enabled) { if (!enabled && listening) dictation?.stop() }
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = minHeight),
+        placeholder = { Text(if (speak) s.speakPlaceholder else s.openPlaceholder) },
+        supportingText = if (countWords) ({ Text(s.words(value.split(Regex("\\s+")).count { it.isNotBlank() })) }) else null,
+    )
+    if (speak && enabled) {
+        when {
+            dictation?.available != true -> Text(s.noRecognizer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> {
+                ChunkyButton(
+                    text = if (listening) s.micListening else s.micStart,
+                    color = if (listening) com.uptimeprep.app.ui.theme.Bad else MaterialTheme.colorScheme.secondary,
+                    onClick = {
+                        when {
+                            listening -> dictation.stop()
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> listen()
+                            else -> permission.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                )
+                if (denied) Text(s.micDenied, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }

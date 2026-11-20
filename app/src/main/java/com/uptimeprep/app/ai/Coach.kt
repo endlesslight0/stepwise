@@ -139,7 +139,7 @@ class Coach(
             A model answer, for calibration only:
             ${exercise.modelAnswer}
 
-            The learner's answer:
+            The learner's answer${if (exercise.speak) " (spoken, transcribed automatically: ignore punctuation, capitals and obvious transcription slips)" else ""}:
             <answer>
             $answer
             </answer>

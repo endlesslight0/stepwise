@@ -73,4 +73,12 @@ class ContentTest {
         assertTrue(problems.any { "h-l1#1" in it && "plays" in it })
         assertEquals(problems.toString(), 2, problems.size)
     }
+
+    @Test fun `an open answer given aloud is a speaking exercise`() {
+        val spoken = OpenAnswer("Stellen Sie sich vor.", listOf("Name", "Herkunft", "Beruf"), "Ich heiße …", speak = true)
+        val written = spoken.copy(speak = false)
+
+        assertEquals(ExerciseKind.Speak, spoken.kind)
+        assertEquals(ExerciseKind.Open, written.kind)
+    }
 }

@@ -84,7 +84,7 @@ sealed interface Exercise {
 }
 
 /** The kinds of exercise, which the learner can switch on and off in Settings. */
-enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open, Read, Listen }
+enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open, Read, Listen, Speak }
 
 val Exercise.kind: ExerciseKind
     get() = when (this) {
@@ -95,7 +95,7 @@ val Exercise.kind: ExerciseKind
         is Order -> ExerciseKind.Order
         is Match -> ExerciseKind.Match
         is Categorize -> ExerciseKind.Categorize
-        is OpenAnswer -> ExerciseKind.Open
+        is OpenAnswer -> if (speak) ExerciseKind.Speak else ExerciseKind.Open
         is Passage -> if (audio.isEmpty()) ExerciseKind.Read else ExerciseKind.Listen
     }
 
@@ -184,6 +184,8 @@ data class OpenAnswer(
     override val explain: String = "",
     /** Id of one of the course's [Course.rubrics]. */
     val rubric: String? = null,
+    /** Answered aloud and transcribed (typing still works). */
+    val speak: Boolean = false,
     /** The resolved [rubric], filled in when the course loads. */
     @Transient val grading: Rubric? = null,
 ) : Exercise

@@ -9,6 +9,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class Strings(
     /** Language tag of the course content, for text-to-speech. */
     val language: String,
+    /** Language and region for the speech recognizer. */
+    val speechTag: String,
     // exercise instructions
     val choose: String,
     val chooseAll: String,
@@ -20,6 +22,7 @@ data class Strings(
     val openQuestion: String,
     val read: String,
     val listen: String,
+    val speak: String,
     // session
     val check: String,
     val submitSelfCheck: String,
@@ -64,6 +67,12 @@ data class Strings(
     val bonusTitle: String,
     val correctionsTitle: String,
     val rubricPoints: (points: Int, max: Int, pass: Int) -> String,
+    val checklistTitle: String,
+    val speakPlaceholder: String,
+    val micStart: String,
+    val micListening: String,
+    val noRecognizer: String,
+    val micDenied: String,
     // summary
     val outOfHearts: String,
     val flawless: String,
@@ -107,6 +116,7 @@ data class Strings(
 
 val En = Strings(
     language = "en",
+    speechTag = "en-US",
     choose = "Select the correct answer",
     chooseAll = "Select all that apply",
     fillBlank = "Fill in the blank",
@@ -117,6 +127,7 @@ val En = Strings(
     openQuestion = "Interview question",
     read = "Read and answer",
     listen = "Listen and answer",
+    speak = "Answer out loud",
     check = "Check",
     submitSelfCheck = "Submit self-check",
     continueLabel = "Continue",
@@ -159,6 +170,12 @@ val En = Strings(
     bonusTitle = "Bonus points",
     correctionsTitle = "Corrections",
     rubricPoints = { p, max, pass -> "$p / $max points (pass from $pass)" },
+    checklistTitle = "Did you cover these?",
+    speakPlaceholder = "Tap the microphone and speak – or type.",
+    micStart = "Speak",
+    micListening = "Listening… tap to stop",
+    noRecognizer = "No speech recognition on this device – type your answer instead.",
+    micDenied = "Without microphone access you can only type your answer.",
     outOfHearts = "Out of hearts",
     flawless = "Flawless!",
     practiceDone = "Practice complete!",
@@ -200,6 +217,7 @@ val En = Strings(
 
 val De = Strings(
     language = "de",
+    speechTag = "de-DE",
     choose = "Wählen Sie die richtige Antwort",
     chooseAll = "Wählen Sie alle passenden Antworten",
     fillBlank = "Ergänzen Sie die Lücke",
@@ -210,6 +228,7 @@ val De = Strings(
     openQuestion = "Freie Antwort",
     read = "Lesen und antworten",
     listen = "Hören und antworten",
+    speak = "Sprechen Sie",
     check = "Prüfen",
     submitSelfCheck = "Selbstkontrolle abschicken",
     continueLabel = "Weiter",
@@ -252,6 +271,12 @@ val De = Strings(
     bonusTitle = "Zusatzpunkte",
     correctionsTitle = "Korrekturen",
     rubricPoints = { p, max, pass -> "$p / $max Punkte (bestanden ab $pass)" },
+    checklistTitle = "Haben Sie das alles gesagt?",
+    speakPlaceholder = "Tippen Sie aufs Mikrofon und sprechen Sie – oder schreiben Sie.",
+    micStart = "Sprechen",
+    micListening = "Ich höre zu … zum Beenden tippen",
+    noRecognizer = "Keine Spracherkennung auf diesem Gerät – bitte tippen Sie Ihre Antwort.",
+    micDenied = "Ohne Mikrofon-Erlaubnis können Sie Ihre Antwort nur tippen.",
     outOfHearts = "Keine Herzen mehr",
     flawless = "Fehlerfrei!",
     practiceDone = "Übung geschafft!",

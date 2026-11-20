@@ -1,0 +1,93 @@
+{
+  "id": "de-sprechen",
+  "title": "Mündlicher Ausdruck",
+  "subtitle": "Sprechen Teil 1–3: kennenlernen, diskutieren, planen",
+  "color": "#DB2777",
+  "icon": "speaking",
+  "units": [
+    {
+      "id": "de-sprechen-u1",
+      "title": "Teil 1: Kontaktaufnahme",
+      "description": "Sich vorstellen, Fragen stellen, auf die Partnerin eingehen.",
+      "lessons": [
+        {
+          "id": "de-sprechen-1-1",
+          "title": "Sich vorstellen",
+          "exercises": [
+            {"type": "choice", "prompt": "Was passiert in Teil 1 der mündlichen Prüfung?", "options": ["Sie lernen Ihre Partnerin kennen: Sie erzählen von sich und stellen Fragen.", "Sie halten einen Vortrag.", "Sie lesen einen Text vor."], "answer": 0, "explain": "Teil 1 (etwa 3 Minuten) ist ein lockeres Kennenlernen. Es zählt, dass Sie von sich erzählen **und** Ihre Partnerin fragen."},
+            {"type": "match", "prompt": "Welche Frage passt zu welchem Thema?", "pairs": [{"left": "Woher kommst du?", "right": "Herkunft"}, {"left": "Was machst du beruflich?", "right": "Beruf"}, {"left": "Wie lange lernst du schon Deutsch?", "right": "Sprachen"}, {"left": "Was machst du gern in deiner Freizeit?", "right": "Hobbys"}, {"left": "Hast du Geschwister?", "right": "Familie"}], "explain": "Bereiten Sie zu jedem Thema eine Frage vor. In der Prüfung duzen sich die Teilnehmenden meistens."},
+            {"type": "fill", "prompt": "Ich ___ seit zwei Jahren in Leipzig.", "options": ["wohne", "wohnen", "gewohnt"], "answer": 0, "explain": "*seit* + Präsens: Ich wohne seit zwei Jahren hier (und wohne immer noch hier)."},
+            {"type": "build", "prompt": "Fragen Sie Ihre Partnerin nach ihrer Arbeit.", "answer": ["Was", "machst", "du", "beruflich?"], "distractors": ["bist", "Wo"], "explain": "W-Frage: Fragewort, Verb, Subjekt. *Was machst du beruflich?* = Was ist dein Beruf?"},
+            {"type": "open", "prompt": "Teil 1: Stellen Sie sich Ihrer Partnerin vor. Sprechen Sie etwa eine Minute über: Name und Herkunft, Wohnort, Arbeit oder Ausbildung, Familie, Sprachen, Freizeit.", "keyPoints": ["Name und Herkunft", "Wohnort und seit wann", "Arbeit oder Ausbildung", "Familie", "Sprachen und Deutschlernen", "Freizeit und Hobbys"], "modelAnswer": "Hallo, ich heiße Daniel und komme aus Brasilien, aus São Paulo. Seit drei Jahren wohne ich in Köln. Ich bin Elektriker und arbeite bei einer kleinen Firma, wir machen vor allem Solaranlagen auf Dächern. Ich bin verheiratet und habe eine Tochter, sie ist vier und geht schon in den Kindergarten. Ich spreche Portugiesisch, Spanisch und ein bisschen Englisch. Deutsch lerne ich seit zwei Jahren, zuerst im Integrationskurs, jetzt am Abend an der Volkshochschule. In meiner Freizeit spiele ich Fußball und koche gern für Freunde. Und du? Woher kommst du?", "rubric": "sprechen-1", "speak": true}
+          ]
+        },
+        {
+          "id": "de-sprechen-1-2",
+          "title": "Nachfragen und reagieren",
+          "exercises": [
+            {"type": "choice", "prompt": "Ihre Partnerin sagt: „Ich spiele Gitarre in einer Band.“ Was ist eine gute Reaktion?", "options": ["Oh, toll! Was für Musik macht ihr?", "Ja.", "Ich nicht."], "answer": 0, "explain": "Zeigen Sie Interesse und fragen Sie nach. Das gehört zur Aufgabenbewältigung: Sie gestalten das Gespräch aktiv."},
+            {"type": "choice", "prompt": "Sie haben etwas nicht verstanden. Was sagen Sie?", "options": ["Entschuldigung, kannst du das bitte wiederholen?", "Was?", "Nein."], "answer": 0, "explain": "Nachfragen ist erlaubt und zeigt gute Gesprächsstrategien – besser als zu raten."},
+            {"type": "multi", "prompt": "Welche Fragen passen gut zum Kennenlernen in der Prüfung?", "options": ["Wie lange wohnst du schon hier?", "Was gefällt dir an deiner Arbeit?", "Wie viel verdienst du?", "Was machst du am Wochenende gern?"], "answers": [0, 1, 3], "explain": "Fragen nach Geld (oder Religion, Politik) sind zu persönlich. Bleiben Sie bei Wohnen, Arbeit, Familie, Freizeit, Sprachen."},
+            {"type": "open", "prompt": "Ihre Partnerin erzählt: „Ich bin vor einem Jahr aus Spanien gekommen und arbeite als Krankenpflegerin. Am Wochenende gehe ich gern wandern.“ Reagieren Sie, erzählen Sie etwas Ähnliches von sich und stellen Sie mindestens drei Fragen.", "keyPoints": ["Auf die Partnerin reagieren", "Etwas von sich erzählen", "Mindestens drei passende Fragen stellen", "Interesse zeigen oder nachfragen"], "modelAnswer": "Ach, aus Spanien! Ich war vor zwei Jahren in Barcelona im Urlaub, das hat mir sehr gut gefallen. Woher genau kommst du? Krankenpflegerin ist bestimmt ein anstrengender Beruf. Arbeitest du auch nachts? Ich arbeite in einem Supermarkt, da habe ich auch oft Schichtdienst. Wandern finde ich auch schön, aber ich mache es leider selten. Wo wanderst du denn hier? Gibt es in der Nähe schöne Wege? Vielleicht können wir einmal zusammen wandern gehen!", "rubric": "sprechen-1", "speak": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-sprechen-u2",
+      "title": "Teil 2: Gespräch über ein Thema",
+      "description": "Einen kurzen Text wiedergeben, die eigene Meinung sagen und darüber sprechen.",
+      "lessons": [
+        {
+          "id": "de-sprechen-2-1",
+          "title": "Meinung sagen",
+          "exercises": [
+            {"type": "choice", "prompt": "Was machen Sie in Teil 2?", "options": ["Sie berichten kurz über einen Text, sagen Ihre Meinung, erzählen von eigenen Erfahrungen und sprechen mit der Partnerin darüber.", "Sie planen gemeinsam eine Feier.", "Sie stellen sich vor."], "answer": 0, "explain": "Jeder hat einen anderen kurzen Text zum selben Thema. Teil 2 zählt doppelt so viel wie Teil 1 – bis zu 30 Punkte."},
+            {"type": "categorize", "prompt": "Welche Funktion hat der Satz?", "categories": ["Meinung äußern", "zustimmen", "widersprechen"], "items": [{"text": "Meiner Meinung nach …", "category": 0}, {"text": "Ich finde, dass …", "category": 0}, {"text": "Da hast du recht.", "category": 1}, {"text": "Das sehe ich auch so.", "category": 1}, {"text": "Da bin ich anderer Meinung.", "category": 2}, {"text": "Das stimmt nicht ganz, denn …", "category": 2}], "explain": "Mit diesen Redemitteln reagieren Sie flüssig auf Ihre Partnerin. Begründen Sie Ihre Meinung immer (*weil …, denn …*)."},
+            {"type": "fill", "prompt": "In meinem Text ___ es um das Thema Homeoffice.", "options": ["geht", "handelt", "ist"], "answer": 0, "explain": "*Es geht um* + Akkusativ. Mit *handeln* sagt man: *Der Text handelt von* …"},
+            {"type": "fill", "prompt": "Der Text handelt ___ jungen Leuten, die noch bei ihren Eltern wohnen.", "options": ["von", "über", "um"], "answer": 0, "explain": "*handeln von* + Dativ."},
+            {"type": "open", "prompt": "Teil 2. Ihr Text: „Homeoffice – Immer mehr Firmen erlauben ihren Mitarbeitern, zu Hause zu arbeiten. In einer Umfrage sagen 60 Prozent, dass sie das gut finden, weil sie Zeit für den Arbeitsweg sparen. Viele vermissen aber den Kontakt zu ihren Kollegen.“ Berichten Sie kurz, worum es geht, sagen Sie Ihre Meinung und erzählen Sie von eigenen Erfahrungen.", "keyPoints": ["Inhalt des Textes kurz wiedergeben", "Eigene Meinung mit Begründung", "Eigene Erfahrung oder Beispiel", "Eine Frage an die Partnerin"], "modelAnswer": "In meinem Text geht es um das Homeoffice. Immer mehr Firmen erlauben es, zu Hause zu arbeiten. Laut einer Umfrage finden das sechzig Prozent der Leute gut, weil sie keinen langen Arbeitsweg mehr haben. Aber viele vermissen ihre Kollegen. Ich finde Homeoffice grundsätzlich gut, aber nicht jeden Tag. Ich arbeite zwei Tage pro Woche zu Hause. Dann spare ich fast zwei Stunden Fahrzeit. Aber im Büro kann ich Probleme schneller mit den Kollegen klären, und die Mittagspause zusammen macht mehr Spaß. In meinem Heimatland ist Homeoffice noch nicht so verbreitet. Wie ist das bei dir? Kannst du von zu Hause arbeiten?", "rubric": "sprechen-2", "speak": true}
+          ]
+        },
+        {
+          "id": "de-sprechen-2-2",
+          "title": "Über ein Thema sprechen",
+          "exercises": [
+            {"type": "choice", "prompt": "Wie geben Sie den Inhalt Ihres Textes am besten wieder?", "options": ["Kurz und in eigenen Worten: die Hauptaussage und ein, zwei Details", "Den Text Wort für Wort vorlesen", "Gar nicht – nur die eigene Meinung sagen"], "answer": 0, "explain": "Lesen Sie nicht vor. Sagen Sie in zwei, drei Sätzen, worum es geht – dann folgen Meinung und Erfahrung."},
+            {"type": "build", "prompt": "Widersprechen Sie mit einer Begründung.", "answer": ["Ich", "bin", "anderer", "Meinung,", "weil", "das", "zu", "teuer", "ist."], "distractors": ["andere", "denn"], "explain": "*anderer Meinung sein* (Genitiv). Nach *weil* steht das Verb am Ende."},
+            {"type": "open", "prompt": "Teil 2. Ihr Text: „Hotel Mama – In Deutschland ziehen junge Leute im Durchschnitt mit 24 Jahren bei den Eltern aus. In Italien oder Spanien bleiben viele bis 30 zu Hause – oft, weil Wohnungen zu teuer sind.“ Berichten Sie kurz, sagen Sie Ihre Meinung und erzählen Sie, wie es in Ihrem Heimatland ist.", "keyPoints": ["Inhalt des Textes kurz wiedergeben", "Eigene Meinung mit Begründung", "Situation im Heimatland oder eigene Erfahrung", "Eine Frage an die Partnerin"], "modelAnswer": "Mein Text handelt davon, wann junge Leute bei ihren Eltern ausziehen. In Deutschland passiert das mit ungefähr vierundzwanzig Jahren. In Italien und Spanien wohnen viele bis dreißig zu Hause, meistens, weil die Wohnungen so teuer sind. Ich finde, man sollte ausziehen, wenn man genug Geld verdient. Dann lernt man, selbstständig zu sein. Aber ich verstehe auch, dass es manchmal nicht möglich ist. In der Türkei, wo ich herkomme, bleiben viele junge Leute bis zur Hochzeit bei den Eltern. Ich selbst bin mit zweiundzwanzig ausgezogen, weil ich in einer anderen Stadt studiert habe. Und wie war das bei dir?", "rubric": "sprechen-2", "speak": true},
+            {"type": "open", "prompt": "Ihre Partnerin sagt: „Ich finde, Kinder sollten kein eigenes Handy haben, bevor sie zwölf sind.“ Reagieren Sie: Stimmen Sie zu oder widersprechen Sie, begründen Sie Ihre Meinung, nennen Sie ein Beispiel und fragen Sie nach.", "keyPoints": ["Auf die Aussage reagieren", "Eigene Meinung begründen", "Beispiel oder Erfahrung", "Nachfrage an die Partnerin"], "modelAnswer": "Da bin ich nur zum Teil deiner Meinung. Ich finde auch, dass kleine Kinder nicht stundenlang am Handy spielen sollten. Aber ein einfaches Handy kann sinnvoll sein, zum Beispiel wenn das Kind allein mit dem Bus zur Schule fährt. Dann können die Eltern es anrufen. Mein Sohn ist zehn und hat ein Handy, aber nur zum Telefonieren und ohne Internet. Das funktioniert gut. Was meinst du: Ist ein Handy ohne Internet auch schon zu viel?", "rubric": "sprechen-2", "speak": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-sprechen-u3",
+      "title": "Teil 3: Gemeinsam etwas planen",
+      "description": "Vorschläge machen, auf Vorschläge reagieren und sich einigen.",
+      "lessons": [
+        {
+          "id": "de-sprechen-3-1",
+          "title": "Vorschläge machen",
+          "exercises": [
+            {"type": "choice", "prompt": "Was ist die Aufgabe in Teil 3?", "options": ["Gemeinsam etwas planen und sich einigen, wer was macht", "Einen Text vorlesen", "Über das eigene Leben erzählen"], "answer": 0, "explain": "In Teil 3 planen Sie zu zweit, z. B. eine Feier oder einen Ausflug. Die Leitpunkte auf dem Aufgabenblatt helfen, an alles zu denken."},
+            {"type": "categorize", "prompt": "Welche Funktion hat der Satz?", "categories": ["Vorschlag machen", "zustimmen", "ablehnen mit Alternative"], "items": [{"text": "Wie wäre es, wenn wir …?", "category": 0}, {"text": "Wir könnten doch …", "category": 0}, {"text": "Gute Idee, das machen wir so.", "category": 1}, {"text": "Einverstanden!", "category": 1}, {"text": "Das finde ich nicht so gut. Lieber …", "category": 2}, {"text": "Am Freitag kann ich leider nicht. Geht es auch am Samstag?", "category": 2}], "explain": "Gute Planungsgespräche wechseln zwischen Vorschlag, Reaktion und Alternative – bis Sie sich einig sind."},
+            {"type": "fill", "prompt": "___ wir zusammen einen Kuchen backen?", "options": ["Sollen", "Müssen", "Dürfen"], "answer": 0, "explain": "*Sollen wir …?* ist ein typischer Vorschlag in Frageform."},
+            {"type": "fill", "prompt": "Ich schlage vor, ___ wir uns um drei Uhr treffen.", "options": ["dass", "ob", "wenn"], "answer": 0, "explain": "*vorschlagen, dass …* – Verb am Ende."},
+            {"type": "open", "prompt": "Teil 3. Ihre Kollegin Frau Kaya geht in Rente. Sie und Ihr Partner planen eine kleine Abschiedsfeier im Büro. Ihr Partner sagt: „Wir könnten am Freitagnachmittag im Konferenzraum feiern.“ Reagieren Sie und klären Sie: Wann und wo? Essen und Getränke? Geschenk? Wer macht was?", "keyPoints": ["Termin und Ort klären", "Essen und Getränke", "Ein Geschenk", "Aufgaben verteilen", "Auf Vorschläge reagieren, auch mit Alternative"], "modelAnswer": "Freitagnachmittag ist eine gute Idee, aber im Konferenzraum ist es ein bisschen eng. Wie wäre es mit der Cafeteria? Dort ist mehr Platz. Wir könnten um drei Uhr anfangen, dann können alle kommen. Für das Essen schlage ich vor, dass jeder etwas mitbringt, zum Beispiel Salate und Kuchen. Getränke kaufe ich, ich habe ein Auto. Als Geschenk finde ich einen Gutschein für eine Reise schön, Frau Kaya reist doch so gern. Kannst du Geld bei den Kollegen sammeln? Und wer schreibt die Karte? Vielleicht du, du kennst sie am längsten. Also: Freitag um drei in der Cafeteria, ich kaufe die Getränke, du sammelst Geld und schreibst die Karte. Einverstanden?", "rubric": "sprechen-2", "speak": true}
+          ]
+        },
+        {
+          "id": "de-sprechen-3-2",
+          "title": "Gemeinsam entscheiden",
+          "exercises": [
+            {"type": "choice", "prompt": "Ihr Partner macht einen Vorschlag, der Ihnen nicht gefällt. Was ist am besten?", "options": ["Höflich ablehnen, kurz begründen und eine Alternative vorschlagen", "Nichts sagen", "Sofort zustimmen, damit es schneller geht"], "answer": 0, "explain": "Sie dürfen ablehnen – mit Begründung und Gegenvorschlag zeigen Sie gute Diskursstrategien."},
+            {"type": "choice", "prompt": "Was zählt in Teil 3 bei der Aufgabenbewältigung?", "options": ["Dass Sie aktiv mitplanen, auf die Partnerin eingehen und zu einem Ergebnis kommen", "Dass Sie möglichst lange allein sprechen", "Dass Sie keine Fehler machen"], "answer": 0, "explain": "Aufgabenbewältigung = Gesprächsbeteiligung, Strategien und Flüssigkeit. Fassen Sie am Ende zusammen, was Sie vereinbart haben."},
+            {"type": "open", "prompt": "Teil 3. Ihr Deutschkurs möchte zum Kursende einen Ausflug machen. Planen Sie mit Ihrer Partnerin: Wohin? Wann? Wie fahren Sie hin, und was kostet es? Was nehmen Sie mit? Ihre Partnerin sagt: „Ich würde gern in einen Freizeitpark fahren.“", "keyPoints": ["Auf den Vorschlag reagieren", "Ziel und Termin vereinbaren", "Fahrt und Kosten klären", "Überlegen, was man mitnimmt", "Am Ende zusammenfassen"], "modelAnswer": "Ein Freizeitpark macht bestimmt Spaß, aber der Eintritt ist ziemlich teuer, oft über vierzig Euro. Nicht alle im Kurs haben so viel Geld. Wie wäre es mit einem Ausflug an den See? Dort kann man schwimmen und grillen, und das kostet fast nichts. Wir könnten am letzten Samstag im Juni fahren, dann ist der Kurs vorbei. Mit dem Regionalzug sind es nur vierzig Minuten, und mit einem Gruppenticket zahlt jeder ungefähr fünf Euro. Jeder bringt etwas zum Essen mit, und wir brauchen einen Grill und einen Ball. Also: Samstag, der neunundzwanzigste Juni, Ausflug an den See mit dem Zug, und jeder bringt etwas zum Grillen mit. Was meinst du?", "rubric": "sprechen-2", "speak": true},
+            {"type": "open", "prompt": "Teil 3. Ihre Nachbarin Frau Roth hat sich das Bein gebrochen und kann zwei Wochen nicht aus dem Haus. Planen Sie mit Ihrem Partner, wie Sie ihr helfen: Einkaufen, ihr Hund, die Post, Besuche. Ihr Partner sagt: „Ich kann jeden Morgen mit dem Hund gehen.“", "keyPoints": ["Auf den Vorschlag reagieren", "Einkaufen organisieren", "Post und Wohnung klären", "Besuche oder Gesellschaft", "Aufgaben fair verteilen"], "modelAnswer": "Das ist sehr nett von dir, morgens hast du ja Zeit. Dann gehe ich abends mit dem Hund, ich komme um sechs von der Arbeit. Das Einkaufen kann ich am Samstag für die ganze Woche machen. Sie soll uns einfach eine Liste geben. Die Post kannst du mitnehmen, wenn du den Hund holst, oder? Und vielleicht können wir sie abwechselnd besuchen, damit sie sich nicht so allein fühlt. Ich könnte am Mittwoch mit ihr Kaffee trinken. Also: Du gehst morgens mit dem Hund und bringst die Post, ich gehe abends und kaufe am Samstag ein, und wir besuchen sie abwechselnd. Passt das so?", "rubric": "sprechen-2", "speak": true}
+          ]
+        }
+      ]
+    }
+  ]
+}

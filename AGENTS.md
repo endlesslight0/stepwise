@@ -55,7 +55,8 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
   `Settings`, Story Bank.
 - `ai/` — optional Claude coach via the official `anthropic-java` SDK. Replies are streamed
   so cancelling the caller closes the connection (blocking calls can't be cancelled).
-- `audio/` — `ScriptPlayer`: reads listening scripts with the device's text-to-speech.
+- `audio/` — `ScriptPlayer` reads listening scripts with the device's text-to-speech;
+  `Dictation` turns spoken answers into text with the speech recognizer (on-device preferred).
 - `reminder/` — WorkManager daily reminder notification.
 - `ui/` — Compose screens; `AppViewModel` owns navigation and state and delegates every
   game rule to `engine/`.
