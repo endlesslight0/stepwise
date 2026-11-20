@@ -112,9 +112,9 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
     val track = vm.currentTrack()
     val color = parseColor(track.color)
     val progress = state.progress
-    val steps = vm.pathSteps(track)
+    val steps = remember(track.id, state.settings.disabledKinds) { vm.pathSteps(track) }
     val current = Path.current(track, progress, steps)
-    val rows = remember(track, steps) { pathRows(track, steps) }
+    val rows = remember(steps) { pathRows(track, steps) }
     val listState = rememberLazyListState()
     var switching by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<PathStep?>(null) }

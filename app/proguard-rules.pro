@@ -6,11 +6,9 @@
 }
 -keep,includedescriptorclasses class com.uptimeprep.app.**$$serializer { *; }
 
-# anthropic-java SDK: Jackson + kotlin-reflect rely on reflection over SDK model classes.
--keep class com.anthropic.** { *; }
--keep class com.fasterxml.jackson.** { *; }
--keep class kotlin.Metadata { *; }
--keep class kotlin.reflect.** { *; }
+# anthropic-java ships its own R8 rules (META-INF/proguard/anthropic-java-core.pro) that keep
+# exactly what Jackson and Kotlin reflection need, so the SDK is shrunk rather than kept whole.
+# MinifiedCoachTest (connectedMinifiedAndroidTest) checks a streamed reply still parses.
 # Optional annotations / JDK-only reflection referenced by Jackson and the SDK's
 # class-based JSON-schema generator (unused here: the coach passes schemas by hand).
 -dontwarn com.google.auto.value.AutoValue

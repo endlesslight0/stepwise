@@ -12,7 +12,22 @@ the git-ignored `local.properties`.
 ./gradlew testDebugUnitTest      # engine, content validation and Robolectric app-flow tests (JVM)
 ./gradlew assembleDebug          # debug APK
 ./gradlew assembleRelease        # signed release APK (needs keystore.properties, see below)
+./gradlew connectedMinifiedAndroidTest  # R8-shrunk app on a device (Waydroid): coach reply parsing
 ```
+
+Release shrinking relies on the anthropic-java SDK's bundled R8 rules; don't add blanket
+`-keep com.anthropic.**`/Jackson/kotlin.reflect rules (they kept 30 MB of dex instead of 5).
+After touching `proguard-rules.pro` or the SDK/Jackson versions, run
+`connectedMinifiedAndroidTest`: the `minified` build type shrinks like release but installs
+as `com.uptimeprep.app.minified`, so it never replaces (or wipes) the real app on a device.
+Its extra keeps (`minified-rules.pro`) only cover what the test APK itself calls.
+
+### Memory
+
+`gradle.properties` keeps builds light enough for a laptop with modest RAM: one JVM (Kotlin compiles
+in-process, no separate Kotlin daemon), a 3 GB heap (R8 on release runs out at 2 GB), G1
+returning idle heap to the OS, and a 30-minute daemon idle timeout. `./gradlew --stop` frees
+it immediately. Waydroid holds ~1.6 GB while running: `waydroid session stop` when not testing.
 
 `keystore.properties` (git-ignored) holds `storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`; the keystore lives in `signing/` (git-ignored). Without it, release falls

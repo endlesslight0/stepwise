@@ -22,8 +22,9 @@ android {
         applicationId = "com.uptimeprep.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.0.8"
+        versionCode = 10
+        versionName = "1.0.9"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -45,7 +46,17 @@ android {
             signingConfig = if (keystoreProps.isNotEmpty()) signingConfigs.getByName("release")
                 else signingConfigs.getByName("debug")
         }
+        // Release's shrinking with the debug key, for instrumentation tests of the minified app
+        // (`./gradlew connectedMinifiedAndroidTest`): catches R8 rules that break runtime reflection.
+        create("minified") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".minified" // installs beside the release app instead of clashing with its key
+            proguardFile("minified-rules.pro")
+            matchingFallbacks += "release"
+        }
     }
+    testBuildType = "minified"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -83,6 +94,9 @@ dependencies {
     implementation("com.anthropic:anthropic-java:3.2.0")
     // The SDK pins Jackson 2.19.4, which has known advisories; align every Jackson module on a fixed release.
     implementation(platform("com.fasterxml.jackson:jackson-bom:2.21.8"))
+
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
