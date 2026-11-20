@@ -74,7 +74,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.uptimeprep.app.content.Course
 import com.uptimeprep.app.content.CourseUnit
+import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.Track
 import com.uptimeprep.app.engine.ChestStep
 import com.uptimeprep.app.engine.InterviewStep
@@ -109,6 +111,7 @@ private enum class NodeState { Done, Current, Open, Locked }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LearnScreen(state: UiState, vm: AppViewModel) {
+    val course = vm.currentCourse()
     val track = vm.currentTrack()
     val color = parseColor(track.color)
     val progress = state.progress
@@ -129,7 +132,7 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         PathTopBar(
-            state, track, color, vm.dueReviewCount(),
+            state, course, track, vm.dueReviewCount(),
             onSwitchTrack = { switching = true },
             onPractice = { if (vm.practiceItemCount() > 0) vm.startPractice() else practiceLocked = true },
         )
@@ -189,14 +192,29 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
 
     if (switching) {
         ModalBottomSheet(onDismissRequest = { switching = false }) {
-            Text("Tracks", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = ScreenPadding))
             LazyColumn(
                 Modifier.navigationBarsPadding(),
-                contentPadding = PaddingValues(ScreenPadding),
+                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(vm.content.tracks, key = { it.id }) { t ->
-                    TrackCard(t, state, selected = t.id == track.id, onClick = { vm.selectTrack(t.id); switching = false })
+                val done = { lessons: List<Lesson> -> lessons.count { progress.isCompleted(it.id) } }
+                if (vm.content.courses.size > 1) {
+                    item { Text("Courses", style = MaterialTheme.typography.headlineSmall) }
+                    items(vm.content.courses, key = { "course:${it.id}" }) { c ->
+                        // The mixed track repeats the others' exercises, so it doesn't count twice.
+                        val lessons = c.tracks.filterNot { it.id == c.mixedTrack }.flatMap { it.lessons }
+                        PickerCard(
+                            c.title, c.icon, parseColor(c.color), done(lessons), lessons.size, selected = c.id == course.id,
+                            onClick = { vm.selectCourse(c.id); switching = false },
+                        )
+                    }
+                }
+                item { Text("Tracks", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 4.dp)) }
+                items(course.tracks, key = { it.id }) { t ->
+                    PickerCard(
+                        t.title, t.icon, parseColor(t.color), done(t.lessons), t.lessons.size, selected = t.id == track.id,
+                        onClick = { vm.selectTrack(t.id); switching = false },
+                    )
                 }
             }
         }
@@ -255,8 +273,8 @@ private fun pathRows(track: Track, steps: List<PathStep>): List<PathRow> {
 @Composable
 private fun PathTopBar(
     state: UiState,
+    course: Course,
     track: Track,
-    color: Color,
     due: Int,
     onSwitchTrack: () -> Unit,
     onPractice: () -> Unit,
@@ -267,12 +285,12 @@ private fun PathTopBar(
     ) {
         Row(
             Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onSwitchTrack)
-                .semantics(mergeDescendants = true) { contentDescription = "Switch track. Current: ${track.title}" }
+                .semantics(mergeDescendants = true) { contentDescription = "Switch course or track. Current: ${course.title}, ${track.title}" }
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(color), contentAlignment = Alignment.Center) {
-                Icon(trackIcon(track.icon), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(parseColor(course.color)), contentAlignment = Alignment.Center) {
+                Icon(trackIcon(course.icon), null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
             Icon(Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -501,10 +519,7 @@ private fun StepSheet(
 }
 
 @Composable
-private fun TrackCard(track: Track, state: UiState, selected: Boolean, onClick: () -> Unit) {
-    val color = parseColor(track.color)
-    val lessons = track.lessons
-    val done = lessons.count { state.progress.isCompleted(it.id) }
+private fun PickerCard(title: String, icon: String, color: Color, done: Int, total: Int, selected: Boolean, onClick: () -> Unit) {
     SectionCard(
         Modifier.clickable(onClick = onClick)
             .then(if (selected) Modifier.border(2.dp, color, RoundedCornerShape(18.dp)) else Modifier),
@@ -513,14 +528,14 @@ private fun TrackCard(track: Track, state: UiState, selected: Boolean, onClick: 
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(color),
                 contentAlignment = Alignment.Center,
-            ) { Icon(trackIcon(track.icon), null, tint = Color.White, modifier = Modifier.size(26.dp)) }
+            ) { Icon(trackIcon(icon), null, tint = Color.White, modifier = Modifier.size(26.dp)) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(track.title, style = MaterialTheme.typography.titleMedium)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ProgressPill(done.toFloat() / lessons.size, Modifier.weight(1f), color = color, height = 8.dp)
+                    ProgressPill(done.toFloat() / total.coerceAtLeast(1), Modifier.weight(1f), color = color, height = 8.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text("$done/${lessons.size}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text("$done/$total", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }

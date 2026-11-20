@@ -9,12 +9,11 @@ import kotlin.random.Random
  * deck treats them as the same cards.
  */
 object MixedTrack {
-    const val ID = "mixed"
     const val LESSON_SIZE = 8
     private const val LESSONS_PER_UNIT = 6
     private const val SEED = 2026
 
-    fun from(tracks: List<Track>): Track {
+    fun from(tracks: List<Track>, id: String): Track {
         val random = Random(SEED)
         // Spread each track's shuffled exercises evenly over the whole sequence (item i of n sits at
         // (i + 0.5) / n), so every lesson gets a share of every track instead of runs of one topic.
@@ -25,18 +24,18 @@ object MixedTrack {
 
         val lessonCount = (sequence.size + LESSON_SIZE - 1) / LESSON_SIZE
         val lessons = evenChunks(sequence, lessonCount).mapIndexed { i, items ->
-            Lesson(id = "$ID-${i + 1}", title = "Mix ${i + 1}", exercises = items.map { it.second }, refs = items.map { it.first })
+            Lesson(id = "$id-${i + 1}", title = "Mix ${i + 1}", exercises = items.map { it.second }, refs = items.map { it.first })
         }
         val units = lessons.chunked(LESSONS_PER_UNIT).mapIndexed { i, unitLessons ->
             CourseUnit(
-                id = "$ID-round-${i + 1}",
+                id = "$id-round-${i + 1}",
                 title = "Round ${i + 1}",
                 description = "Questions from every track, interleaved like a real interview loop.",
                 lessons = unitLessons,
             )
         }
         return Track(
-            id = ID,
+            id = id,
             title = "Mixed: All Topics",
             subtitle = "Every track interleaved, like a real interview loop",
             color = "#14B8A6",

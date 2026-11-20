@@ -1,7 +1,9 @@
 package com.uptimeprep.app.data
 
 import android.content.Context
+import com.uptimeprep.app.content.Course
 import com.uptimeprep.app.content.ExerciseKind
+import com.uptimeprep.app.content.Track
 import com.uptimeprep.app.engine.Progress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -28,9 +30,21 @@ data class Settings(
     val disabledKinds: Set<ExerciseKind> = emptySet(),
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 19,
-    /** Track shown on the Learn tab; null means the first track. */
+    /** Course shown on the Learn tab; null means the first course. */
+    val currentCourseId: String? = null,
+    /** Course id -> the track its path shows. */
+    val currentTracks: Map<String, String> = emptyMap(),
+    /** The track picked before there were courses (≤ 1.0.9); still honoured by its course. */
     val currentTrackId: String? = null,
-)
+) {
+    /** The track [course]'s path shows: the one last picked in it, else its first. */
+    fun trackIn(course: Course): Track {
+        val id = currentTracks[course.id] ?: currentTrackId
+        return course.tracks.firstOrNull { it.id == id } ?: course.tracks.first()
+    }
+
+    fun withTrack(course: Course, trackId: String): Settings = copy(currentTracks = currentTracks + (course.id to trackId))
+}
 
 /** Exercise kinds by name; names this version doesn't know (e.g. after a downgrade) are skipped. */
 object KnownKindsSerializer : KSerializer<Set<ExerciseKind>> {

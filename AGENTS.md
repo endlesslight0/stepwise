@@ -1,7 +1,8 @@
-# Uptime — Android interview-prep app
+# Stepwise — gamified Android learning app
 
-Gamified trainer for senior DevOps / SRE / Platform Engineer interviews.
-Spec: `docs/SPEC.md`. Vocabulary: `GLOSSARY.md`.
+Holds several courses (DevOps/SRE interview prep, telc Deutsch B1). Formerly *Uptime*; the
+package id `com.uptimeprep.app` stays so updates keep progress.
+Spec: `docs/SPEC.md`. Vocabulary: `GLOSSARY.md`. Course format: `docs/COURSES.md`.
 
 ## Build & test
 
@@ -39,17 +40,19 @@ signed with a different key.
 
 Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
 
-- `content/` — track model (kotlinx.serialization, `type` discriminator), parser,
-  `ContentValidator`. Content is JSON in `app/src/main/assets/tracks/NN_<id>.json`;
-  drill questions in `assets/behavioral_questions.json`. The Mixed track is not JSON:
-  `MixedTrack.from` builds it from the others at load (fixed seed; borrowed exercises keep
-  their refs via `Lesson.refs`).
+- `content/` — course and track model (kotlinx.serialization, `type` discriminator), parser,
+  `ContentValidator`. A course is a folder `app/src/main/assets/courses/<dir>/` with
+  `course.json`, `tracks/NN_<id>.json` and (Story Bank courses) `behavioral_questions.json`;
+  see `docs/COURSES.md`. A course's Mixed track is not JSON: `MixedTrack.from` builds it from
+  the course's other tracks at load (fixed seed; borrowed exercises keep their refs via
+  `Lesson.refs`).
 - `engine/` — pure Kotlin, no Android deps: `AnswerChecker`, `LessonSession`
   (immutable session state machine), `Progress` (XP, streak, hearts, Leitner review deck),
   `Practice` (practice-session selection), `Path` (a track's steps: lessons, unit review,
   mock interview, chest; unlocks and the current step).
   All game rules live here and are unit tested.
-- `data/` — JSON-file persistence of `Progress`, `Settings`, Story Bank.
+- `data/` — `ContentRepository` (loads every course), JSON-file persistence of `Progress`,
+  `Settings`, Story Bank.
 - `ai/` — optional Claude coach via the official `anthropic-java` SDK. Replies are streamed
   so cancelling the caller closes the connection (blocking calls can't be cancelled).
 - `reminder/` — WorkManager daily reminder notification.
@@ -58,8 +61,9 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
 
 ## Conventions
 
-- Adding content: edit/add a track JSON, then run `testDebugUnitTest` — the
-  `every bundled track parses and passes validation` test catches authoring errors.
+- Adding content: edit/add a track JSON (or a whole course folder), then run
+  `testDebugUnitTest` — `ContentRepositoryTest` parses and validates every bundled course.
+  Ids (tracks, units, lessons) must be unique across all courses: progress is keyed by them.
   Exercise refs are `<lessonId>#<index>`; reordering exercises resets review cards.
 - Game rules change in `engine/` with a test first (seams listed in `docs/SPEC.md`).
 - `ui/AppFlowTest` (Robolectric) is the automated runtime check. It clicks via

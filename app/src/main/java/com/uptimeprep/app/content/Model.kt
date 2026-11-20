@@ -2,6 +2,33 @@ package com.uptimeprep.app.content
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+
+/**
+ * A course: one subject (e.g. interview prep, a language exam) with its own tracks and features.
+ * Read from `courses/<dir>/course.json`; [tracks] and [behavioralQuestions] are loaded alongside.
+ */
+@Serializable
+data class Course(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    /** Hex colour, e.g. "#0EA5A4". */
+    val color: String,
+    /** Name of a Material icon, mapped in the UI layer. */
+    val icon: String,
+    /** Language of the course's content (BCP 47, e.g. "de"); session screens are shown in it. */
+    val language: String = "en",
+    /** Whether the course uses the Story Bank (STAR stories and behavioral drills). */
+    val storyBank: Boolean = false,
+    /** Id of a generated track interleaving all the others ([MixedTrack]); null for none. */
+    val mixedTrack: String? = null,
+    @Transient val tracks: List<Track> = emptyList(),
+    @Transient val behavioralQuestions: List<BehavioralQuestion> = emptyList(),
+) {
+    /** Review-deck refs of every exercise in the course. */
+    val refs: Set<String> get() = tracks.flatMap { t -> t.lessons.flatMap { it.exerciseRefs() } }.toSet()
+}
 
 @Serializable
 data class Track(

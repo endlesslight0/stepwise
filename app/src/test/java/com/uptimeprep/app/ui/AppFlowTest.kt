@@ -180,7 +180,7 @@ class AppFlowTest {
         waitForDescription("${k8s.lessons.first().title}, next up")
         rule.onNodeWithText(k8s.units.first().title).assertIsDisplayed() // pinned unit banner
 
-        tapDescription("Switch track")
+        tapDescription("Switch course or track")
         waitForText("Tracks")
         tap(sre.title)
 

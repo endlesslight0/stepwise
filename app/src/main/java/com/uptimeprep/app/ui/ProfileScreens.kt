@@ -115,16 +115,18 @@ fun ProfileScreen(state: UiState, vm: AppViewModel) {
                     }
                 }
             }
-            item { Text("Tracks", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
-            items(vm.content.tracks, key = { it.id }) { track ->
-                val done = track.lessons.count { p.isCompleted(it.id) }
-                SectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row {
-                            Text(track.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text("$done/${track.lessons.size} lessons", style = MaterialTheme.typography.labelMedium)
+            for (course in vm.content.courses) {
+                item(key = "course:${course.id}") { Text(course.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
+                items(course.tracks.filterNot { it.id == course.mixedTrack }, key = { it.id }) { track ->
+                    val done = track.lessons.count { p.isCompleted(it.id) }
+                    SectionCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row {
+                                Text(track.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text("$done/${track.lessons.size} lessons", style = MaterialTheme.typography.labelMedium)
+                            }
+                            ProgressPill(done.toFloat() / track.lessons.size, Modifier.fillMaxWidth(), color = parseColor(track.color), height = 10.dp)
                         }
-                        ProgressPill(done.toFloat() / track.lessons.size, Modifier.fillMaxWidth(), color = parseColor(track.color), height = 10.dp)
                     }
                 }
             }
@@ -325,7 +327,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel) {
                     Text("Progress", style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(onClick = { confirmReset = true }) { Text("Reset all progress", color = Bad) }
                     Text(
-                        "Uptime ${BuildConfig.VERSION_NAME} · ${vm.content.refs.size} exercises in ${vm.content.tracks.size} tracks",
+                        "Stepwise ${BuildConfig.VERSION_NAME} · ${vm.content.refs.size} exercises in ${vm.content.courses.size} courses",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

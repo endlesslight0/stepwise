@@ -70,7 +70,7 @@ import kotlinx.serialization.serializer
 
 /** Competencies a senior candidate should have at least one story for. */
 private fun coreCompetencies(vm: AppViewModel): List<String> =
-    vm.content.behavioralQuestions.flatMap { it.competencies }
+    vm.currentCourse().behavioralQuestions.flatMap { it.competencies }
         .filterNot { it in setOf("Intro", "Motivation") }
         .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
 

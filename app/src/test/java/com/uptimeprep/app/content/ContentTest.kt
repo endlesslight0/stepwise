@@ -3,7 +3,6 @@ package com.uptimeprep.app.content
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class ContentTest {
     private val sample = """
@@ -30,15 +29,5 @@ class ContentTest {
         assertTrue(problems.any { "t-l1#0" in it && "answer" in it })
         assertTrue(problems.any { "t-l1#1" in it && "___" in it })
         assertEquals(2, problems.size)
-    }
-
-    @Test fun `every bundled track parses and passes validation`() {
-        val files = File("src/main/assets/tracks").listFiles { f -> f.extension == "json" }.orEmpty().sortedBy { it.name }
-        assertTrue("no bundled tracks found", files.isNotEmpty())
-        val tracks = files.map { f ->
-            runCatching { ContentParser.parseTrack(f.readText()) }
-                .getOrElse { throw AssertionError("${f.name}: ${it.message}", it) }
-        }
-        assertEquals(emptyList<String>(), ContentValidator.problems(tracks))
     }
 }

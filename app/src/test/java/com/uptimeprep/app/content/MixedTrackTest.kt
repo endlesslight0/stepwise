@@ -1,5 +1,7 @@
 package com.uptimeprep.app.content
 
+import com.uptimeprep.app.data.ContentRepository
+import com.uptimeprep.app.data.FolderAssets
 import com.uptimeprep.app.engine.sessionItems
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -7,9 +9,9 @@ import org.junit.Test
 import java.io.File
 
 class MixedTrackTest {
-    private val tracks = File("src/main/assets/tracks").listFiles { f -> f.extension == "json" }.orEmpty()
-        .sortedBy { it.name }.map { ContentParser.parseTrack(it.readText()) }
-    private val mixed = MixedTrack.from(tracks)
+    private val devops = ContentRepository.load(FolderAssets(File("src/main/assets"))).course("devops")!!
+    private val tracks = devops.tracks.dropLast(1)
+    private val mixed = devops.tracks.last()
 
     /** Ref -> id of the track it comes from. */
     private val homeTrack = tracks.flatMap { t -> t.lessons.flatMap { it.sessionItems() }.map { it.ref to t.id } }.toMap()
@@ -39,6 +41,6 @@ class MixedTrackTest {
     }
 
     @Test fun `the mix is the same on every launch`() {
-        assertEquals(mixed, MixedTrack.from(tracks))
+        assertEquals(mixed, MixedTrack.from(tracks, "mixed"))
     }
 }

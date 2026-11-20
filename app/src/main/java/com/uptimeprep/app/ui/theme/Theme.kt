@@ -59,7 +59,7 @@ private val AppTypography = Typography().run {
 }
 
 @Composable
-fun UptimeTheme(content: @Composable () -> Unit) {
+fun StepwiseTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
         typography = AppTypography,

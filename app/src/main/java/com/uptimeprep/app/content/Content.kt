@@ -6,6 +6,8 @@ object ContentParser {
     private val json = Json { classDiscriminator = "type" }
 
     fun parseTrack(text: String): Track = json.decodeFromString(Track.serializer(), text)
+
+    fun parseCourse(text: String): Course = json.decodeFromString(Course.serializer(), text)
 }
 
 /** Consistency checks for hand-authored tracks. Each problem names its exercise ref. */
@@ -33,6 +35,17 @@ object ContentValidator {
             }
         }
         return out
+    }
+
+    /** Course-level checks; track contents are checked by [problems]. */
+    fun courseProblems(courses: List<Course>): List<String> = buildList {
+        val ids = mutableSetOf<String>()
+        for (course in courses) {
+            if (!ids.add(course.id)) add("duplicate course id '${course.id}'")
+            if (!Regex("#[0-9A-Fa-f]{6}").matches(course.color)) add("${course.id}: bad color '${course.color}'")
+            if (course.tracks.none { it.id != course.mixedTrack }) add("${course.id}: no tracks")
+            if (course.storyBank && course.behavioralQuestions.isEmpty()) add("${course.id}: story bank without questions")
+        }
     }
 
     private fun exerciseProblems(ex: Exercise): List<String> = buildList {

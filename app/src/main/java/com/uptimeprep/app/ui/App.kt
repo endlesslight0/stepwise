@@ -41,7 +41,7 @@ private val Tabs = listOf(
 )
 
 @Composable
-fun UptimeApp(vm: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
+fun StepwiseApp(vm: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
     // Provides the background colour and onBackground content colour to screens drawn outside the Scaffold.
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { AppContent(vm) }
 }
@@ -68,7 +68,7 @@ private fun AppContent(vm: AppViewModel) {
                 bottomBar = {
                     if (isTab) {
                         NavigationBar {
-                            Tabs.forEach { tab ->
+                            Tabs.filter { it.screen != Screen.Stories || vm.currentCourse().storyBank }.forEach { tab ->
                                 NavigationBarItem(
                                     selected = tab.screen == screen,
                                     onClick = { vm.selectTab(tab.screen) },

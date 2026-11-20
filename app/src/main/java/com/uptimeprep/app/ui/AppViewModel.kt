@@ -10,6 +10,7 @@ import com.uptimeprep.app.ai.AnswerFeedback
 import com.uptimeprep.app.ai.Coach
 import com.uptimeprep.app.ai.StoryFeedback
 import com.uptimeprep.app.content.BehavioralQuestion
+import com.uptimeprep.app.content.Course
 import com.uptimeprep.app.content.Lesson
 import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.data.AppStore
@@ -162,12 +163,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- path ----
 
-    /** The track shown on the Learn tab. */
-    fun currentTrack(): Track =
-        content.tracks.firstOrNull { it.id == _state.value.settings.currentTrackId } ?: content.tracks.first()
+    // ---- courses ----
 
-    // Saved directly: updateSettings would also reschedule the reminder, which a track switch doesn't need.
-    fun selectTrack(trackId: String) = updateSaved { it.copy(settings = it.settings.copy(currentTrackId = trackId)) }
+    /** The course shown on the Learn tab. */
+    fun currentCourse(): Course = content.course(_state.value.settings.currentCourseId) ?: content.courses.first()
+
+    /** The track the current course's path shows. */
+    fun currentTrack(): Track = _state.value.settings.trackIn(currentCourse())
+
+    // Saved directly: updateSettings would also reschedule the reminder, which switching doesn't need.
+    fun selectCourse(courseId: String) {
+        updateSaved { it.copy(settings = it.settings.copy(currentCourseId = courseId)) }
+        // The Story Bank tab disappears with a course that doesn't use it.
+        if (_state.value.screen == Screen.Stories && !currentCourse().storyBank) selectTab(Screen.Learn)
+    }
+
+    fun selectTrack(trackId: String) = updateSaved { it.copy(settings = it.settings.withTrack(currentCourse(), trackId)) }
 
     fun pathSteps(track: Track): List<PathStep> = Path.steps(track, _state.value.settings.disabledKinds)
 
@@ -203,15 +214,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         begin(ActiveSession(SessionKind.Review, "Practice", null, LessonSession.start(items, hearts = null)))
     }
 
+    /** Practice draws on the current course only. */
     private fun buildPractice(): List<SessionItem> {
         val state = _state.value
-        val pool = content.tracks.flatMap { it.lessons }.filter { state.progress.isCompleted(it.id) }.flatMap { it.sessionItems() }
+        val lessons = currentCourse().tracks.flatMap { it.lessons }
+        val pool = lessons.filter { state.progress.isCompleted(it.id) }.flatMap { it.sessionItems() }
         return Practice.queue(dueItems(), pool, state.settings.disabledKinds)
     }
 
     private fun dueItems(): List<SessionItem> {
         val state = _state.value
-        return state.progress.dueReviews(state.today).mapNotNull { ref -> content.exercise(ref)?.let { SessionItem(ref, it) } }
+        val refs = currentCourse().refs
+        return state.progress.dueReviews(state.today).filter { it in refs }
+            .mapNotNull { ref -> content.exercise(ref)?.let { SessionItem(ref, it) } }
     }
 
     private fun begin(active: ActiveSession) =
@@ -294,7 +309,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteStory(id: String) = updateSaved { s -> s.copy(stories = s.stories.filterNot { it.id == id }) }
 
-    fun randomQuestion(): BehavioralQuestion = content.behavioralQuestions.random()
+    fun randomQuestion(): BehavioralQuestion = currentCourse().behavioralQuestions.random()
 
     /** Records a finished drill and the learner's 1–5 [rating] (if any) on the story used; returns the XP awarded. */
     fun completeDrill(storyId: String?, rating: Int?): Int {
