@@ -100,4 +100,28 @@ class ExamSessionTest {
         val weak = ExamSession.start(written, "m1:test").answer(picks(2, 5)).answer(picks(4, 10)).answer(Response.Rated(listOf(1, 1, 1), emptySet())).result()
         assertFalse(weak.passed) // 10 + 10 + 27 = 47 of 95
     }
+
+    @Test fun `when time runs out, the task on screen keeps what was answered so far`() {
+        val s = ExamSession.start(exam, "m1:test").timeUp(Response.Answers(listOf(0, 0, 0, -1, -1)))
+
+        assertEquals(1, s.section)
+        assertEquals(15.0, s.result().sections[0].parts[0].points, 0.0) // 3 of 5 questions
+    }
+
+    @Test fun `written answers are collected during the exam and rated after it, off the clock`() {
+        val written = ExamSession.start(exam, "m1:test").answer(picks(5, 5)).answer(picks(10, 10)).answer(Response.Written("Liebe Frau Roth, …"))
+
+        assertTrue(written.finished)
+        assertEquals(listOf("m1:test#2"), written.toRate.map { it.ref })
+        assertEquals(0.0, written.result().sections[1].points, 0.0) // not rated yet
+
+        val rated = written.rate("m1:test#2", Response.Rated(listOf(1, 1, 1), emptySet()))
+        assertEquals(emptyList<SessionItem>(), rated.toRate)
+        assertEquals(27.0, rated.result().sections[1].points, 0.0)
+    }
+
+    @Test fun `a blank written answer is not waiting for a rating`() {
+        val s = ExamSession.start(exam, "m1:test").answer(picks(5, 5)).answer(picks(10, 10)).answer(Response.Written("  "))
+        assertEquals(emptyList<SessionItem>(), s.toRate)
+    }
 }

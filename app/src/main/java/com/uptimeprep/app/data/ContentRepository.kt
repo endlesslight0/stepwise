@@ -48,8 +48,6 @@ class ContentRepository(val courses: List<Course>) {
 
     fun course(id: String?): Course? = courses.firstOrNull { it.id == id }
 
-    fun courseOfLesson(lessonId: String): Course? = courses.firstOrNull { c -> c.tracks.any { t -> t.lessons.any { it.id == lessonId } } }
-
     fun trackOfLesson(lessonId: String): Track? = tracks.firstOrNull { t -> t.lessons.any { it.id == lessonId } }
 
     companion object {

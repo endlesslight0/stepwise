@@ -20,9 +20,14 @@ sealed interface Response {
     /** For [com.uptimeprep.app.content.OpenAnswer]: indices of the key points the answer covered. */
     data class Covered(val keyPoints: Set<Int>) : Response
 
-    /** For [com.uptimeprep.app.content.Passage]: the chosen option per question, in question order. */
-    data class Answers(val picks: List<Int>) : Response
+    /** For [com.uptimeprep.app.content.Passage]: the chosen option per question, in question order; -1 = unanswered. */
+    data class Answers(val picks: List<Int>) : Response {
+        val complete: Boolean get() = picks.none { it < 0 }
+    }
 
     /** For an [com.uptimeprep.app.content.OpenAnswer] with a rubric: level per criterion (0 = best) and bonuses earned. */
     data class Rated(val levels: List<Int>, val bonuses: Set<Int>) : Response
+
+    /** An open answer handed in during a timed test, to be rated after it. Counts as wrong until rated. */
+    data class Written(val text: String) : Response
 }

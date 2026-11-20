@@ -123,12 +123,17 @@ doubled for parts 2 and 3. The certificate needs ≥ 60% in both the written and
 - **Graded open answers:** a course can give open and speaking answers a **rubric** of
   criteria with levels and points (telc writing and speaking). The self-check then asks
   for a level per criterion, with the descriptors; the AI coach rates each criterion and
-  explains, in the course's language. Without a rubric, open answers keep the key-point
+  explains, in the course's language — except criteria marked self-rated (pronunciation,
+  which a transcript can't show), which only the learner rates. Without a rubric, open answers keep the key-point
   self-check.
 - **Unit test (Prüfungsteil):** a unit can end with a timed task in the exam's format,
   in place of the mock interview. Tasks are answered one after another with no feedback or
-  second tries (they can be skipped); no hearts. The result shows points per part in the
-  exam's scoring (to the half point) and the pass mark; misses go to the review deck.
+  second tries (they can be skipped); no hearts. When a section's time runs out, the task on
+  screen keeps whatever was answered (e.g. 9 of 10 matches). Written and spoken answers are
+  only handed in during the test; like telc's examiners, the learner rates them afterwards,
+  off the clock (self-assessment or AI coach), or skips the rating (0 points). The result
+  shows points per part in the exam's scoring (to the half point) and the pass mark; misses
+  go to the review deck.
 - **Modelltest:** a unit with no lessons and only a test is a full mock exam; the German
   course has a Modelltest track (written exam: Lesen + Sprachbausteine 90 min, Hören 30,
   Schreiben 30, passed from 135/225; oral exam: 75, passed from 45). Sections run in order,
@@ -153,7 +158,8 @@ courses on the phone, AI-generated courses, recording or replaying the learner's
    `MixedTrack.from` covers every exercise once, interleaves tracks, and is deterministic.
 5. `Practice.queue` — practice-session selection (due first, top-up rules, switched-off kinds).
    `Path` — a unit's steps, their unlock rules, the current step, unit review and mock
-   interview selection; `Progress` mastery and chest.
+   interview selection; `Progress` mastery and chest. `Practice.forCourse`/`due`/`deckSize` —
+   practice and review counts per course.
 6. App flow smoke tests (Robolectric + Compose UI test, `ui/AppFlowTest`) — launch the
    real activity and play a lesson end to end, plus checks for dark-mode legibility, back
    asking before quitting a lesson, and drafts surviving activity recreation. They give

@@ -94,6 +94,7 @@ class CoachTest {
             listOf(
                 Criterion("Berücksichtigung der Leitpunkte", listOf(Level("A", 5, ""), Level("B", 3, ""), Level("C", 1, ""), Level("D", 0, "")), fromKeyPoints = true),
                 Criterion("Formale Richtigkeit", listOf(Level("A", 5, ""), Level("B", 3, ""), Level("C", 1, ""), Level("D", 0, ""))),
+                Criterion("Aussprache", listOf(Level("A", 3, ""), Level("B", 2, "")), selfRated = true),
             ),
             bonuses = listOf("Sprachliche Vielfalt"),
         ),
@@ -101,15 +102,15 @@ class CoachTest {
 
     @Test fun `a rubric reply is parsed into a rating per criterion, in the course's voice`() = runBlocking {
         ServerSocket(0).use { server ->
-            serve(server, reply("""{"covered":[0,1,2,7],"levels":[1,9],"bonuses":[0,3],"strengths":"Gut","improvements":"Mehr Konnektoren",""" +
+            serve(server, reply("""{"covered":[0,1,2,7],"levels":[1,9,0],"bonuses":[0,3],"strengths":"Gut","improvements":"Mehr Konnektoren",""" +
                 """"corrections":[{"original":"Ich habe gegeht","corrected":"Ich bin gegangen","note":"Perfekt mit sein"}]}"""), close = true)
 
             val feedback = Coach("test-key", baseUrl = "http://127.0.0.1:${server.localPort}", role = "Sie sind telc-Prüferin.")
                 .gradeWithRubric(letter, "Liebe Anna, …", language = "de")
 
-            // Out-of-range indices are dropped or clamped rather than trusted.
+            // Out-of-range indices are dropped or clamped rather than trusted; pronunciation is left to the learner.
             assertEquals(listOf(0, 1, 2), feedback.covered)
-            assertEquals(listOf(1, 3), feedback.levels)
+            assertEquals(listOf(1, 3, -1), feedback.levels)
             assertEquals(listOf(0), feedback.bonuses)
             assertEquals(listOf(Correction("Ich habe gegeht", "Ich bin gegangen", "Perfekt mit sein")), feedback.corrections)
             val sent = requestBody.get(5, TimeUnit.SECONDS)

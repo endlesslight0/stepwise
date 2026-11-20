@@ -130,7 +130,8 @@ fun SessionScreen(state: UiState, vm: AppViewModel) {
             Box(Modifier.padding(ScreenPadding)) {
                 ChunkyButton(
                     text = if (item.exercise is OpenAnswer) s.submitSelfCheck else s.check,
-                    enabled = pending != null,
+                    // A reading task reports partial answers; a lesson checks only complete ones.
+                    enabled = pending.let { it != null && (it !is Response.Answers || it.complete) },
                     onClick = { pending?.let(vm::submit) },
                 )
             }

@@ -51,4 +51,31 @@ class PracticeTest {
 
         assertEquals(listOf("a#1", "a#2"), Practice.queue(emptyList(), pool, random = Random(1)).map { it.ref }.sorted())
     }
+
+    private val today = java.time.LocalDate.of(2026, 11, 20)
+    private fun course(id: String) = com.uptimeprep.app.content.Course(
+        id, id, "", "#000000", "",
+        tracks = listOf(com.uptimeprep.app.content.Track("$id-t", "", "", "#000000", "", listOf(
+            com.uptimeprep.app.content.CourseUnit("$id-u", "", "", listOf(
+                com.uptimeprep.app.content.Lesson("$id-l1", "", List(4) { Choice("$id q$it", listOf("a", "b"), 0, "e") }),
+                com.uptimeprep.app.content.Lesson("$id-l2", "", List(4) { Choice("$id r$it", listOf("a", "b"), 0, "e") }),
+            )),
+        ))),
+    )
+
+    @Test fun `practice and the review deck belong to the current course`() {
+        val devops = course("devops")
+        val german = course("telc")
+        val done = SessionResult(1, 1.0, emptyList(), emptyList())
+        val progress = Progress()
+            .completeLesson("devops-l1", done, today).completeLesson("telc-l1", done, today)
+            .recordMistakes(listOf("devops-l2#0", "telc-l2#1", "telc-l2#2"), today)
+
+        assertEquals(listOf("telc-l2#1", "telc-l2#2"), Practice.due(german, progress, today).map { it.ref }.sorted())
+        assertEquals(2, Practice.deckSize(german, progress))
+        assertEquals(1, Practice.deckSize(devops, progress))
+        val session = Practice.forCourse(german, progress, today, random = Random(1))
+        assertTrue(session.all { it.ref.startsWith("telc-") })
+        assertEquals(setOf("telc-l2#1", "telc-l2#2"), session.take(2).map { it.ref }.toSet())
+    }
 }

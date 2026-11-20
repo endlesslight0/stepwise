@@ -63,6 +63,23 @@ data class ExamSession(
         return copy(answers = answers + (item.ref to response)).next()
     }
 
+    /** Time is up: the task on screen keeps what was answered so far ([draft]), and the section ends. */
+    fun timeUp(draft: Response?): ExamSession {
+        val item = current ?: return this
+        return (if (draft != null) copy(answers = answers + (item.ref to draft)) else this).endSection()
+    }
+
+    /** Written and spoken answers handed in, waiting to be rated (as telc's examiners do, after the exam). */
+    val toRate: List<SessionItem> get() = items.flatten().flatten().filter { (answers[it.ref] as? Response.Written)?.text?.isNotBlank() == true }
+
+    fun rate(ref: String, rating: Response.Rated): ExamSession = copy(answers = answers + (ref to rating))
+
+    /** The learner chose not to rate [ref]: it scores nothing. */
+    fun leaveUnrated(ref: String): ExamSession = copy(answers = answers - ref)
+
+    /** The text handed in for [ref], if any. */
+    fun writtenText(ref: String): String? = (answers[ref] as? Response.Written)?.text
+
     /** Moves on, leaving the current task unanswered. */
     fun skip(): ExamSession = if (finished) this else next()
 

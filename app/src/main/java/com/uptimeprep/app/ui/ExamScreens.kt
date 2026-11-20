@@ -36,12 +36,14 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.uptimeprep.app.content.OpenAnswer
 import com.uptimeprep.app.engine.Response
 import com.uptimeprep.app.ui.theme.Bad
 import com.uptimeprep.app.ui.theme.Good
@@ -68,11 +70,12 @@ fun ExamScreen(state: UiState, vm: AppViewModel) {
 
     val deadline = exam.sectionStartedAt + section.minutes * 60_000L
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val draft by rememberUpdatedState(pending)
     LaunchedEffect(deadline) {
         while (true) {
             now = System.currentTimeMillis()
             if (now >= deadline) {
-                vm.endExamSection()
+                vm.examTimeUp(draft)
                 break
             }
             delay(1_000)
@@ -100,6 +103,7 @@ fun ExamScreen(state: UiState, vm: AppViewModel) {
                         grade = vm::gradeAnswer,
                         gradeRubric = vm::gradeWithRubric,
                         onResponse = { pending = it },
+                        examMode = true,
                     )
                 }
                 Spacer(Modifier.height(24.dp))
@@ -109,6 +113,55 @@ fun ExamScreen(state: UiState, vm: AppViewModel) {
             TextButton(onClick = vm::skipExamTask) { Text(s.skip) }
             Spacer(Modifier.width(12.dp))
             ChunkyButton(s.next, enabled = pending != null, onClick = { pending?.let(vm::answerExam) }, modifier = Modifier.weight(1f))
+        }
+    }
+
+    if (confirmQuit) {
+        AlertDialog(
+            onDismissRequest = { confirmQuit = false },
+            title = { Text(s.examQuitTitle) },
+            text = { Text(s.examQuitText) },
+            confirmButton = { TextButton(onClick = { confirmQuit = false; vm.quitExam() }) { Text(s.quit, color = Bad) } },
+            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(s.keepLearning) } },
+        )
+    }
+}
+
+/**
+ * After the clock: the learner rates each written or spoken answer they handed in (by the exam's
+ * criteria, alone or with the AI coach), one at a time; then the result is shown.
+ */
+@Composable
+fun ExamRatingScreen(state: UiState, vm: AppViewModel) {
+    val exam = state.exam ?: return
+    val item = exam.session.toRate.firstOrNull() ?: return
+    val ex = item.exercise as OpenAnswer
+    val s = LocalStrings.current
+    var rating by remember(item.ref) { mutableStateOf<Response.Rated?>(null) }
+    var confirmQuit by remember { mutableStateOf(false) }
+    BackHandler { confirmQuit = true }
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 12.dp)) {
+            Text(s.rateTitle, style = MaterialTheme.typography.headlineSmall)
+            Text(s.rateIntro(exam.session.toRate.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            key(item.ref) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(richText(ex.prompt), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    RubricAnswerView(
+                        ex, ex.grading!!, locked = false, hasCoach = state.hasCoach, grade = vm::gradeWithRubric,
+                        onResponse = { rating = it as? Response.Rated },
+                        fixedAnswer = exam.session.writtenText(item.ref).orEmpty(),
+                    )
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+        Row(Modifier.padding(ScreenPadding), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { vm.leaveExamAnswerUnrated(item.ref) }) { Text(s.skip) }
+            Spacer(Modifier.width(12.dp))
+            ChunkyButton(s.next, enabled = rating != null, onClick = { rating?.let { vm.rateExamAnswer(item.ref, it) } }, modifier = Modifier.weight(1f))
         }
     }
 

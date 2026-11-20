@@ -30,14 +30,18 @@ class ScriptPlayer(context: Context, private val locale: Locale, private val onR
             override fun onDone(utteranceId: String?) {
                 if (utteranceId == LAST) main.post { onFinished?.invoke(); onFinished = null }
             }
+            // A line that fails is skipped; the script still ends with the last (silent) utterance.
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = onDone(LAST)
-            override fun onError(utteranceId: String?, errorCode: Int) = onDone(LAST)
+            override fun onError(utteranceId: String?) = onDone(utteranceId)
+            override fun onError(utteranceId: String?, errorCode: Int) = onDone(utteranceId)
         })
     }
 
-    /** Speaks [lines] in order with a short pause between them; [onDone] runs when the last one ends. */
-    fun play(lines: List<Line>, onDone: () -> Unit) {
+    /**
+     * Speaks [lines] in order with a short pause between them; [onDone] runs when the last one ends.
+     * Returns false (and plays nothing) when the engine refuses the script, e.g. it isn't bound.
+     */
+    fun play(lines: List<Line>, onDone: () -> Unit): Boolean {
         tts.stop()
         onFinished = onDone
         val speakers = lines.map { it.speaker }.distinct()
@@ -50,9 +54,14 @@ class ScriptPlayer(context: Context, private val locale: Locale, private val onR
             } else {
                 tts.setPitch(PITCHES[n % PITCHES.size])
             }
-            tts.speak(line.text, TextToSpeech.QUEUE_ADD, null, "line$i")
-            tts.playSilentUtterance(if (i == lines.lastIndex) 1L else PAUSE_MS, TextToSpeech.QUEUE_ADD, if (i == lines.lastIndex) LAST else "pause$i")
+            val queued = tts.speak(line.text, TextToSpeech.QUEUE_ADD, null, "line$i") == TextToSpeech.SUCCESS &&
+                tts.playSilentUtterance(if (i == lines.lastIndex) 1L else PAUSE_MS, TextToSpeech.QUEUE_ADD, if (i == lines.lastIndex) LAST else "pause$i") == TextToSpeech.SUCCESS
+            if (!queued) {
+                stop()
+                return false
+            }
         }
+        return true
     }
 
     fun stop() {

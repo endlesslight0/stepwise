@@ -1,5 +1,9 @@
 package com.uptimeprep.app.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,13 +34,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -45,13 +52,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.uptimeprep.app.ai.AnswerFeedback
+import com.uptimeprep.app.ai.RubricFeedback
+import com.uptimeprep.app.audio.Dictation
+import com.uptimeprep.app.audio.ScriptPlayer
 import com.uptimeprep.app.content.Build
 import com.uptimeprep.app.content.Categorize
 import com.uptimeprep.app.content.Choice
@@ -61,29 +75,15 @@ import com.uptimeprep.app.content.Fill
 import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
-import com.uptimeprep.app.ai.RubricFeedback
-import com.uptimeprep.app.audio.Dictation
-import com.uptimeprep.app.audio.ScriptPlayer
-import com.uptimeprep.app.content.Rubric
-import com.uptimeprep.app.engine.Rubrics
+import com.uptimeprep.app.content.Order
 import com.uptimeprep.app.content.Passage
 import com.uptimeprep.app.content.PassageQuestion
-import com.uptimeprep.app.content.Order
+import com.uptimeprep.app.content.Rubric
 import com.uptimeprep.app.engine.AnswerChecker
 import com.uptimeprep.app.engine.Response
-import kotlinx.coroutines.launch
-import androidx.compose.ui.unit.Dp
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.core.content.ContextCompat
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
-import android.content.pm.PackageManager
-import android.Manifest
-import androidx.compose.ui.text.style.TextDecoration
+import com.uptimeprep.app.engine.Rubrics
 import java.util.Locale
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 
 /** Short instruction shown above the prompt. */
 fun Exercise.instruction(s: Strings = En): String = when (this) {
@@ -155,6 +155,8 @@ fun ExerciseView(
     grade: suspend (OpenAnswer, String) -> Result<AnswerFeedback>,
     gradeRubric: suspend (OpenAnswer, String) -> Result<RubricFeedback>,
     onResponse: (Response?) -> Unit,
+    /** In a timed test, rated answers are only handed in; they're rated after the test. */
+    examMode: Boolean = false,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(exercise.instruction(LocalStrings.current), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -169,7 +171,7 @@ fun ExerciseView(
             is Categorize -> CategorizeView(exercise, locked, onResponse)
             is OpenAnswer -> when (val rubric = exercise.grading) {
                 null -> OpenAnswerView(exercise, locked, hasCoach, grade, onResponse)
-                else -> RubricAnswerView(exercise, rubric, locked, hasCoach, gradeRubric, onResponse)
+                else -> if (examMode) HandInView(exercise, onResponse) else RubricAnswerView(exercise, rubric, locked, hasCoach, gradeRubric, onResponse)
             }
             is Passage -> PassageView(exercise, locked, onResponse)
         }
@@ -502,7 +504,9 @@ private fun PassageView(ex: Passage, locked: Boolean, onResponse: (Response?) ->
         MutableList<Int?>(ex.questions.size) { null }.toMutableStateList()
     }
     var open by rememberSaveable { mutableStateOf<Int?>(null) }
-    fun report() = onResponse(if (picks.all { it != null }) Response.Answers(picks.map { it!! }) else null)
+    // Partial answers are reported too (-1 = blank): a lesson only checks complete ones, but a test
+    // whose time runs out keeps them.
+    fun report() = onResponse(if (picks.all { it == null }) null else Response.Answers(picks.map { it ?: -1 }))
 
     if (ex.audio.isEmpty()) {
         TextCard(ex.text)
@@ -577,6 +581,7 @@ private fun ListenPanel(ex: Passage, locked: Boolean) {
     var playing by remember { mutableStateOf(false) }
     var played by rememberSaveable { mutableIntStateOf(0) }
     var readInstead by rememberSaveable { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     val player = remember { ScriptPlayer(context, Locale.forLanguageTag(s.language)) { ready = it } }
     DisposableEffect(player) { onDispose { player.release() } }
     LaunchedEffect(locked) { if (locked) { player.stop(); playing = false } }
@@ -590,13 +595,16 @@ private fun ListenPanel(ex: Passage, locked: Boolean) {
             enabled = ready == true && !playing,
             color = MaterialTheme.colorScheme.secondary,
             onClick = {
-                played++
-                playing = true
-                player.play(ex.audio) { playing = false }
+                if (player.play(ex.audio) { playing = false }) {
+                    played++
+                    playing = true
+                } else {
+                    failed = true
+                }
             },
         )
-        if (ready == false) {
-            Text(s.ttsMissing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (ready == false || failed) {
+            Text(if (failed) s.playFailed else s.ttsMissing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { readInstead = true }) { Text(s.showTranscript) }
         }
     }
@@ -612,16 +620,18 @@ private fun ListenPanel(ex: Passage, locked: Boolean) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RubricAnswerView(
+fun RubricAnswerView(
     ex: OpenAnswer,
     rubric: Rubric,
     locked: Boolean,
     hasCoach: Boolean,
     grade: suspend (OpenAnswer, String) -> Result<RubricFeedback>,
     onResponse: (Response?) -> Unit,
+    /** An answer already handed in (in a test), to be rated but not changed. */
+    fixedAnswer: String? = null,
 ) {
     val s = LocalStrings.current
-    var answer by rememberSaveable { mutableStateOf("") }
+    var answer by rememberSaveable { mutableStateOf(fixedAnswer.orEmpty()) }
     var revealed by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<RubricFeedback?>(null) }
@@ -642,7 +652,7 @@ private fun RubricAnswerView(
     fun report() = onResponse(if (revealed) rating() else null)
     LaunchedEffect(revealed) { report() }
 
-    AnswerField(answer, { answer = it }, enabled = !locked && !revealed, speak = ex.speak, minHeight = 220.dp, countWords = true)
+    AnswerField(answer, { answer = it }, enabled = fixedAnswer == null && !locked && !revealed, speak = ex.speak, minHeight = 220.dp, countWords = true)
     if (!revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
@@ -657,7 +667,7 @@ private fun RubricAnswerView(
                                     feedback = fb
                                     covered.clear(); covered.addAll(fb.covered)
                                     bonuses.clear(); bonuses.addAll(fb.bonuses)
-                                    fb.levels.forEachIndexed { i, l -> if (i in levels.indices) levels[i] = l }
+                                    fb.levels.forEachIndexed { i, l -> if (i in levels.indices && l >= 0) levels[i] = l }
                                     revealed = true
                                 }
                                 .onFailure { error = it.message ?: s.coachUnavailable }
@@ -785,6 +795,7 @@ private fun AnswerField(
     speak: Boolean,
     minHeight: Dp,
     countWords: Boolean = false,
+    placeholder: String? = null,
 ) {
     val s = LocalStrings.current
     val context = LocalContext.current
@@ -795,11 +806,13 @@ private fun AnswerField(
     val current by rememberUpdatedState(value)
     var base by remember { mutableStateOf("") }
 
+    val active by rememberUpdatedState(enabled)
     fun listen() {
         base = current.trimEnd()
         listening = true
         dictation?.start(
-            onText = { text, _ -> onValueChange(listOf(base, text).filter { it.isNotBlank() }.joinToString(" ")) },
+            // Results that arrive after the answer was handed in are dropped.
+            onText = { text, _ -> if (active) onValueChange(listOf(base, text).filter { it.isNotBlank() }.joinToString(" ")) },
             onEnd = { listening = false },
         )
     }
@@ -812,9 +825,10 @@ private fun AnswerField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        enabled = enabled,
+        // While dictating, the recognizer owns the text; typing resumes when it stops.
+        enabled = enabled && !listening,
         modifier = Modifier.fillMaxWidth().heightIn(min = minHeight),
-        placeholder = { Text(if (speak) s.speakPlaceholder else s.openPlaceholder) },
+        placeholder = { Text(placeholder ?: if (speak) s.speakPlaceholder else s.openPlaceholder) },
         supportingText = if (countWords) ({ Text(s.words(value.split(Regex("\\s+")).count { it.isNotBlank() })) }) else null,
     )
     if (speak && enabled) {
@@ -836,4 +850,16 @@ private fun AnswerField(
             }
         }
     }
+}
+
+/** A rated task in a timed test: write or dictate the answer and hand it in; rating comes after the test. */
+@Composable
+private fun HandInView(ex: OpenAnswer, onResponse: (Response?) -> Unit) {
+    var answer by rememberSaveable { mutableStateOf("") }
+    AnswerField(
+        answer,
+        { answer = it; onResponse(if (it.isBlank()) null else Response.Written(it)) },
+        enabled = true, speak = ex.speak, minHeight = 220.dp, countWords = true,
+        placeholder = if (ex.speak) LocalStrings.current.speakPlaceholder else LocalStrings.current.handInPlaceholder,
+    )
 }

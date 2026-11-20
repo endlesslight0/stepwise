@@ -62,6 +62,8 @@ sealed interface Screen {
     data class Drill(val question: BehavioralQuestion) : Screen
     data object Settings : Screen
     data object Exam : Screen
+    /** After a test's last section: rating the written and spoken answers, off the clock. */
+    data object ExamRating : Screen
     data class ExamDone(val summary: ExamSummary) : Screen
 }
 
@@ -169,8 +171,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Share of [lesson]'s playable questions mastered; drives the ring and gold nodes. */
     fun mastery(lesson: Lesson): Float = _state.value.progress.mastery(lesson, _state.value.settings.disabledKinds)
 
-    /** Due review cards of enabled kinds. */
-    fun dueReviewCount(): Int = dueItems().withoutKinds(_state.value.settings.disabledKinds).size
+    /** The current course's due review cards of enabled kinds. */
+    fun dueReviewCount(): Int = _state.value.let { Practice.due(currentCourse(), it.progress, it.today).withoutKinds(it.settings.disabledKinds).size }
+
+    /** The current course's cards in the review deck, due or not. */
+    fun reviewDeckSize(): Int = Practice.deckSize(currentCourse(), _state.value.progress)
 
     fun practiceItemCount(): Int = buildPractice().size
 
@@ -225,8 +230,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun skipExamTask() = moveExam { it.skip() }
 
-    /** The section's time is up. */
-    fun endExamSection() = moveExam { it.endSection() }
+    /** The section's time is up; the task on screen keeps what was answered so far ([draft]). */
+    fun examTimeUp(draft: Response?) = moveExam { it.timeUp(draft) }
+
+    fun rateExamAnswer(ref: String, rating: Response.Rated) = moveExam { it.rate(ref, rating) }
+
+    fun leaveExamAnswerUnrated(ref: String) = moveExam { it.leaveUnrated(ref) }
 
     /** Leaving a test early keeps nothing: no attempt, no XP. */
     fun quitExam() = _state.update { it.copy(exam = null, backStack = it.backStack.dropLast(1)) }
@@ -237,7 +246,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun moveExam(move: (ExamSession) -> ExamSession) {
         val exam = _state.value.exam ?: return
         val next = move(exam.session)
-        if (next.finished) return finishExam(exam, next)
+        if (next.finished && next.toRate.isEmpty()) return finishExam(exam, next)
+        if (next.finished && _state.value.screen == Screen.Exam) {
+            _state.update { it.copy(exam = exam.copy(session = next), backStack = it.backStack.dropLast(1) + Screen.ExamRating) }
+            return
+        }
         val restartClock = next.section != exam.session.section
         _state.update {
             it.copy(exam = exam.copy(session = next, sectionStartedAt = if (restartClock) System.currentTimeMillis() else exam.sectionStartedAt))
@@ -267,20 +280,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         begin(ActiveSession(SessionKind.Review, "Practice", null, LessonSession.start(items, hearts = null)))
     }
 
-    /** Practice draws on the current course only. */
-    private fun buildPractice(): List<SessionItem> {
-        val state = _state.value
-        val lessons = currentCourse().tracks.flatMap { it.lessons }
-        val pool = lessons.filter { state.progress.isCompleted(it.id) }.flatMap { it.sessionItems() }
-        return Practice.queue(dueItems(), pool, state.settings.disabledKinds)
-    }
-
-    private fun dueItems(): List<SessionItem> {
-        val state = _state.value
-        val refs = currentCourse().refs
-        return state.progress.dueReviews(state.today).filter { it in refs }
-            .mapNotNull { ref -> content.exercise(ref)?.let { SessionItem(ref, it) } }
-    }
+    private fun buildPractice(): List<SessionItem> =
+        _state.value.let { Practice.forCourse(currentCourse(), it.progress, it.today, it.settings.disabledKinds) }
 
     private fun begin(active: ActiveSession) =
         _state.update { it.copy(active = active, backStack = it.backStack + Screen.Session) }

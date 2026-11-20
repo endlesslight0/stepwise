@@ -79,7 +79,8 @@ the learner (or the AI coach) picks a level per criterion and sees the points an
   "zeroIfLowest": [0, 2], "multiplier": 3, "passPercent": 60}}
 ```
 
-Levels are best first. A `fromKeyPoints` criterion follows the exercise's `keyPoints`
+Levels are best first. A `"selfRated": true` criterion is left to the learner (the AI coach
+doesn't rate it — e.g. pronunciation from a transcript). A `fromKeyPoints` criterion follows the exercise's `keyPoints`
 covered (all → first level, one missing → second, …). Bonuses add one point each, but only
 when no criterion is below its second level and not all are at the best. `zeroIfLowest`
 lists criteria whose lowest level scores the whole answer zero. The sum is multiplied by

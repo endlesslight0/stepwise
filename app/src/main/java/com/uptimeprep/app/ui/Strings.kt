@@ -69,6 +69,7 @@ data class Strings(
     val rubricPoints: (points: Int, max: Int, pass: Int) -> String,
     val checklistTitle: String,
     val speakPlaceholder: String,
+    val handInPlaceholder: String,
     val micStart: String,
     val micListening: String,
     val noRecognizer: String,
@@ -128,6 +129,9 @@ data class Strings(
     val failed: String,
     val passMark: (String) -> String,
     val examMistakes: (Int) -> String,
+    val rateTitle: String,
+    val rateIntro: (left: Int) -> String,
+    val playFailed: String,
 )
 
 val En = Strings(
@@ -188,6 +192,7 @@ val En = Strings(
     rubricPoints = { p, max, pass -> "$p / $max points (pass from $pass)" },
     checklistTitle = "Did you cover these?",
     speakPlaceholder = "Tap the microphone and speak – or type.",
+    handInPlaceholder = "Your answer. You'll rate it after the test, off the clock.",
     micStart = "Speak",
     micListening = "Listening… tap to stop",
     noRecognizer = "No speech recognition on this device – type your answer instead.",
@@ -244,6 +249,9 @@ val En = Strings(
     failed = "Not passed",
     passMark = { "pass from $it" },
     examMistakes = { n -> "$n ${if (n == 1) "task goes" else "tasks go"} into your practice deck." },
+    rateTitle = "Rate your answers",
+    rateIntro = { n -> "Time's up for answering. Examiners rate written and spoken answers afterwards – now it's your turn ($n left). The AI coach can help." },
+    playFailed = "The voice couldn't be started. Read the script instead, or try again later.",
 )
 
 val De = Strings(
@@ -304,6 +312,7 @@ val De = Strings(
     rubricPoints = { p, max, pass -> "$p / $max Punkte (bestanden ab $pass)" },
     checklistTitle = "Haben Sie das alles gesagt?",
     speakPlaceholder = "Tippen Sie aufs Mikrofon und sprechen Sie – oder schreiben Sie.",
+    handInPlaceholder = "Ihre Antwort. Bewertet wird nach der Prüfung, ohne Zeitdruck.",
     micStart = "Sprechen",
     micListening = "Ich höre zu … zum Beenden tippen",
     noRecognizer = "Keine Spracherkennung auf diesem Gerät – bitte tippen Sie Ihre Antwort.",
@@ -340,7 +349,7 @@ val De = Strings(
     chestLocked = "Schließen Sie zuerst Wiederholung und Prüfungstraining dieser Einheit ab.",
     lessonDetails = { n, xp, m -> "$n Aufgaben · bis zu $xp XP\n$m von $n sicher beherrscht" },
     reviewDetails = { "$it Aufgaben aus dieser Einheit, Ihre Fehler zuerst. Kostet keine Herzen und bringt eins zurück." },
-    interviewDetails = { "$it Aufgaben im Prüfungsformat, je etwa 3 Minuten. Sprechen oder schreiben Sie, dann prüfen Sie sich selbst." },
+    interviewDetails = { "$it offene Fragen. Sprechen oder schreiben Sie, dann prüfen Sie sich selbst." },
     chestTitleDialog = "Bonustruhe!",
     chestText = { "+$it XP, weil Sie die ganze Einheit geschafft haben." },
     chestAlready = "Schon geöffnet.",
@@ -360,6 +369,9 @@ val De = Strings(
     failed = "Nicht bestanden",
     passMark = { "bestanden ab $it" },
     examMistakes = { n -> "$n ${if (n == 1) "Aufgabe kommt" else "Aufgaben kommen"} in Ihre Übungsrunde." },
+    rateTitle = "Bewerten Sie Ihre Antworten",
+    rateIntro = { n -> "Die Prüfungszeit ist vorbei. Schriftliche und mündliche Leistungen bewerten die Prüfenden danach – jetzt sind Sie dran (noch $n). Der KI-Coach kann helfen." },
+    playFailed = "Die Sprachausgabe ließ sich nicht starten. Lesen Sie den Text stattdessen oder versuchen Sie es später noch einmal.",
 )
 
 fun stringsFor(language: String): Strings = if (language == "de") De else En

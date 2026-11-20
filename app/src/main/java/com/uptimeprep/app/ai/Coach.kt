@@ -57,6 +57,7 @@ data class Correction(val original: String, val corrected: String, val note: Str
 data class RubricFeedback(
     /** Indices of the key points the answer covered. */
     val covered: List<Int>,
+    /** Level index per criterion (0 = best); -1 for criteria only the learner rates. */
     val levels: List<Int>,
     val bonuses: List<Int>,
     val strengths: String,
@@ -119,7 +120,12 @@ class Coach(
         val rubric = requireNotNull(exercise.grading) { "no rubric" }
         val criteria = rubric.criteria.mapIndexed { i, c ->
             val levels = c.levels.mapIndexed { l, level -> "    level $l = ${level.label} (${level.points} points): ${level.description}" }.joinToString("\n")
-            "$i. ${c.name}${if (c.fromKeyPoints) " (follows the key points covered: all = level 0, one missing = level 1, …)" else ""}\n$levels"
+            val note = when {
+                c.selfRated -> " (rated by the learner, not by you: give -1)"
+                c.fromKeyPoints -> " (follows the key points covered: all = level 0, one missing = level 1, …)"
+                else -> ""
+            }
+            "$i. ${c.name}$note\n$levels"
         }.joinToString("\n")
         val bonuses = rubric.bonuses.mapIndexed { i, b -> "$i. $b" }.joinToString("\n").ifEmpty { "(none)" }
         val keyPoints = exercise.keyPoints.mapIndexed { i, p -> "$i. $p" }.joinToString("\n")
@@ -164,9 +170,13 @@ class Coach(
         )
         val raw = json.decodeFromString(RubricFeedback.serializer(), ask(prompt, schema))
         val covered = raw.covered.filter { it in exercise.keyPoints.indices }.distinct()
+        // -1 = left for the learner to rate.
         val levels = rubric.criteria.mapIndexed { i, c ->
-            if (c.fromKeyPoints) Rubrics.levelFromKeyPoints(c, covered.size, exercise.keyPoints.size)
-            else raw.levels.getOrElse(i) { c.levels.lastIndex }.coerceIn(0, c.levels.lastIndex)
+            when {
+                c.selfRated -> -1
+                c.fromKeyPoints -> Rubrics.levelFromKeyPoints(c, covered.size, exercise.keyPoints.size)
+                else -> raw.levels.getOrElse(i) { c.levels.lastIndex }.coerceIn(0, c.levels.lastIndex)
+            }
         }
         return raw.copy(covered = covered, levels = levels, bonuses = raw.bonuses.filter { it in rubric.bonuses.indices }.distinct())
     }

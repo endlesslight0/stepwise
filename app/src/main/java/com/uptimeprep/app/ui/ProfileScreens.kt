@@ -104,7 +104,7 @@ fun ProfileScreen(state: UiState, vm: AppViewModel) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     StatTile("TOTAL XP", "${p.totalXp}", Gold, Icons.Filled.Bolt, Modifier.weight(1f))
-                    StatTile("TO REVIEW", "${p.reviewDeckSize}", MaterialTheme.colorScheme.secondary, Icons.Filled.FitnessCenter, Modifier.weight(1f))
+                    StatTile("TO REVIEW", "${vm.reviewDeckSize()}", MaterialTheme.colorScheme.secondary, Icons.Filled.FitnessCenter, Modifier.weight(1f))
                 }
             }
             item {

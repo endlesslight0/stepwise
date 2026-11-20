@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.printToString
@@ -236,10 +237,18 @@ class AppFlowTest {
         tapDescription(written.title)
         waitForText("PRÜFUNG STARTEN")
         tap("PRÜFUNG STARTEN")
-        repeat(written.sections.sumOf { s -> s.parts.sumOf { it.exercises.size } }) {
+        // Skip to the letter, write it and hand it in: it's rated after the clock, not during it.
+        repeat(written.sections.sumOf { s -> s.parts.sumOf { it.exercises.size } } - 1) {
             waitForText("Überspringen")
             tap("Überspringen")
         }
+        waitForText("Wörter")
+        rule.onNode(hasSetTextAction()).performTextInput("Liebe Frau Roth, leider kann ich nicht kommen.")
+        tap("WEITER")
+        waitForText("Bewerten Sie Ihre Antworten")
+        rule.onNodeWithText("Liebe Frau Roth, leider kann ich nicht kommen.").assertIsDisplayed()
+        tap("Überspringen")
+
         waitForText("Nicht bestanden")
         rule.onNodeWithText("bestanden ab 135").assertIsDisplayed()
     }

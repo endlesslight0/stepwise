@@ -30,10 +30,16 @@ data class Course(
     @Transient val tracks: List<Track> = emptyList(),
     @Transient val behavioralQuestions: List<BehavioralQuestion> = emptyList(),
 ) {
-    /** Review-deck refs of every exercise in the course, unit tests included. */
-    val refs: Set<String> get() = tracks.flatMap { t ->
-        t.lessons.flatMap { it.exerciseRefs() } + t.units.flatMap { u -> u.test?.exercises?.indices?.map { testRef(u, it) }.orEmpty() }
-    }.toSet()
+    /** Every exercise of the course by its review-deck ref, unit tests included; built once. */
+    val exercisesByRef: Map<String, Exercise> by lazy {
+        tracks.flatMap { t ->
+            t.lessons.flatMap { l -> l.exerciseRefs().zip(l.exercises) } +
+                t.units.flatMap { u -> u.test?.exercises.orEmpty().mapIndexed { i, ex -> testRef(u, i) to ex } }
+        }.toMap()
+    }
+
+    /** Review-deck refs of every exercise in the course. */
+    val refs: Set<String> get() = exercisesByRef.keys
 }
 
 @Serializable
@@ -235,6 +241,8 @@ data class Criterion(
     val levels: List<Level>,
     /** Rated by key points covered: all → first level, one missing → second, and so on. */
     val fromKeyPoints: Boolean = false,
+    /** Only the learner can rate it (pronunciation can't be judged from a transcript); the AI coach leaves it. */
+    val selfRated: Boolean = false,
 )
 
 /**

@@ -39,10 +39,6 @@ class ContentRepositoryTest {
         val perCourse = repo.courses.map { it.refs }
         assertEquals(repo.refs, perCourse.flatten().toSet())
         assertEquals(repo.refs.size, perCourse.sumOf { it.size })
-        for (course in repo.courses) {
-            val lesson = course.tracks.first().lessons.first()
-            assertEquals(course.id, repo.courseOfLesson(lesson.id)?.id)
-        }
     }
 
     @Test fun `the course id written into tracks' lessons is unchanged for existing devops progress`() {
