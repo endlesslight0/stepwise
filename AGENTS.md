@@ -29,8 +29,9 @@ Its extra keeps (`minified-rules.pro`) only cover what the test APK itself calls
 `gradle.properties` keeps builds light enough for a laptop with modest RAM: one JVM (Kotlin compiles
 in-process, no separate Kotlin daemon), a 3 GB heap (R8 on release runs out at 2 GB), G1
 returning idle heap to the OS, and a 30-minute daemon idle timeout. `./gradlew --stop` frees
-it immediately. Waydroid holds ~1 GB while running, even frozen: drive it through
-`scripts/waydroid-run`, which stops the session when the command ends.
+it immediately. Waydroid holds ~1 GB while running, even frozen: run a round of device
+checks between `scripts/waydroid-run --start` and `--stop` (stop once the round is done,
+typically after the release build is checked — not around every command).
 
 `keystore.properties` (git-ignored) holds `storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`; the keystore lives in `signing/` (git-ignored). Without it, release falls
@@ -77,20 +78,22 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
 ## Running on Android (Waydroid)
 
 Any device or emulator works with adb. On Linux hosts where the Android emulator won't run
-(it can hang under KVM on some kernels), Waydroid (Android 13, x86_64) runs the app. Wrap anything that needs it in
-`scripts/waydroid-run`: it starts Waydroid (~15 s), connects adb over TCP, exports
-`ANDROID_SERIAL`, keeps Android awake and phone-shaped (1080x2340 @ 450 dpi) for the run, then
-undoes that and stops the session — on failure and Ctrl-C too. A session that was already
-running is left running.
+(it can hang under KVM on some kernels), Waydroid (Android 13, x86_64) runs the app through
+`scripts/waydroid-run`.
+`--start` boots it (~15 s), connects adb over TCP, keeps Android awake and phone-shaped
+(1080x2340 @ 450 dpi) and leaves it running; commands run with `scripts/waydroid-run <cmd>`
+then reuse it (with `ANDROID_SERIAL` set); `--stop` undoes the screen settings and stops it.
+A command run while Waydroid is down starts it just for that command — fine for a one-off,
+wasteful for a series: start once, run the checks, stop at the end.
 
 ```sh
 # one-off: authorise this host's adb key (Android's system uid maps to the host user)
 cp ~/.android/adbkey.pub ~/.local/share/waydroid/data/misc/adb/adb_keys
+scripts/waydroid-run --start
 scripts/waydroid-run adb install -r app/build/outputs/apk/release/app-release.apk
-scripts/waydroid-run bash   # interactive session; Waydroid stops when the shell exits
-# inside it:
-adb shell am start -n com.uptimeprep.app/.MainActivity
-adb exec-out screencap -p > shot.png
+scripts/waydroid-run adb shell am start -n com.uptimeprep.app/.MainActivity
+scripts/waydroid-run adb exec-out screencap -p > shot.png
+scripts/waydroid-run --stop
 ```
 
 Don't start Waydroid headless (`waydroid session start`): with no window Android sleeps within
@@ -109,7 +112,7 @@ from F-Droid (Waydroid is x86_64 without ARM translation, so apps need x86_64 bu
   (`ime enable`) for the model screen to open; the app's keyboard choice is unchanged.
 
 Waydroid's microphone is the desktop's. To test dictation without talking, tap a speaking
-task's microphone, then run `scripts/waydroid-say "Ich heiße …"` (inside `waydroid-run`):
+task's microphone, then run `scripts/waydroid-say "Ich heiße …"` while Waydroid is up:
 eSpeak NG says it into a temporary virtual microphone that only Waydroid hears.
 
 `uiautomator dump` exposes Compose text with bounds, so screens can be driven with

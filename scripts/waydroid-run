@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Run a command against Waydroid, starting it first and stopping it afterwards.
+# Run commands against Waydroid. For a round of device checks, start it once and stop it when
+# the round is done (typically after the release build is checked), not around every command:
 #
-#   scripts/waydroid-run ./gradlew connectedMinifiedAndroidTest
+#   scripts/waydroid-run --start     # boot, keep awake and phone-shaped, leave running
 #   scripts/waydroid-run adb install -r app/build/outputs/apk/release/app-release.apk
-#   scripts/waydroid-run bash        # interactive: Waydroid stops when the shell exits
+#   scripts/waydroid-run ./gradlew connectedMinifiedAndroidTest
+#   scripts/waydroid-run --stop      # undo the screen settings and stop the session
 #
-# The command sees ANDROID_SERIAL (so adb and Gradle pick Waydroid) and a phone-shaped
-# screen. The session is stopped on exit (also on failure or Ctrl-C) unless it was already
-# running beforehand, so a session someone opened by hand is left alone.
+# A command run while Waydroid is up uses it as it is and leaves it running. A command run while
+# it is down starts it just for that command and stops it afterwards (also on failure or Ctrl-C).
+# Commands see ANDROID_SERIAL, so adb and Gradle pick Waydroid.
 set -euo pipefail
 
-[ $# -gt 0 ] || { sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2; }
+[ $# -gt 0 ] || { sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2; }
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 sdk=${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' "$root/local.properties" 2>/dev/null)}
@@ -18,52 +20,55 @@ adb=${sdk:+$sdk/platform-tools/}adb
 export PATH="${sdk:+$sdk/platform-tools:}$PATH"
 
 running() { waydroid status 2>/dev/null | grep -q '^Session:.*RUNNING'; }
-was_running=false
-running && was_running=true
+serial_of() { echo "$(waydroid status | awk '/^IP address:/{print $3}'):5555"; }
 
-serial=
-cleanup() {
-    if [ -n "$serial" ]; then
-        timeout 20 "$adb" -s "$serial" shell 'wm size reset; wm density reset; svc power stayon false' </dev/null >/dev/null 2>&1 || true
-    fi
-    if ! $was_running; then
+stop() {
+    if running; then
+        timeout 20 "$adb" -s "$(serial_of)" shell 'wm size reset; wm density reset; svc power stayon false' </dev/null >/dev/null 2>&1 || true
         echo "waydroid-run: stopping Waydroid" >&2
         waydroid session stop >/dev/null 2>&1 || true
     fi
 }
-trap cleanup EXIT
-trap 'exit 130' INT TERM
 
-# show-full-ui starts the session if needed and unfreezes a sleeping one; a headless
-# `session start` freezes as soon as Android's screen times out, before adb gets a word in.
-echo "waydroid-run: starting Waydroid" >&2
-setsid waydroid show-full-ui </dev/null >/dev/null 2>&1 &
+# Boots Waydroid (or wakes it) and gets it ready: adb connected, awake, phone-shaped.
+start() {
+    # show-full-ui starts the session if needed and unfreezes a sleeping one; a headless
+    # `session start` freezes as soon as Android's screen times out, before adb gets a word in.
+    echo "waydroid-run: starting Waydroid" >&2
+    setsid waydroid show-full-ui </dev/null >/dev/null 2>&1 &
+    for _ in $(seq 60); do running && break; sleep 1; done
+    running || { echo "waydroid-run: session did not start" >&2; exit 1; }
+    local serial booted=
+    serial=$(serial_of)
+    for _ in $(seq 120); do
+        "$adb" connect "$serial" </dev/null >/dev/null 2>&1 || true
+        booted=$(timeout 5 "$adb" -s "$serial" shell getprop sys.boot_completed </dev/null 2>/dev/null | tr -d '\r') || true
+        [ "$booted" = 1 ] && break
+        sleep 1
+    done
+    if [ "$booted" != 1 ]; then
+        echo "waydroid-run: no adb on $serial (is ~/.android/adbkey.pub in" \
+            "~/.local/share/waydroid/data/misc/adb/adb_keys?)" >&2
+        exit 1
+    fi
+    # Keep Android awake while it's up: when its screen times out Waydroid freezes (or, with
+    # suspend_action = stop, shuts down) mid-test.
+    "$adb" -s "$serial" shell 'svc power stayon true; wm size 1080x2340; wm density 450' </dev/null
+    echo "waydroid-run: ready on $serial" >&2
+}
 
-for _ in $(seq 60); do running && break; sleep 1; done
-running || { echo "waydroid-run: session did not start" >&2; exit 1; }
-ip=$(waydroid status | awk '/^IP address:/{print $3}')
-serial=$ip:5555
+case "$1" in
+    --start) running || start; exit 0 ;;
+    --stop) stop; exit 0 ;;
+esac
 
-booted=
-for _ in $(seq 120); do
-    "$adb" connect "$serial" </dev/null >/dev/null 2>&1 || true
-    booted=$(timeout 5 "$adb" -s "$serial" shell getprop sys.boot_completed </dev/null 2>/dev/null | tr -d '\r') || true
-    [ "$booted" = 1 ] && break
-    sleep 1
-done
-if [ "$booted" != 1 ]; then
-    echo "waydroid-run: no adb on $serial (is ~/.android/adbkey.pub in" \
-        "~/.local/share/waydroid/data/misc/adb/adb_keys?)" >&2
-    exit 1
+if ! running; then
+    trap stop EXIT
+    trap 'exit 130' INT TERM
+    start
 fi
-
-# Keep Android awake for the whole run: when its screen times out Waydroid freezes (or,
-# with suspend_action = stop, shuts down) mid-test.
-"$adb" -s "$serial" shell 'svc power stayon true; wm size 1080x2340; wm density 450' </dev/null
-
-echo "waydroid-run: ready on $serial" >&2
+serial=$(serial_of)
+"$adb" connect "$serial" </dev/null >/dev/null 2>&1 || true
 export ANDROID_SERIAL=$serial
 set +e
 "$@"
-status=$?
-exit $status
