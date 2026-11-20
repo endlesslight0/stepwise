@@ -99,9 +99,18 @@ about two minutes, and Waydroid then freezes the container (adb hangs) or, with
 session down. The latter also stops a Waydroid left idle without its window; an open window keeps
 it awake.
 
-Waydroid has no Google services, so no text-to-speech by default; eSpeak NG (F-Droid,
-`com.reecedunn.espeak`) is installed there and set as the default engine for testing
-listening tasks. Open `com.reecedunn.espeak/.DownloadVoiceData` once after installing it.
+Waydroid has no Google services, so speech needs open-source stand-ins, installed there
+from F-Droid (Waydroid is x86_64 without ARM translation, so apps need x86_64 builds):
+
+- Text-to-speech (listening tasks): eSpeak NG (`com.reecedunn.espeak`), the default engine.
+  Open `com.reecedunn.espeak/.DownloadVoiceData` once after installing it.
+- Speech recognition (speaking tasks): Sayboard (`com.elishaazaria.sayboard`, Vosk) with the
+  small German model, set as `voice_recognition_service`. Its keyboard has to be enabled
+  (`ime enable`) for the model screen to open; the app's keyboard choice is unchanged.
+
+Waydroid's microphone is the desktop's. To test dictation without talking, tap a speaking
+task's microphone, then run `scripts/waydroid-say "Ich heiße …"` (inside `waydroid-run`):
+eSpeak NG says it into a temporary virtual microphone that only Waydroid hears.
 
 `uiautomator dump` exposes Compose text with bounds, so screens can be driven with
 `input tap`. Waydroid follows the system dark theme — check screens there in dark mode.

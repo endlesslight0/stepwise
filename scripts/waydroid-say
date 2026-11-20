@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Speak a sentence into Waydroid's microphone, to test dictation without talking.
+#
+#   scripts/waydroid-say "Ich heiße Daniel und komme aus Brasilien."
+#   scripts/waydroid-say -v en "My name is Daniel."
+#
+# Run it while an app in Waydroid is listening (e.g. after tapping a speaking task's microphone).
+# eSpeak NG says the text into a temporary virtual microphone, and only Waydroid's recording stream
+# is moved to it, so the desktop's own microphone setting is untouched. Removed again on exit.
+set -euo pipefail
+
+voice=de
+if [ "${1:-}" = "-v" ]; then voice=$2; shift 2; fi
+[ $# -gt 0 ] || { sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 2; }
+
+sink=waydroid_say_$$
+module=$(pactl load-module module-null-sink sink_name="$sink" sink_properties=device.description=WaydroidSay)
+trap 'pactl unload-module "$module"' EXIT
+
+# Waydroid's recording stream, once the app has started listening.
+stream=
+for _ in $(seq 20); do
+    stream=$(pactl list source-outputs | awk '
+        /^Source Output #/ { id = substr($3, 2) }
+        /application.name = "Waydroid"/ { print id }' | tail -1)
+    [ -n "$stream" ] && break
+    sleep 0.5
+done
+[ -n "$stream" ] || { echo "waydroid-say: Waydroid isn't recording (tap the microphone first)" >&2; exit 1; }
+
+pactl move-source-output "$stream" "$sink.monitor"
+espeak-ng -v "$voice" -s 130 "$*" --stdout | paplay -d "$sink"
+# Let the recognizer hear the silence after the sentence and finish.
+sleep 3
