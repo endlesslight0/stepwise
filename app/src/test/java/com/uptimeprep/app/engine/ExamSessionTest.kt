@@ -102,7 +102,7 @@ class ExamSessionTest {
     }
 
     @Test fun `when time runs out, the task on screen keeps what was answered so far`() {
-        val s = ExamSession.start(exam, "m1:test").timeUp(Response.Answers(listOf(0, 0, 0, -1, -1)))
+        val s = ExamSession.start(exam, "m1:test").timeUp("m1:test#0", Response.Answers(listOf(0, 0, 0, -1, -1)))
 
         assertEquals(1, s.section)
         assertEquals(15.0, s.result().sections[0].parts[0].points, 0.0) // 3 of 5 questions
@@ -123,5 +123,22 @@ class ExamSessionTest {
     @Test fun `a blank written answer is not waiting for a rating`() {
         val s = ExamSession.start(exam, "m1:test").answer(picks(5, 5)).answer(picks(10, 10)).answer(Response.Written("  "))
         assertEquals(emptyList<SessionItem>(), s.toRate)
+    }
+
+    @Test fun `a draft left over from the previous task is not filed under the next one`() {
+        // Next was tapped just before the deadline: the screen's last draft still belongs to task #0.
+        val s = ExamSession.start(exam, "m1:test").answer(picks(5, 5)).timeUp("m1:test#0", Response.Answers(List(5) { 0 }))
+
+        assertEquals(1, s.section)
+        assertEquals(listOf(25.0, 0.0), s.result().sections[0].parts.map { it.points })
+    }
+
+    @Test fun `leaving the rating step keeps the exam, with unrated answers at zero`() {
+        val s = ExamSession.start(exam, "m1:test").answer(picks(5, 5)).answer(picks(10, 10)).answer(Response.Written("Liebe …"))
+            .leaveAllUnrated()
+
+        assertEquals(emptyList<SessionItem>(), s.toRate)
+        assertEquals(listOf(50.0, 0.0), s.result().sections.map { it.points })
+        assertEquals(listOf("m1:test#2"), s.result().mistakes)
     }
 }

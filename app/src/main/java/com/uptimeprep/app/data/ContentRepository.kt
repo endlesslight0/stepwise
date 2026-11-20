@@ -4,13 +4,9 @@ import android.content.res.AssetManager
 import com.uptimeprep.app.content.BehavioralQuestion
 import com.uptimeprep.app.content.ContentParser
 import com.uptimeprep.app.content.Course
-import com.uptimeprep.app.content.Exercise
 import com.uptimeprep.app.content.MixedTrack
 import com.uptimeprep.app.content.Track
-import com.uptimeprep.app.content.exercises
-import com.uptimeprep.app.content.testRef
 import com.uptimeprep.app.content.withRubrics
-import com.uptimeprep.app.engine.sessionItems
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.FileNotFoundException
@@ -38,13 +34,8 @@ class ContentRepository(val courses: List<Course>) {
     /** Every track of every course. */
     val tracks: List<Track> = courses.flatMap { it.tracks }
 
-    private val byRef: Map<String, Exercise> =
-        tracks.flatMap { it.lessons }.flatMap { it.sessionItems() }.associate { it.ref to it.exercise } +
-            tracks.flatMap { it.units }.flatMap { u -> u.test?.exercises.orEmpty().mapIndexed { i, ex -> testRef(u, i) to ex } }
-
-    fun exercise(ref: String): Exercise? = byRef[ref]
-
-    val refs: Set<String> get() = byRef.keys
+    /** Review-deck refs of every exercise in every course. */
+    val refs: Set<String> get() = courses.flatMapTo(mutableSetOf()) { it.refs }
 
     fun course(id: String?): Course? = courses.firstOrNull { it.id == id }
 

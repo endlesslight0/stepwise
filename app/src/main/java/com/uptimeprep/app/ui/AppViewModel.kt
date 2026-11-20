@@ -231,7 +231,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun skipExamTask() = moveExam { it.skip() }
 
     /** The section's time is up; the task on screen keeps what was answered so far ([draft]). */
-    fun examTimeUp(draft: Response?) = moveExam { it.timeUp(draft) }
+    fun examTimeUp(ref: String, draft: Response?) = moveExam { it.timeUp(ref, draft) }
+
+    /** Leaving the rating step keeps the exam: answers not yet rated score nothing. */
+    fun finishExamUnrated() = moveExam { it.leaveAllUnrated() }
 
     fun rateExamAnswer(ref: String, rating: Response.Rated) = moveExam { it.rate(ref, rating) }
 

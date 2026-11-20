@@ -35,8 +35,8 @@ entirely in German. Original content in the exam's formats, 222 exercises:
 
 ## Install on your phone
 
-1. Copy `dist/stepwise-1.1.1.apk` to the phone (USB, cloud drive, or
-   `adb install dist/stepwise-1.1.1.apk`).
+1. Copy `dist/stepwise-1.1.2.apk` to the phone (USB, cloud drive, or
+   `adb install dist/stepwise-1.1.2.apk`).
 2. Open it from *My Files*; allow "Install unknown apps" for that source when asked.
 
 ## Develop

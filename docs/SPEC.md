@@ -131,7 +131,9 @@ doubled for parts 2 and 3. The certificate needs ≥ 60% in both the written and
   second tries (they can be skipped); no hearts. When a section's time runs out, the task on
   screen keeps whatever was answered (e.g. 9 of 10 matches). Written and spoken answers are
   only handed in during the test; like telc's examiners, the learner rates them afterwards,
-  off the clock (self-assessment or AI coach), or skips the rating (0 points). The result
+  off the clock (self-assessment or AI coach), or skips the rating (0 points); leaving the
+  rating step keeps the result with unrated answers at 0. A test in progress lives only in
+  memory: if Android ends the app in the background, the attempt is lost (like a lesson). The result
   shows points per part in the exam's scoring (to the half point) and the pass mark; misses
   go to the review deck.
 - **Modelltest:** a unit with no lessons and only a test is a full mock exam; the German

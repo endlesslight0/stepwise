@@ -70,12 +70,13 @@ fun ExamScreen(state: UiState, vm: AppViewModel) {
 
     val deadline = exam.sectionStartedAt + section.minutes * 60_000L
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val draft by rememberUpdatedState(pending)
+    // The draft travels with its task, so a draft from the task just left can't be filed under the next.
+    val draft by rememberUpdatedState(item.ref to pending)
     LaunchedEffect(deadline) {
         while (true) {
             now = System.currentTimeMillis()
             if (now >= deadline) {
-                vm.examTimeUp(draft)
+                vm.examTimeUp(draft.first, draft.second)
                 break
             }
             delay(1_000)
@@ -168,10 +169,10 @@ fun ExamRatingScreen(state: UiState, vm: AppViewModel) {
     if (confirmQuit) {
         AlertDialog(
             onDismissRequest = { confirmQuit = false },
-            title = { Text(s.examQuitTitle) },
-            text = { Text(s.examQuitText) },
-            confirmButton = { TextButton(onClick = { confirmQuit = false; vm.quitExam() }) { Text(s.quit, color = Bad) } },
-            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(s.keepLearning) } },
+            title = { Text(s.rateQuitTitle) },
+            text = { Text(s.rateQuitText) },
+            confirmButton = { TextButton(onClick = { confirmQuit = false; vm.finishExamUnrated() }) { Text(s.rateQuitConfirm) } },
+            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(s.keepRating) } },
         )
     }
 }

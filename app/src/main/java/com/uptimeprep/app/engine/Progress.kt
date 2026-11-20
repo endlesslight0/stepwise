@@ -131,8 +131,6 @@ data class Progress(
     fun dueReviews(today: LocalDate): List<String> =
         review.filterValues { LocalDate.parse(it.due) <= today }.keys.toList()
 
-    val reviewDeckSize: Int get() = review.size
-
     /** Drops review cards whose exercise no longer exists (content changed between versions). */
     fun withoutUnknownCards(known: Set<String>): Progress = copy(review = review.filterKeys { it in known })
 

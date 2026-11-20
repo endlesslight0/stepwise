@@ -132,6 +132,10 @@ data class Strings(
     val rateTitle: String,
     val rateIntro: (left: Int) -> String,
     val playFailed: String,
+    val rateQuitTitle: String,
+    val rateQuitText: String,
+    val rateQuitConfirm: String,
+    val keepRating: String,
 )
 
 val En = Strings(
@@ -252,6 +256,10 @@ val En = Strings(
     rateTitle = "Rate your answers",
     rateIntro = { n -> "Time's up for answering. Examiners rate written and spoken answers afterwards – now it's your turn ($n left). The AI coach can help." },
     playFailed = "The voice couldn't be started. Read the script instead, or try again later.",
+    rateQuitTitle = "Finish without rating?",
+    rateQuitText = "Your result is kept; the answers you haven't rated yet score 0 points.",
+    rateQuitConfirm = "Finish",
+    keepRating = "Keep rating",
 )
 
 val De = Strings(
@@ -372,6 +380,10 @@ val De = Strings(
     rateTitle = "Bewerten Sie Ihre Antworten",
     rateIntro = { n -> "Die Prüfungszeit ist vorbei. Schriftliche und mündliche Leistungen bewerten die Prüfenden danach – jetzt sind Sie dran (noch $n). Der KI-Coach kann helfen." },
     playFailed = "Die Sprachausgabe ließ sich nicht starten. Lesen Sie den Text stattdessen oder versuchen Sie es später noch einmal.",
+    rateQuitTitle = "Ohne Bewertung abschließen?",
+    rateQuitText = "Ihr Ergebnis wird gespeichert; noch nicht bewertete Antworten bekommen 0 Punkte.",
+    rateQuitConfirm = "Abschließen",
+    keepRating = "Weiter bewerten",
 )
 
 fun stringsFor(language: String): Strings = if (language == "de") De else En

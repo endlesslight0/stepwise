@@ -418,7 +418,8 @@ private fun OpenAnswerView(
     AnswerField(answer, { answer = it }, enabled = !locked && !revealed, speak = ex.speak, minHeight = 140.dp)
     if (!revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
+            // Self-check waits for a coach request in flight, so the coach can't overwrite a rating later.
+            OutlinedButton(onClick = { revealed = true }, enabled = !loading, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
             if (hasCoach) {
                 OutlinedButton(
                     enabled = answer.isNotBlank() && !loading,
@@ -430,6 +431,7 @@ private fun OpenAnswerView(
                                     feedback = fb
                                     covered.clear(); covered.addAll(fb.covered)
                                     revealed = true
+                                    report()
                                 }
                                 .onFailure { error = it.message ?: s.coachUnavailable }
                             loading = false
@@ -507,6 +509,8 @@ private fun PassageView(ex: Passage, locked: Boolean, onResponse: (Response?) ->
     // Partial answers are reported too (-1 = blank): a lesson only checks complete ones, but a test
     // whose time runs out keeps them.
     fun report() = onResponse(if (picks.all { it == null }) null else Response.Answers(picks.map { it ?: -1 }))
+    // Picks restored after the activity is recreated must reach the screen's pending answer again.
+    LaunchedEffect(Unit) { report() }
 
     if (ex.audio.isEmpty()) {
         TextCard(ex.text)
@@ -598,6 +602,7 @@ private fun ListenPanel(ex: Passage, locked: Boolean) {
                 if (player.play(ex.audio) { playing = false }) {
                     played++
                     playing = true
+                    failed = false
                 } else {
                     failed = true
                 }
@@ -655,7 +660,8 @@ fun RubricAnswerView(
     AnswerField(answer, { answer = it }, enabled = fixedAnswer == null && !locked && !revealed, speak = ex.speak, minHeight = 220.dp, countWords = true)
     if (!revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
+            // Self-check waits for a coach request in flight, so the coach can't overwrite a rating later.
+            OutlinedButton(onClick = { revealed = true }, enabled = !loading, modifier = Modifier.weight(1f)) { Text(s.selfCheck) }
             if (hasCoach) {
                 OutlinedButton(
                     enabled = answer.isNotBlank() && !loading,
@@ -669,6 +675,7 @@ fun RubricAnswerView(
                                     bonuses.clear(); bonuses.addAll(fb.bonuses)
                                     fb.levels.forEachIndexed { i, l -> if (i in levels.indices && l >= 0) levels[i] = l }
                                     revealed = true
+                                    report() // the rating on screen is the one handed in, even if already revealed
                                 }
                                 .onFailure { error = it.message ?: s.coachUnavailable }
                             loading = false
@@ -856,6 +863,8 @@ private fun AnswerField(
 @Composable
 private fun HandInView(ex: OpenAnswer, onResponse: (Response?) -> Unit) {
     var answer by rememberSaveable { mutableStateOf("") }
+    // A text restored after the activity is recreated is handed in again.
+    LaunchedEffect(Unit) { if (answer.isNotBlank()) onResponse(Response.Written(answer)) }
     AnswerField(
         answer,
         { answer = it; onResponse(if (it.isBlank()) null else Response.Written(it)) },

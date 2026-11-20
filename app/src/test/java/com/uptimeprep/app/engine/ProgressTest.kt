@@ -129,9 +129,9 @@ class ProgressTest {
             p = p.completeReview(result(firstTry = listOf("a#2")), day, 0L)
             day = day.plusDays(60)
         }
-        assertEquals(1, p.reviewDeckSize)
+        assertEquals(1, p.review.size)
         p = p.completeReview(result(firstTry = listOf("a#2")), day, 0L)
-        assertEquals(0, p.reviewDeckSize)
+        assertEquals(0, p.review.size)
     }
 
     @Test fun `a story drill earns XP and keeps the streak alive`() {
