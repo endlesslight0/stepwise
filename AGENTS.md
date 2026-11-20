@@ -85,8 +85,11 @@ adb shell am start -n com.uptimeprep.app/.MainActivity
 adb exec-out screencap -p > shot.png
 ```
 
-Don't start Waydroid headless (`waydroid session start`): Android's screen times out after a
-minute and Waydroid freezes the container, so adb hangs.
+Don't start Waydroid headless (`waydroid session start`): with no window Android sleeps within
+about two minutes, and Waydroid then freezes the container (adb hangs) or, with
+`suspend_action = stop` in `/var/lib/waydroid/waydroid.cfg` (recommended), shuts the
+session down. The latter also stops a Waydroid left idle without its window; an open window keeps
+it awake.
 
 `uiautomator dump` exposes Compose text with bounds, so screens can be driven with
 `input tap`. Waydroid follows the system dark theme — check screens there in dark mode.
