@@ -9,24 +9,37 @@
 #
 # A command run while Waydroid is up uses it as it is and leaves it running. A command run while
 # it is down starts it just for that command and stops it afterwards (also on failure or Ctrl-C).
-# Commands see ANDROID_SERIAL, so adb and Gradle pick Waydroid.
+# Commands see ANDROID_SERIAL, so adb and Gradle pick Waydroid. --start on a session that is
+# already up (opened by hand, or frozen) wakes it and sets it up the same way.
 set -euo pipefail
 
 [ $# -gt 0 ] || { sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2; }
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-sdk=${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' "$root/local.properties" 2>/dev/null)}
+sdk=${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' "$root/local.properties" 2>/dev/null || true)}
 adb=${sdk:+$sdk/platform-tools/}adb
 export PATH="${sdk:+$sdk/platform-tools:}$PATH"
 
 running() { waydroid status 2>/dev/null | grep -q '^Session:.*RUNNING'; }
-serial_of() { echo "$(waydroid status | awk '/^IP address:/{print $3}'):5555"; }
+# Empty until Android has an address (waydroid status says UNKNOWN before its DHCP lease).
+serial_of() {
+    local ip
+    ip=$(waydroid status 2>/dev/null | awk '/^IP address:/{print $3}')
+    [[ $ip =~ ^[0-9]+(\.[0-9]+){3}$ ]] && echo "$ip:5555" || true
+}
 
 stop() {
+    running || return 0
+    local serial
+    serial=$(serial_of)
+    if [ -n "$serial" ]; then
+        timeout 20 "$adb" -s "$serial" shell 'wm size reset; wm density reset; svc power stayon false' </dev/null >/dev/null 2>&1 || true
+    fi
+    echo "waydroid-run: stopping Waydroid" >&2
+    waydroid session stop >/dev/null 2>&1 || true
     if running; then
-        timeout 20 "$adb" -s "$(serial_of)" shell 'wm size reset; wm density reset; svc power stayon false' </dev/null >/dev/null 2>&1 || true
-        echo "waydroid-run: stopping Waydroid" >&2
-        waydroid session stop >/dev/null 2>&1 || true
+        echo "waydroid-run: the session is still running" >&2
+        return 1
     fi
 }
 
@@ -38,14 +51,21 @@ start() {
     setsid waydroid show-full-ui </dev/null >/dev/null 2>&1 &
     for _ in $(seq 60); do running && break; sleep 1; done
     running || { echo "waydroid-run: session did not start" >&2; exit 1; }
-    local serial booted=
-    serial=$(serial_of)
+    local serial= booted=
     for _ in $(seq 120); do
-        "$adb" connect "$serial" </dev/null >/dev/null 2>&1 || true
-        booted=$(timeout 5 "$adb" -s "$serial" shell getprop sys.boot_completed </dev/null 2>/dev/null | tr -d '\r') || true
-        [ "$booted" = 1 ] && break
+        # Re-read each time: right after boot Android may not have its address yet.
+        serial=$(serial_of)
+        if [ -n "$serial" ]; then
+            "$adb" connect "$serial" </dev/null >/dev/null 2>&1 || true
+            booted=$(timeout 5 "$adb" -s "$serial" shell getprop sys.boot_completed </dev/null 2>/dev/null | tr -d '\r') || true
+            [ "$booted" = 1 ] && break
+        fi
         sleep 1
     done
+    if [ -z "$serial" ]; then
+        echo "waydroid-run: Android got no IP address (waydroid status says UNKNOWN)" >&2
+        exit 1
+    fi
     if [ "$booted" != 1 ]; then
         echo "waydroid-run: no adb on $serial (is ~/.android/adbkey.pub in" \
             "~/.local/share/waydroid/data/misc/adb/adb_keys?)" >&2
@@ -58,8 +78,9 @@ start() {
 }
 
 case "$1" in
-    --start) running || start; exit 0 ;;
-    --stop) stop; exit 0 ;;
+    # Always the full start: it also wakes a frozen session and sets up one opened by hand.
+    --start) start; exit 0 ;;
+    --stop) stop; exit ;;
 esac
 
 if ! running; then
@@ -68,6 +89,7 @@ if ! running; then
     start
 fi
 serial=$(serial_of)
+[ -n "$serial" ] || { echo "waydroid-run: Waydroid has no IP address yet; try scripts/waydroid-run --start" >&2; exit 1; }
 "$adb" connect "$serial" </dev/null >/dev/null 2>&1 || true
 export ANDROID_SERIAL=$serial
 set +e

@@ -113,7 +113,10 @@ from F-Droid (Waydroid is x86_64 without ARM translation, so apps need x86_64 bu
 
 Waydroid's microphone is the desktop's. To test dictation without talking, tap a speaking
 task's microphone, then run `scripts/waydroid-say "Ich heiße …"` while Waydroid is up:
-eSpeak NG says it into a temporary virtual microphone that only Waydroid hears.
+eSpeak NG says it into a temporary virtual microphone linked straight into Waydroid's
+recording stream (next to the desktop mic). Don't `pactl move-source-output` Waydroid's
+stream instead: WirePlumber saves a moved stream's target permanently, even with
+`node.stream.restore-target` off, and keeps pointing Waydroid's mic at it.
 
 `uiautomator dump` exposes Compose text with bounds, so screens can be driven with
 `input tap`. Waydroid follows the system dark theme — check screens there in dark mode.
