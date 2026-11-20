@@ -50,6 +50,12 @@ option — the reading, cloze and matching tasks of language exams:
  "explain": "…"}
 ```
 
+For a listening task, give an `audio` script instead of (or besides) `text`:
+`"audio": [{"speaker": "Moderatorin", "text": "…"}, …], "plays": 2`. The phone's
+text-to-speech reads it in the course's language, a different voice (or pitch) per speaker,
+at most `plays` times; the script is shown after answering. Write numbers the way they
+should be spoken when it matters ("vierzehn Uhr fünfunddreißig").
+
 A question uses its own `options`, or the passage's shared ones. Number questions in their
 `text` as the exam does; the app shows it as written. It counts as right when every
 question is.

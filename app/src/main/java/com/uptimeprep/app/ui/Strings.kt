@@ -7,6 +7,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * course's language. The app's own screens (profile, settings, Story Bank) stay English.
  */
 data class Strings(
+    /** Language tag of the course content, for text-to-speech. */
+    val language: String,
     // exercise instructions
     val choose: String,
     val chooseAll: String,
@@ -17,6 +19,7 @@ data class Strings(
     val categorize: String,
     val openQuestion: String,
     val read: String,
+    val listen: String,
     // session
     val check: String,
     val submitSelfCheck: String,
@@ -49,6 +52,12 @@ data class Strings(
     val hideModel: String,
     val questionsRight: (Int, Int) -> String,
     val pickOption: String,
+    val play: (left: Int) -> String,
+    val playing: String,
+    val noPlaysLeft: String,
+    val ttsMissing: String,
+    val showTranscript: String,
+    val transcript: String,
     // summary
     val outOfHearts: String,
     val flawless: String,
@@ -91,6 +100,7 @@ data class Strings(
 )
 
 val En = Strings(
+    language = "en",
     choose = "Select the correct answer",
     chooseAll = "Select all that apply",
     fillBlank = "Fill in the blank",
@@ -100,6 +110,7 @@ val En = Strings(
     categorize = "Sort each item",
     openQuestion = "Interview question",
     read = "Read and answer",
+    listen = "Listen and answer",
     check = "Check",
     submitSelfCheck = "Submit self-check",
     continueLabel = "Continue",
@@ -130,6 +141,12 @@ val En = Strings(
     hideModel = "Hide model answer",
     questionsRight = { right, of -> "$right of $of right" },
     pickOption = "Choose…",
+    play = { left -> if (left == 1) "Listen (last time)" else "Listen ($left plays left)" },
+    playing = "Playing…",
+    noPlaysLeft = "No plays left – answer from what you remember.",
+    ttsMissing = "No text-to-speech voice for this language. Install one in Android settings (Text-to-speech output), or read the script instead.",
+    showTranscript = "Read the script instead",
+    transcript = "Script",
     outOfHearts = "Out of hearts",
     flawless = "Flawless!",
     practiceDone = "Practice complete!",
@@ -170,6 +187,7 @@ val En = Strings(
 )
 
 val De = Strings(
+    language = "de",
     choose = "Wählen Sie die richtige Antwort",
     chooseAll = "Wählen Sie alle passenden Antworten",
     fillBlank = "Ergänzen Sie die Lücke",
@@ -179,6 +197,7 @@ val De = Strings(
     categorize = "Ordnen Sie zu",
     openQuestion = "Freie Antwort",
     read = "Lesen und antworten",
+    listen = "Hören und antworten",
     check = "Prüfen",
     submitSelfCheck = "Selbstkontrolle abschicken",
     continueLabel = "Weiter",
@@ -209,6 +228,12 @@ val De = Strings(
     hideModel = "Musterlösung ausblenden",
     questionsRight = { right, of -> "$right von $of richtig" },
     pickOption = "Auswählen …",
+    play = { left -> if (left == 1) "Anhören (letztes Mal)" else "Anhören (noch ${left}×)" },
+    playing = "Läuft …",
+    noPlaysLeft = "Sie haben den Text so oft gehört wie in der Prüfung – antworten Sie aus dem Gedächtnis.",
+    ttsMissing = "Keine deutsche Sprachausgabe gefunden. Installieren Sie in den Android-Einstellungen eine deutsche Stimme (Sprachausgabe) – oder lesen Sie den Text.",
+    showTranscript = "Text stattdessen lesen",
+    transcript = "Hörtext",
     outOfHearts = "Keine Herzen mehr",
     flawless = "Fehlerfrei!",
     practiceDone = "Übung geschafft!",

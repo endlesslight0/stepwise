@@ -355,7 +355,11 @@ private fun stepIcon(step: PathStep): ImageVector = when (step) {
 private val NodeWidth = 84.dp
 private val NodeHeight = 68.dp
 private val NodeDepth = 8.dp
-private val RingSize = 116.dp
+/** The mastery ring hugs the node (face and base) with an even gap. */
+private val RingGap = 7.dp
+private val RingStroke = 9.dp
+private val RingWidth = NodeWidth + (RingGap + RingStroke) * 2
+private val RingHeight = NodeHeight + NodeDepth + (RingGap + RingStroke) * 2
 private val OvalShape = GenericShape { size, _ -> addOval(Rect(0f, 0f, size.width, size.height)) }
 
 @Composable
@@ -396,7 +400,7 @@ private fun PathNode(
             )
         }
         Box(
-            Modifier.size(if (nodeState == NodeState.Current) RingSize else NodeWidth + NodeDepth),
+            if (nodeState == NodeState.Current) Modifier.size(RingWidth, RingHeight) else Modifier.size(NodeWidth + NodeDepth),
             contentAlignment = Alignment.Center,
         ) {
             if (nodeState == NodeState.Current) MasteryRing(mastery, color)
@@ -428,16 +432,17 @@ private fun OvalButton(face: Color, icon: ImageVector, iconTint: Color, descript
     }
 }
 
-/** Ring around the current node; fills with the lesson's mastered share. */
+/** Oval ring around the current node; fills clockwise from the top with the lesson's mastered share. */
 @Composable
-private fun MasteryRing(mastery: Float, color: Color, stroke: Dp = 8.dp) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    Canvas(Modifier.size(RingSize)) {
-        val width = stroke.toPx()
+private fun MasteryRing(mastery: Float, color: Color) {
+    // A neutral grey that stays visible on both the light and the dark background.
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    Canvas(Modifier.size(RingWidth, RingHeight)) {
+        val width = RingStroke.toPx()
         val inset = width / 2
         val arcSize = androidx.compose.ui.geometry.Size(size.width - width, size.height - width)
         val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
-        drawArc(track, 0f, 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = Stroke(width))
+        drawOval(track, topLeft = topLeft, size = arcSize, style = Stroke(width))
         if (mastery > 0f) {
             drawArc(color, -90f, 360f * mastery, useCenter = false, topLeft = topLeft, size = arcSize, style = Stroke(width, cap = StrokeCap.Round))
         }

@@ -12,8 +12,10 @@
 - **Mastery** — share of a lesson's questions answered right first time and not missed
   since; a fully mastered lesson's node turns gold.
 - **Exercise** — a single question. Kinds: `choice`, `multi`, `fill`, `build`, `order`,
-  `match`, `categorize`, `open`. Each kind can be switched off in Settings; switched-off
+  `match`, `categorize`, `open`, and `passage` (kinds Read and Listen). Each kind can be switched off in Settings; switched-off
   kinds are skipped in lessons and practice.
+- **Passage** — a text, or with an audio script a listening task, with several questions;
+  the exam's reading, cloze and listening formats.
 - **Response** — what the learner submitted for an exercise.
 - **Session** (`LessonSession`) — one play-through of a lesson or review; owns the
   queue, hearts spent, and mistakes.

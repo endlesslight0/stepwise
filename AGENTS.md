@@ -55,6 +55,7 @@ Single `:app` module, Kotlin + Jetpack Compose, no DI framework.
   `Settings`, Story Bank.
 - `ai/` — optional Claude coach via the official `anthropic-java` SDK. Replies are streamed
   so cancelling the caller closes the connection (blocking calls can't be cancelled).
+- `audio/` — `ScriptPlayer`: reads listening scripts with the device's text-to-speech.
 - `reminder/` — WorkManager daily reminder notification.
 - `ui/` — Compose screens; `AppViewModel` owns navigation and state and delegates every
   game rule to `engine/`.
@@ -94,6 +95,10 @@ about two minutes, and Waydroid then freezes the container (adb hangs) or, with
 `suspend_action = stop` in `/var/lib/waydroid/waydroid.cfg` (recommended), shuts the
 session down. The latter also stops a Waydroid left idle without its window; an open window keeps
 it awake.
+
+Waydroid has no Google services, so no text-to-speech by default; eSpeak NG (F-Droid,
+`com.reecedunn.espeak`) is installed there and set as the default engine for testing
+listening tasks. Open `com.reecedunn.espeak/.DownloadVoiceData` once after installing it.
 
 `uiautomator dump` exposes Compose text with bounds, so screens can be driven with
 `input tap`. Waydroid follows the system dark theme — check screens there in dark mode.

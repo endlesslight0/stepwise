@@ -80,7 +80,7 @@ sealed interface Exercise {
 }
 
 /** The kinds of exercise, which the learner can switch on and off in Settings. */
-enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open, Read }
+enum class ExerciseKind { Choice, Multi, Fill, Build, Order, Match, Categorize, Open, Read, Listen }
 
 val Exercise.kind: ExerciseKind
     get() = when (this) {
@@ -92,7 +92,7 @@ val Exercise.kind: ExerciseKind
         is Match -> ExerciseKind.Match
         is Categorize -> ExerciseKind.Categorize
         is OpenAnswer -> ExerciseKind.Open
-        is Passage -> ExerciseKind.Read
+        is Passage -> if (audio.isEmpty()) ExerciseKind.Read else ExerciseKind.Listen
     }
 
 @Serializable
@@ -185,16 +185,24 @@ data class PassageQuestion(
     val answer: Int,
 )
 
+/** One line of a listening script, read aloud in [speaker]'s voice. */
+@Serializable
+data class Line(val speaker: String = "", val text: String)
+
 /**
  * A text with several questions: the exam's reading tasks (match headlines or ads, a/b/c on a
- * longer text) and multi-gap cloze texts, whose gaps are numbered in [text]. Right when every
- * question is right.
+ * longer text) and multi-gap cloze texts, whose gaps are numbered in [text]. With an [audio]
+ * script it is a listening task instead: the script is spoken up to [plays] times and shown only
+ * after answering. Right when every question is right.
  */
 @Serializable
 @SerialName("passage")
 data class Passage(
     override val prompt: String,
-    val text: String,
+    val text: String = "",
+    val audio: List<Line> = emptyList(),
+    /** How often the learner may play [audio] (the exam plays some parts once, others twice). */
+    val plays: Int = 2,
     /** Options shared by every question that has none of its own (e.g. the headlines a–j). */
     val options: List<String> = emptyList(),
     val questions: List<PassageQuestion>,

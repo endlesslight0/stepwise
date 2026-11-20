@@ -221,9 +221,9 @@ fun formatDuration(ms: Long): String {
     return "%d:%02d".format(totalSec / 60, totalSec % 60)
 }
 
-private val InlineMarkup = Regex("`([^`]+)`|\\*([^*\\s][^*]*)\\*")
+private val InlineMarkup = Regex("`([^`]+)`|\\*\\*([^*]+)\\*\\*|\\*([^*\\s][^*]*)\\*")
 
-/** Content text with inline `code` (monospace) and *emphasis* (italic) spans. */
+/** Content text with inline `code` (monospace), **bold** and *emphasis* (italic) spans. */
 @Composable
 fun richText(text: String): AnnotatedString {
     val codeBackground = MaterialTheme.colorScheme.surfaceVariant
@@ -232,9 +232,12 @@ fun richText(text: String): AnnotatedString {
             var at = 0
             for (m in InlineMarkup.findAll(text)) {
                 append(text, at, m.range.first)
-                val (code, emphasis) = m.destructured
-                if (code.isNotEmpty()) withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBackground)) { append(code) }
-                else withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(emphasis) }
+                val (code, bold, emphasis) = m.destructured
+                when {
+                    code.isNotEmpty() -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBackground)) { append(code) }
+                    bold.isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold) }
+                    else -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(emphasis) }
+                }
                 at = m.range.last + 1
             }
             append(text, at, text.length)

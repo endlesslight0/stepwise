@@ -50,4 +50,27 @@ class ContentTest {
         assertTrue(problems.any { "r-l1#1" in it && "blank text" in it })
         assertEquals(problems.toString(), 3, problems.size)
     }
+
+    @Test fun `a passage with a script is a listening exercise, and needs no written text`() {
+        val track = ContentParser.parseTrack("""
+            {"id":"h","title":"H","subtitle":"s","color":"#112233","icon":"x","units":[
+              {"id":"h-u1","title":"U","description":"d","lessons":[
+                {"id":"h-l1","title":"L","exercises":[
+                  {"type":"passage","prompt":"p","audio":[{"speaker":"A","text":"Hallo!"},{"speaker":"B","text":"Hallo."}],"plays":1,
+                   "questions":[{"text":"q","options":["richtig","falsch"],"answer":0}],"explain":"e"},
+                  {"type":"passage","prompt":"p","audio":[{"text":" "}],"plays":0,
+                   "questions":[{"text":"q","options":["richtig","falsch"],"answer":0}],"explain":"e"},
+                  {"type":"passage","prompt":"p","text":"t","questions":[{"text":"q","options":["a","b"],"answer":0}],"explain":"e"},
+                  {"type":"choice","prompt":"p","options":["a","b"],"answer":0,"explain":"e"}
+                ]}
+              ]}
+            ]}
+        """.trimIndent())
+        val exercises = track.lessons.single().exercises
+        assertEquals(listOf(ExerciseKind.Listen, ExerciseKind.Listen, ExerciseKind.Read), exercises.take(3).map { it.kind })
+        val problems = ContentValidator.problems(listOf(track))
+        assertTrue(problems.any { "h-l1#1" in it && "blank line" in it })
+        assertTrue(problems.any { "h-l1#1" in it && "plays" in it })
+        assertEquals(problems.toString(), 2, problems.size)
+    }
 }

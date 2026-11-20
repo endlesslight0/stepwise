@@ -85,7 +85,9 @@ object ContentValidator {
                 if (ex.modelAnswer.isBlank()) add("blank model answer")
             }
             is Passage -> {
-                if (ex.text.isBlank()) add("blank text")
+                if (ex.audio.isEmpty() && ex.text.isBlank()) add("blank text")
+                if (ex.audio.any { it.text.isBlank() }) add("blank line in audio")
+                if (ex.audio.isNotEmpty() && ex.plays < 1) add("plays must be at least 1")
                 if (ex.questions.isEmpty()) add("no questions")
                 ex.questions.forEach { q ->
                     optionProblems(ex.optionsOf(q), listOf(q.answer)).forEach { add("question '${q.text}': $it") }

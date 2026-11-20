@@ -61,12 +61,17 @@ import com.uptimeprep.app.content.Fill
 import com.uptimeprep.app.content.Match
 import com.uptimeprep.app.content.MultiChoice
 import com.uptimeprep.app.content.OpenAnswer
+import com.uptimeprep.app.audio.ScriptPlayer
 import com.uptimeprep.app.content.Passage
 import com.uptimeprep.app.content.PassageQuestion
 import com.uptimeprep.app.content.Order
 import com.uptimeprep.app.engine.AnswerChecker
 import com.uptimeprep.app.engine.Response
 import kotlinx.coroutines.launch
+import java.util.Locale
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
 
 /** Short instruction shown above the prompt. */
 fun Exercise.instruction(s: Strings = En): String = when (this) {
@@ -78,7 +83,7 @@ fun Exercise.instruction(s: Strings = En): String = when (this) {
     is Match -> s.match
     is Categorize -> s.categorize
     is OpenAnswer -> s.openQuestion
-    is Passage -> s.read
+    is Passage -> if (audio.isEmpty()) s.read else s.listen
 }
 
 /** Settings name and one-line description of an exercise kind. */
@@ -92,6 +97,7 @@ fun ExerciseKind.title(): String = when (this) {
     ExerciseKind.Categorize -> "Sort into categories"
     ExerciseKind.Open -> "Open answers"
     ExerciseKind.Read -> "Reading"
+    ExerciseKind.Listen -> "Listening"
 }
 
 fun ExerciseKind.description(): String = when (this) {
@@ -104,6 +110,7 @@ fun ExerciseKind.description(): String = when (this) {
     ExerciseKind.Categorize -> "Sort items into groups."
     ExerciseKind.Open -> "Answer in your own words, then check the rubric."
     ExerciseKind.Read -> "Read a text and answer its questions."
+    ExerciseKind.Listen -> "Hear a text read aloud, then answer. Switch off when you can't use sound."
 }
 
 /** Human-readable correct answer for the feedback panel. */
@@ -481,12 +488,11 @@ private fun PassageView(ex: Passage, locked: Boolean, onResponse: (Response?) ->
     var open by rememberSaveable { mutableStateOf<Int?>(null) }
     fun report() = onResponse(if (picks.all { it != null }) Response.Answers(picks.map { it!! }) else null)
 
-    Text(
-        richText(ex.text),
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
-    )
+    if (ex.audio.isEmpty()) {
+        TextCard(ex.text)
+    } else {
+        ListenPanel(ex, locked)
+    }
     ex.questions.forEachIndexed { i, q ->
         val options = ex.optionsOf(q)
         val pick = picks[i]
@@ -531,3 +537,54 @@ private fun PassageView(ex: Passage, locked: Boolean, onResponse: (Response?) ->
 
 /** Options short enough to sit side by side as chips. */
 private fun isShortList(options: List<String>): Boolean = options.size <= 4 && options.all { it.length <= 24 }
+
+@Composable
+private fun TextCard(text: String, title: String? = null) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (title != null) Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(richText(text), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * Plays a listening script up to its play limit. The script itself stays hidden until the answer is
+ * checked (or, without a usable voice, until the learner chooses to read it).
+ */
+@Composable
+private fun ListenPanel(ex: Passage, locked: Boolean) {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    var ready by remember { mutableStateOf<Boolean?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    var played by rememberSaveable { mutableIntStateOf(0) }
+    var readInstead by rememberSaveable { mutableStateOf(false) }
+    val player = remember { ScriptPlayer(context, Locale.forLanguageTag(s.language)) { ready = it } }
+    DisposableEffect(player) { onDispose { player.release() } }
+    LaunchedEffect(locked) { if (locked) { player.stop(); playing = false } }
+
+    val left = ex.plays - played
+    if (!locked && !readInstead && left <= 0 && !playing) {
+        Text(s.noPlaysLeft, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else if (!locked && !readInstead) {
+        ChunkyButton(
+            text = if (playing) s.playing else s.play(left),
+            enabled = ready == true && !playing,
+            color = MaterialTheme.colorScheme.secondary,
+            onClick = {
+                played++
+                playing = true
+                player.play(ex.audio) { playing = false }
+            },
+        )
+        if (ready == false) {
+            Text(s.ttsMissing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { readInstead = true }) { Text(s.showTranscript) }
+        }
+    }
+    if (locked || readInstead) {
+        TextCard(ex.audio.joinToString("\n") { if (it.speaker.isBlank()) it.text else "**${it.speaker}:** ${it.text}" }, s.transcript)
+    }
+}
