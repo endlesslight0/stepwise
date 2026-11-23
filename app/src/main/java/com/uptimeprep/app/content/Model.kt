@@ -21,8 +21,8 @@ data class Course(
     val language: String = "en",
     /** Whether the course uses the Story Bank (STAR stories and behavioral drills). */
     val storyBank: Boolean = false,
-    /** Id of a generated track interleaving all the others ([MixedTrack]); null for none. */
-    val mixedTrack: String? = null,
+    /** A generated track interleaving all the others ([MixedTrack]); null for none. */
+    val mixedTrack: MixedTrackConfig? = null,
     /** Rubrics its open answers can be graded by, by id. */
     val rubrics: Map<String, Rubric> = emptyMap(),
     /** Who the AI coach plays when grading this course's answers; null for the interview coach. */
@@ -40,7 +40,27 @@ data class Course(
 
     /** Review-deck refs of every exercise in the course. */
     val refs: Set<String> get() = exercisesByRef.keys
+
+    /** The course's own tracks, without the generated mixed track (which repeats their exercises). */
+    val authoredTracks: List<Track> get() = tracks.filterNot { it.id == mixedTrack?.id }
 }
+
+/** How a course's [MixedTrack] is titled, in the course's language, and which kinds it leaves out. */
+@Serializable
+data class MixedTrackConfig(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    /** Hex colour, e.g. "#14B8A6". */
+    val color: String,
+    /** Units are called this plus a number ("Round" → "Round 1"). */
+    val unitTitle: String,
+    val unitDescription: String,
+    /** Lessons are called this plus a number ("Mix" → "Mix 1"). */
+    val lessonTitle: String,
+    /** Exercise kinds not mixed in, e.g. long writing and speaking tasks. */
+    val leaveOut: Set<ExerciseKind> = emptySet(),
+)
 
 @Serializable
 data class Track(

@@ -5,6 +5,19 @@
   "color": "#DC2626",
   "icon": "german",
   "language": "de",
+  "mixedTrack": {
+    "id": "de-mix",
+    "title": "Gemischt: Alle Prüfungsteile",
+    "subtitle": "Kurze Aufgaben aus allen Teilen im Wechsel",
+    "color": "#0891B2",
+    "unitTitle": "Runde",
+    "unitDescription": "Lesen, Sprachbausteine, Hören, Schreiben und Sprechen im Wechsel – ohne Briefe und Sprechaufgaben.",
+    "lessonTitle": "Mix",
+    "leaveOut": [
+      "Open",
+      "Speak"
+    ]
+  },
   "rubrics": {
     "schreiben": {
       "title": "Schriftlicher Ausdruck",

@@ -18,7 +18,7 @@ they use the existing exercise kinds.
 | Name | **Stepwise**. The package id stays `com.uptimeprep.app`, so updates install over the old app and keep progress. |
 | Adding a course | **Bundled JSON**: `assets/courses/<course id>/course.json` plus its `tracks/`. A new course is a folder and a rebuild; the format is documented in `docs/COURSES.md` so an import feature could follow later. No in-app import or AI-generated courses yet. |
 | Shared vs per course | **XP, daily goal, streak, hearts, reminder and settings are shared**; each course has its own path, current track, review deck (Practice serves only the current course) and features. Ids are unique across all courses, so the existing DevOps progress keeps working. |
-| Course features | A course declares what it uses: the **Story Bank** (DevOps only), a generated **Mixed track** (DevOps only), its **language** (session screens are shown in it) and how the AI coach grades its open answers. Tabs and screens for features a course doesn't use are hidden while it is selected. |
+| Course features | A course declares what it uses: the **Story Bank** (DevOps only), a generated **Mixed track**, its **language** (session screens are shown in it) and how the AI coach grades its open answers. Tabs and screens for features a course doesn't use are hidden while it is selected. |
 
 ## telc Deutsch B1 course (from alignment, 2026-11-20)
 
@@ -64,6 +64,7 @@ doubled for parts 2 and 3. The certificate needs ≥ 60% in both the written and
 | Cloud scope | **AWS** + cloud-agnostic content. |
 | Technical depth | All tracks are first-class: Kubernetes & containers; SRE practices & incidents; IaC, CI/CD & platform engineering; System design; Linux & networking. |
 | Behavioral | Lessons on STAR / senior competencies **plus** a personal **Story Bank** with timed mock-interview drills. |
+| Psychological prep (2026-11-23) | A small **Interview Mindset** track (~25 exercises, 2 units): nerves and self-talk before the interview, and staying composed in the room (blanking, "I don't know", recovering mid-answer, between rounds, after a rejection). Evidence-based techniques only, no pop-psychology myths. It is part of the Mixed track like every other track (adding it re-deals the Mixed lessons once; review cards keep their refs). |
 | Distribution | Signed release APK, sideloaded. No Play Store, no backend, no account. |
 
 ## Experience
@@ -89,7 +90,9 @@ doubled for parts 2 and 3. The certificate needs ≥ 60% in both the written and
   until it's missed again; only switched-on kinds count.
 - **Mixed track:** the last track reshuffles every exercise of every other track into
   interleaved lessons of 7–8 (each track spread evenly through the sequence), like a real
-  interview loop. Generated in code with a fixed seed, so lessons are stable; exercises
+  interview loop. A course names its Mixed track's titles (in its language) and may leave
+  exercise kinds out of it: telc B1's *Gemischt* track leaves out letters and speaking
+  turns (kinds Open and Speak), so its lessons stay short. Generated in code with a fixed seed, so lessons are stable; exercises
   keep their original refs, so the review deck sees one card per exercise.
 - **Lesson:** ~6–10 exercises. Wrong answers cost a heart (charged immediately, so
   closing the app doesn't undo it) and are re-queued at the end of the lesson (must be
@@ -157,7 +160,8 @@ courses on the phone, AI-generated courses, recording or replaying the learner's
    exercises a lesson plays given switched-off kinds (`playableItems`).
 3. `Progress` reducers — XP, daily goal, streaks, hearts refill, unlocks, review deck.
 4. Content validation — every bundled track JSON parses and is internally consistent;
-   `MixedTrack.from` covers every exercise once, interleaves tracks, and is deterministic.
+   `MixedTrack.from` covers every exercise once (except kinds the course leaves out),
+   interleaves tracks, and is deterministic.
 5. `Practice.queue` — practice-session selection (due first, top-up rules, switched-off kinds).
    `Path` — a unit's steps, their unlock rules, the current step, unit review and mock
    interview selection; `Progress` mastery and chest. `Practice.forCourse`/`due`/`deckSize` —
@@ -194,3 +198,6 @@ courses on the phone, AI-generated courses, recording or replaying the learner's
 5. **Speaking** — speech-to-text answers (prefer on-device), microphone permission; Mündlich units.
 6. **Unit tests and Modelltest** — timed exam-format steps, exam runs and scoring.
 7. **Content** — fill every unit to the target size; review pass; device checks on Waydroid.
+8. **Mixed track per course** — the course manifest configures its Mixed track (id, titles,
+   colour, kinds left out); telc B1 gets *Gemischt* without Open/Speak exercises.
+9. **Interview Mindset** — the DevOps course's psychological-prep track.

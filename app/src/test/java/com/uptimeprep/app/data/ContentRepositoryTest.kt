@@ -16,16 +16,22 @@ class ContentRepositoryTest {
     }
 
     @Test fun `every bundled course passes validation, with ids unique across courses`() {
-        val authored = repo.courses.flatMap { c -> c.tracks.filterNot { it.id == c.mixedTrack } }
+        val authored = repo.courses.flatMap { it.authoredTracks }
         assertEquals(emptyList<String>(), ContentValidator.problems(authored) + ContentValidator.courseProblems(repo.courses))
+    }
+
+    @Test fun `generated mixed tracks' ids don't clash with any other id`() {
+        val ids = repo.tracks.flatMap { t -> listOf(t.id) + t.units.map { it.id } + t.lessons.map { it.id } }
+        assertEquals(ids.groupingBy { it }.eachCount().filterValues { it > 1 }, emptyMap<String, Int>())
     }
 
     @Test fun `a course's generated mixed track comes last, and only where the course asks for one`() {
         for (course in repo.courses) {
-            if (course.mixedTrack == null) assertTrue(course.tracks.none { it.id == "mixed" })
-            else assertEquals(course.mixedTrack, course.tracks.last().id)
+            val mixed = course.mixedTrack
+            if (mixed == null) assertTrue(course.tracks.none { it.icon == "mixed" })
+            else assertEquals(mixed.id, course.tracks.last().id)
         }
-        assertEquals("mixed", repo.course("devops")!!.mixedTrack)
+        assertEquals("mixed", repo.course("devops")!!.mixedTrack!!.id)
     }
 
     @Test fun `story bank questions come with the course that has the story bank`() {

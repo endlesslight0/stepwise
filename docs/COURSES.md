@@ -20,9 +20,35 @@ courses/<dir>/
 | `icon` | Icon name, mapped in `ui/Components.kt` (`trackIcon`); unknown names get a generic icon. |
 | `language` | BCP 47 language of the content (`en`, `de`); session screens use it. Default `en`. |
 | `storyBank` | `true` shows the Story Bank tab for this course; needs `behavioral_questions.json`. |
-| `mixedTrack` | Id of a generated track that interleaves the course's other tracks; omit for none. |
+| `mixedTrack` | A generated track that interleaves the course's other tracks (see below); omit for none. |
 | `rubrics` | Named rubrics for grading open answers like an exam (see below). |
 | `coachRole` | The AI coach's persona (system prompt) for this course, e.g. a telc examiner. |
+
+### Mixed track
+
+The Mixed track is built in code from the course's other tracks (every lesson exercise once,
+each track spread evenly, lessons of 7–8, six lessons a unit, fixed shuffle). The manifest
+only names it, in the course's language:
+
+```json
+"mixedTrack": {
+  "id": "de-mix",
+  "title": "Gemischt: Alle Prüfungsteile",
+  "subtitle": "Kurze Aufgaben aus allen Teilen im Wechsel",
+  "color": "#0891B2",
+  "unitTitle": "Runde",
+  "unitDescription": "…",
+  "lessonTitle": "Mix",
+  "leaveOut": ["Open", "Speak"]
+}
+```
+
+Units are titled `unitTitle` + number, lessons `lessonTitle` + number; their ids are
+`<id>-round-N` and `<id>-N`, so `id` must be unique across courses like any track id.
+`leaveOut` lists exercise kinds (`content/Model.kt`'s `ExerciseKind`: `Choice`, `Multi`,
+`Fill`, `Build`, `Order`, `Match`, `Categorize`, `Open`, `Speak`, `Read`, `Listen`) kept out
+of the mix. Adding or removing a track (or changing `leaveOut`) re-deals every Mixed lesson;
+review cards keep their refs, but finished Mixed lessons get new questions.
 
 ## Tracks
 

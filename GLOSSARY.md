@@ -4,7 +4,8 @@
   interviews, telc Deutsch B1). XP, streak, hearts and settings are shared across courses.
 - **Track** — a topic area within a course (e.g. Kubernetes, Hörverstehen). Contains units.
 - **Mixed track** — a generated track that interleaves every other track's exercises of its course,
-  keeping their original refs.
+  keeping their original refs; the course titles it and may leave exercise kinds out (telc B1's
+  *Gemischt* has no letters or speaking turns).
 - **Unit** — an ordered group of lessons within a track, with a title and theme.
 - **Lesson** — an ordered list of exercises played in one sitting.
 - **Path step** — a node on a track's path: a lesson, or one of each unit's extras — the

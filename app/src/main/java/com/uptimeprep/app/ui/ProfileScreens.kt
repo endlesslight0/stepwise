@@ -117,7 +117,7 @@ fun ProfileScreen(state: UiState, vm: AppViewModel) {
             }
             for (course in vm.content.courses) {
                 item(key = "course:${course.id}") { Text(course.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
-                items(course.tracks.filterNot { it.id == course.mixedTrack }, key = { it.id }) { track ->
+                items(course.authoredTracks, key = { it.id }) { track ->
                     val goals = track.goals()
                     val done = goals.count(p::isCompleted)
                     SectionCard {

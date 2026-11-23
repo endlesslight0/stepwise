@@ -205,7 +205,7 @@ fun LearnScreen(state: UiState, vm: AppViewModel) {
                     item { Text("Courses", style = MaterialTheme.typography.headlineSmall) }
                     items(vm.content.courses, key = { "course:${it.id}" }) { c ->
                         // The mixed track repeats the others' exercises, so it doesn't count twice.
-                        val goals = c.tracks.filterNot { it.id == c.mixedTrack }.flatMap { it.goals() }
+                        val goals = c.authoredTracks.flatMap { it.goals() }
                         PickerCard(
                             c.title, c.icon, parseColor(c.color), goals.count(progress::isCompleted), goals.size, selected = c.id == course.id,
                             onClick = { vm.selectCourse(c.id); switching = false },

@@ -48,7 +48,8 @@ object ContentValidator {
         for (course in courses) {
             if (!ids.add(course.id)) add("duplicate course id '${course.id}'")
             if (!Regex("#[0-9A-Fa-f]{6}").matches(course.color)) add("${course.id}: bad color '${course.color}'")
-            if (course.tracks.none { it.id != course.mixedTrack }) add("${course.id}: no tracks")
+            if (course.authoredTracks.isEmpty()) add("${course.id}: no tracks")
+            course.mixedTrack?.let { if (!Regex("#[0-9A-Fa-f]{6}").matches(it.color)) add("${course.id}: bad mixed track color '${it.color}'") }
             if (course.storyBank && course.behavioralQuestions.isEmpty()) add("${course.id}: story bank without questions")
             for (track in course.tracks) for (unit in track.units) {
                 val exercises = unit.lessons.flatMap { l -> l.exercises.mapIndexed { i, ex -> exerciseRef(l.id, i) to ex } } +
