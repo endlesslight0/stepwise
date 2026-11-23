@@ -1,48 +1,136 @@
 # Stepwise
 
-A gamified Android learning app with several courses. (Formerly *Uptime*; updates
-install over it and keep your progress.)
+[![CI](https://github.com/endlesslight0/stepwise/actions/workflows/ci.yml/badge.svg)](https://github.com/endlesslight0/stepwise/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+
+A gamified Android app for learning in short, bite-sized lessons along a path. It comes
+with two courses: **senior DevOps & SRE interview prep** and **telc Deutsch B1 exam prep**. New
+courses are plain JSON folders, so you can add your own without writing code.
+
+Works offline. No account, no ads, no tracking.
+
+<p>
+  <img src="docs/screenshots/path.png" width="200" alt="A track's path: lessons, review, mock interview and chest">
+  <img src="docs/screenshots/feedback.png" width="200" alt="An answered question with its explanation">
+  <img src="docs/screenshots/listening.png" width="200" alt="A German listening task read by text-to-speech">
+  <img src="docs/screenshots/courses.png" width="200" alt="The course and track picker">
+</p>
+
+## Features
+
+- **A path to follow**: lessons unlock in order. Each unit ends with a review, a timed mock
+  interview or exam task, and a bonus chest.
+- **Game mechanics**: XP, a daily goal, streaks and hearts (or unlimited hearts). An optional
+  daily reminder.
+- **Spaced repetition**: questions you miss come back after 1, 3, 7, 16 and 35 days.
+  Practice mode never costs hearts.
+- **Many exercise kinds**: single and multiple choice, fill the gap, build a command, put
+  steps in order, match pairs, sort into categories, reading and listening tasks, and open
+  answers that you write or speak.
+- **Optional AI coach**: paste your own [Claude API key](https://console.anthropic.com/)
+  and the coach grades open answers and STAR stories. Without a key you check your answers
+  against key points and model answers.
 
 ## Courses
 
-**DevOps & SRE interviews** — senior DevOps / SRE / Platform Engineer interview prep.
-- 8 tracks, 61 lessons, 404 exercises: Kubernetes & Containers · SRE Practices & Incidents ·
-  IaC, CI/CD & Platform · System Design · Linux & Networking · AWS · Behavioral Interview ·
-  **Interview Mindset** (nerves, self-talk, blanking, recovering, rejection) — plus a **Mixed**
-  track that interleaves them like a real interview loop.
-- **Story Bank**: STAR stories, competency coverage, timed behavioral drills.
+### DevOps & SRE interviews
 
-**telc Deutsch B1** — preparation for the telc Deutsch B1 (Zertifikat Deutsch) exam,
-entirely in German. Original content in the exam's formats, 222 exercises:
-- **Leseverstehen** Teil 1–3, **Sprachbausteine** Teil 1–2 with grammar units.
-- **Hörverstehen** Teil 1–3, read aloud by the phone's text-to-speech (needs a German voice:
-  *Settings → Text-to-speech*), with the exam's play limits.
-- **Schriftlicher Ausdruck**: e-mails rated by telc's criteria (Leitpunkte, Kommunikative
-  Gestaltung, Formale Richtigkeit, bonus points) — by yourself or by the AI coach, which
-  also lists corrections.
-- **Mündlicher Ausdruck** Teil 1–3: answer out loud; the phone transcribes (on-device when
-  a German offline pack is installed), or type.
-- **Gemischt**: the short tasks of every part interleaved (169 exercises, no letters or
-  speaking turns).
-- A **timed Prüfungsteil** at the end of each exam-part unit, and **Modelltest 1** (written:
-  225 points, pass from 135; oral: 75 points, pass from 45), scored in telc points.
+Prep for senior DevOps, SRE and Platform Engineer interviews: 8 tracks, 61 lessons and
+404 exercises.
 
-## Everywhere
+| Track | Covers |
+|---|---|
+| Kubernetes & Containers | pods and probes, workloads and scheduling, networking and storage, troubleshooting, autoscaling and operators |
+| SRE Practices & Incidents | SLOs and burn-rate alerting, observability, incidents and postmortems, resilience, on-call |
+| IaC, CI/CD & Platform | Terraform, pipelines and GitOps, platform engineering, supply chain and secrets |
+| System Design | scaling and caching, consistency, messaging, rate limiting, estimation, the design interview |
+| Linux & Networking | processes and memory, TCP/IP, DNS, TLS, systemd, file systems, packet capture |
+| AWS | IAM, VPC, compute and data, observability, containers, multi-account and cost |
+| Behavioral Interview | STAR, senior competencies, a **Story Bank** with timed drills |
+| Interview Mindset | nerves, self-talk, blanking, recovering mid-answer, rejection |
 
-- **Gamified**: XP, daily goal, streaks, hearts (or unlimited), a path that unlocks as you go.
-- **Spaced repetition**: missed questions enter a review deck (1 → 3 → 7 → 16 → 35 days);
-  Practice serves the current course and never costs hearts.
-- **Optional AI coach**: paste a Claude API key in *Profile → Settings*. Everything else
-  works offline.
-- Optional daily reminder.
+A **Mixed** track deals questions from every track, like a real interview loop.
 
-## Install on your phone
+### telc Deutsch B1
 
-1. Copy `dist/stepwise-1.1.4.apk` to the phone (USB, cloud drive, or
-   `adb install dist/stepwise-1.1.4.apk`).
-2. Open it from *My Files*; allow "Install unknown apps" for that source when asked.
+Preparation for the telc Deutsch B1 (Zertifikat Deutsch) exam, entirely in German: 222
+exercises in the exam's formats.
 
-## Develop
+- **Lesen** and **Sprachbausteine**, with grammar units.
+- **Hören**: the phone reads the scripts aloud with text-to-speech, and you get only as
+  many plays as the exam allows.
+- **Schreiben**: letters rated by telc's criteria, by yourself or by the AI coach.
+- **Sprechen**: answer aloud and the phone transcribes it (or type).
+- A **timed task** at the end of each unit, and a full **Modelltest** scored in telc
+  points (written exam: 225 points, pass from 135; oral exam: 75 points, pass from 45).
+- **Gemischt**: the short tasks of every part, mixed together.
 
-See `AGENTS.md` for build/test commands and architecture, `docs/SPEC.md` for the product
-spec, `docs/COURSES.md` for adding a course, and `GLOSSARY.md` for vocabulary.
+## Install
+
+Download the APK from the [latest release](https://github.com/endlesslight0/stepwise/releases/latest).
+Open it on your phone and allow installing apps from that source when Android asks. You
+need Android 8.0 or newer.
+
+For the German course you'll also want:
+
+- **A German text-to-speech voice**, for the listening tasks: *Settings → Text-to-speech*.
+- **A German offline speech-recognition pack**, for the speaking tasks. Without one,
+  Android may use its online recognizer instead.
+
+## Privacy
+
+- Your progress, settings and Story Bank are stored only on the device.
+- The app has no analytics, no ads and no backend.
+- The network is used only by the optional AI coach. With a key set, the answer you ask
+  it to grade is sent to Anthropic's API using **your** key. The key stays on the device
+  and is excluded from Android backups.
+- Dictation uses Android's speech recognizer. It prefers on-device recognition, but
+  without an offline pack the recognizer may send audio to its provider (usually Google).
+
+## Build from source
+
+You need:
+
+- **JDK 21**. Gradle finds an installed JDK 21 by itself (`gradle/gradle-daemon-jvm.properties`).
+- **The Android SDK** with platform 36. Set `ANDROID_HOME`, or put `sdk.dir` in
+  `local.properties`.
+
+```sh
+./gradlew testDebugUnitTest   # unit, content-validation and Robolectric UI tests
+./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease     # minified release build
+```
+
+`assembleRelease` signs with the debug key unless a `keystore.properties` file exists
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Keep that file and your keystore
+out of git; `.gitignore` already excludes both.
+
+The app is written in Kotlin with Jetpack Compose, in a single module and without DI.
+All game rules live in plain, unit-tested Kotlin under `engine/`. For the layout and
+conventions, see [AGENTS.md](AGENTS.md). For the product decisions, see
+[docs/SPEC.md](docs/SPEC.md).
+
+## Add a course
+
+A course is a folder under `app/src/main/assets/courses/`: a `course.json` manifest plus
+one JSON file per track. [docs/COURSES.md](docs/COURSES.md) describes the format.
+`./gradlew testDebugUnitTest` checks every bundled course.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). To report a
+security problem, see [SECURITY.md](SECURITY.md).
+
+## Disclaimer
+
+This is an independent project. It is not affiliated with or endorsed by telc gGmbH
+or Anthropic. "telc" is a trademark of telc gGmbH.
+
+The German course is original practice material written in the exam's formats; it is
+not taken from official telc tests. Neither course guarantees an exam result or a job
+offer, and the AI coach's feedback can be wrong.
+
+## License
+
+[MIT](LICENSE) © 2026 endlesslight0

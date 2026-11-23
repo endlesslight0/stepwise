@@ -7,8 +7,10 @@ Spec: `docs/SPEC.md`. Vocabulary: `GLOSSARY.md`. Course format: `docs/COURSES.md
 
 ## Build & test
 
-JDK 21 is pinned in `gradle.properties` (`org.gradle.java.home`); Android SDK path is in
-the git-ignored `local.properties`.
+Gradle runs on JDK 21, found among the installed JDKs through
+`gradle/gradle-daemon-jvm.properties`, even when the system default is a newer JDK that
+Gradle 8.14 can't run on (such as 25). The Android SDK path is in the git-ignored `local.properties`. CI
+(`.github/workflows/ci.yml`) runs the unit tests and a debug build on every push and pull request.
 
 ```sh
 ./gradlew testDebugUnitTest      # engine, content validation and Robolectric app-flow tests (JVM)
@@ -37,6 +39,7 @@ typically after the release build is checked — not around every command).
 `keyPassword`; the keystore lives in `signing/` (git-ignored). Without it, release falls
 back to the debug key. Keep the same key for upgrades — Android refuses to update an app
 signed with a different key.
+Releases are published on GitHub with the signed APK attached (`gh release create vX.Y.Z <apk>`).
 
 ## Architecture
 

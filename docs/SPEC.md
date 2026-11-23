@@ -65,7 +65,7 @@ doubled for parts 2 and 3. The certificate needs ≥ 60% in both the written and
 | Technical depth | All tracks are first-class: Kubernetes & containers; SRE practices & incidents; IaC, CI/CD & platform engineering; System design; Linux & networking. |
 | Behavioral | Lessons on STAR / senior competencies **plus** a personal **Story Bank** with timed mock-interview drills. |
 | Psychological prep (2026-11-23) | A small **Interview Mindset** track (~25 exercises, 2 units): nerves and self-talk before the interview, and staying composed in the room (blanking, "I don't know", recovering mid-answer, between rounds, after a rejection). Evidence-based techniques only, no pop-psychology myths. It is part of the Mixed track like every other track (adding it re-deals the Mixed lessons once; review cards keep their refs). |
-| Distribution | Signed release APK, sideloaded. No Play Store, no backend, no account. |
+| Distribution | Signed release APK, sideloaded from GitHub Releases. Open source (MIT). No Play Store, no backend, no account. |
 
 ## Experience
 
