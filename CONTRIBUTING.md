@@ -18,7 +18,9 @@ architecture and conventions. In short:
   [docs/SPEC.md](docs/SPEC.md#test-seams-tdd).
 - **UI** is Jetpack Compose in `ui/`. `AppViewModel` holds navigation and state and hands
   every rule to `engine/`.
-- Run `./gradlew testDebugUnitTest` before opening a pull request (there is no CI).
+- Run `scripts/ci` before opening a pull request. It's the project's CI, run locally: it
+  checks that no signing files, APKs or API keys are tracked, then runs the tests and a
+  debug build. `git config core.hooksPath .githooks` makes every `git push` run it.
 
 ## Content
 

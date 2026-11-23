@@ -9,8 +9,9 @@ Spec: `docs/SPEC.md`. Vocabulary: `GLOSSARY.md`. Course format: `docs/COURSES.md
 
 Gradle runs on JDK 21, found among the installed JDKs through
 `gradle/gradle-daemon-jvm.properties`, even when the system default is a newer JDK that
-Gradle 8.14 can't run on (such as 25). The Android SDK path is in the git-ignored `local.properties`. There is no CI;
-run `testDebugUnitTest` before pushing.
+Gradle 8.14 can't run on (such as 25). The Android SDK path is in the git-ignored `local.properties`. CI is local: `scripts/ci` (no tracked
+signing files, APKs or API keys; unit tests; debug build), run by the `.githooks/pre-push` hook
+(enable it once per clone: `git config core.hooksPath .githooks`). There is no hosted CI.
 
 ```sh
 ./gradlew testDebugUnitTest      # engine, content validation and Robolectric app-flow tests (JVM)

@@ -96,6 +96,7 @@ You need:
   `local.properties`.
 
 ```sh
+scripts/ci                    # local CI: repo hygiene checks, tests, debug build
 ./gradlew testDebugUnitTest   # unit, content-validation and Robolectric UI tests
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease     # minified release build

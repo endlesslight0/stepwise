@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Local CI: what must pass before anything is pushed (there is no hosted CI).
+#
+#   scripts/ci          # repo hygiene, unit/content/Robolectric tests, debug build
+#
+# The pre-push hook in .githooks/ runs it; enable that once per clone with
+#   git config core.hooksPath .githooks
+# and skip it in an emergency with `git push --no-verify`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+echo "ci: checking tracked files" >&2
+# Signing material, local config and build outputs must never be committed.
+bad=$(git ls-files | grep -E '(^|/)(keystore\.properties|local\.properties)$|\.(jks|keystore|apk|aab)$|^signing/' || true)
+if [ -n "$bad" ]; then
+    echo "ci: these files must not be committed:" >&2
+    echo "$bad" >&2
+    exit 1
+fi
+# A real Anthropic API key in any tracked file (tests use obviously fake ones).
+if git grep -nIE 'sk-ant-[A-Za-z0-9_-]{20,}' -- . >&2; then
+    echo "ci: tracked files contain what looks like a real API key" >&2
+    exit 1
+fi
+
+echo "ci: tests and debug build" >&2
+./gradlew --quiet testDebugUnitTest assembleDebug
+echo "ci: passed" >&2
