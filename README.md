@@ -6,9 +6,10 @@ install over it and keep your progress.)
 ## Courses
 
 **DevOps & SRE interviews** — senior DevOps / SRE / Platform Engineer interview prep.
-- 7 tracks, 57 lessons, 378 exercises: Kubernetes & Containers · SRE Practices & Incidents ·
-  IaC, CI/CD & Platform · System Design · Linux & Networking · AWS · Behavioral Interview —
-  plus a **Mixed** track that interleaves them like a real interview loop.
+- 8 tracks, 61 lessons, 404 exercises: Kubernetes & Containers · SRE Practices & Incidents ·
+  IaC, CI/CD & Platform · System Design · Linux & Networking · AWS · Behavioral Interview ·
+  **Interview Mindset** (nerves, self-talk, blanking, recovering, rejection) — plus a **Mixed**
+  track that interleaves them like a real interview loop.
 - **Story Bank**: STAR stories, competency coverage, timed behavioral drills.
 
 **telc Deutsch B1** — preparation for the telc Deutsch B1 (Zertifikat Deutsch) exam,
@@ -21,6 +22,8 @@ entirely in German. Original content in the exam's formats, 222 exercises:
   also lists corrections.
 - **Mündlicher Ausdruck** Teil 1–3: answer out loud; the phone transcribes (on-device when
   a German offline pack is installed), or type.
+- **Gemischt**: the short tasks of every part interleaved (169 exercises, no letters or
+  speaking turns).
 - A **timed Prüfungsteil** at the end of each exam-part unit, and **Modelltest 1** (written:
   225 points, pass from 135; oral: 75 points, pass from 45), scored in telc points.
 
@@ -35,8 +38,8 @@ entirely in German. Original content in the exam's formats, 222 exercises:
 
 ## Install on your phone
 
-1. Copy `dist/stepwise-1.1.3.apk` to the phone (USB, cloud drive, or
-   `adb install dist/stepwise-1.1.3.apk`).
+1. Copy `dist/stepwise-1.1.4.apk` to the phone (USB, cloud drive, or
+   `adb install dist/stepwise-1.1.4.apk`).
 2. Open it from *My Files*; allow "Install unknown apps" for that source when asked.
 
 ## Develop

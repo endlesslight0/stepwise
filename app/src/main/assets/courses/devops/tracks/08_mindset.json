@@ -1,0 +1,435 @@
+{
+  "id": "mindset",
+  "title": "Interview Mindset",
+  "subtitle": "Nerves, self-talk and staying composed under pressure",
+  "color": "#6366F1",
+  "icon": "mindset",
+  "units": [
+    {
+      "id": "mind-u1",
+      "title": "Before the Interview",
+      "description": "Turn nerves into energy and set your head up the day before and the hour before.",
+      "lessons": [
+        {
+          "id": "mind-1-1",
+          "title": "Nerves are fuel",
+          "exercises": [
+            {
+              "type": "choice",
+              "prompt": "Ten minutes before the interview your heart is racing. Which thing to tell yourself helps most, according to research?",
+              "options": [
+                "\"Calm down. Just calm down.\"",
+                "\"I'm excited — my body is getting ready.\"",
+                "\"Don't think about it.\"",
+                "\"It doesn't matter anyway.\""
+              ],
+              "answer": 1,
+              "explain": "Arousal is hard to switch off on command, and anxiety and excitement feel almost the same in the body. In Alison Wood Brooks' 2014 experiments, people who said \"I am excited\" before singing, a public speech or a maths test did better than those told to calm down. Relabel the energy instead of fighting it."
+            },
+            {
+              "type": "choice",
+              "prompt": "You feel visibly nervous. How nervous do you actually look to the interviewer?",
+              "options": [
+                "Exactly as nervous as you feel",
+                "Noticeably less than you think",
+                "More nervous than you feel",
+                "It depends only on your accent"
+              ],
+              "answer": 1,
+              "explain": "The 'illusion of transparency' (Gilovich, Savitsky & Medvec, 1998): we overestimate how much of our inner state others can see. When speakers were simply told this, they gave better speeches and felt calmer (Savitsky & Gilovich, 2003)."
+            },
+            {
+              "type": "fill",
+              "prompt": "A quick way to settle your breathing: two short inhales through the nose, then one long, slow ___ through the mouth.",
+              "options": [
+                "exhale",
+                "inhale",
+                "breath-hold"
+              ],
+              "answer": 0,
+              "explain": "This 'physiological sigh' works because a long exhale slows the heart. In a 2023 Stanford study, five minutes a day of this cyclic sighing lifted mood and slowed resting breathing. Three or four rounds before you join the call is enough."
+            },
+            {
+              "type": "categorize",
+              "prompt": "The hour before the interview: does it help or hurt?",
+              "categories": [
+                "Helps",
+                "Hurts"
+              ],
+              "items": [
+                {
+                  "text": "Saying your intro and one story out loud",
+                  "category": 0
+                },
+                {
+                  "text": "Cramming a topic you've never studied",
+                  "category": 1
+                },
+                {
+                  "text": "Re-reading your one-page notes",
+                  "category": 0
+                },
+                {
+                  "text": "An extra large coffee on top of your usual one",
+                  "category": 1
+                },
+                {
+                  "text": "Joining 10 minutes early to test camera and audio",
+                  "category": 0
+                },
+                {
+                  "text": "Reading interview horror stories online",
+                  "category": 1
+                }
+              ],
+              "explain": "Warm up what you already know and remove surprises. New material in the last hour adds worry, not skill, and extra caffeine amplifies the jitters you're trying to tame."
+            },
+            {
+              "type": "order",
+              "prompt": "Put this pre-interview routine in order",
+              "items": [
+                "Night before: sort logistics (link, charger, water, clothes) and stop studying",
+                "Morning: light review of your story list and key numbers",
+                "One hour before: say your intro and one story out loud",
+                "Ten minutes before: test audio and video, then a few long, slow exhales",
+                "First minute: greet, smile, let the small talk warm you up"
+              ],
+              "explain": "A fixed routine takes decisions off your plate on the day, so your head is free for the interview itself. Sleep beats one more evening of study."
+            },
+            {
+              "type": "choice",
+              "prompt": "A friend says two minutes of 'power posing' raises testosterone and lowers cortisol before an interview. What did later research find?",
+              "options": [
+                "Large replications confirmed it",
+                "The hormone effects didn't replicate; at most people feel slightly more confident",
+                "It makes interview performance worse",
+                "It only works for extroverts"
+              ],
+              "answer": 1,
+              "explain": "A 2015 replication with 200 people (Ranehill et al.) found no hormone changes and no change in behaviour; only a small boost in how powerful people said they felt. Use what genuinely relaxes you, but don't count on a hormone shortcut."
+            }
+          ]
+        },
+        {
+          "id": "mind-1-2",
+          "title": "Self-talk and the impostor voice",
+          "exercises": [
+            {
+              "type": "choice",
+              "prompt": "Before a test, worries loop in your head. What helped anxious students most in Ramirez & Beilock's 2011 study?",
+              "options": [
+                "Writing freely about their worries for 10 minutes right before",
+                "Trying hard to push the worries away",
+                "Last-minute extra studying",
+                "Nothing — anxiety can't be changed on the day"
+              ],
+              "answer": 0,
+              "explain": "Worry uses the same working memory you need to solve problems. Writing the worries down 'offloads' them: anxious students who did this scored about as well as calm ones. A five-minute brain dump before you log in is the interview version."
+            },
+            {
+              "type": "match",
+              "prompt": "Match each unhelpful thought to a realistic reframe",
+              "pairs": [
+                {
+                  "left": "\"I'm a fraud and they'll find out.\"",
+                  "right": "They screened me and think I might fit; I'm here to show how I think."
+                },
+                {
+                  "left": "\"I must answer everything perfectly.\"",
+                  "right": "Senior interviews probe until I hit my edge; reaching it is expected."
+                },
+                {
+                  "left": "\"This interview decides my career.\"",
+                  "right": "It's one conversation of many, and I learn from each."
+                },
+                {
+                  "left": "\"The interviewer looks bored, so I'm failing.\"",
+                  "right": "I can't read a neutral face; taking notes is part of their job."
+                }
+              ],
+              "explain": "Reframing isn't positive thinking: the new thought has to be true. Realistic, specific thoughts calm you because you can actually believe them."
+            },
+            {
+              "type": "choice",
+              "prompt": "Which is true about the 'impostor phenomenon'?",
+              "options": [
+                "It mostly affects people who really are under-qualified",
+                "It's common in high achievers and doesn't track real competence",
+                "It's a clinical diagnosis",
+                "It goes away once you're senior"
+              ],
+              "answer": 1,
+              "explain": "Clance and Imes described it in 1978 in high-achieving women; it has since been found across genders and seniority levels. It's not a diagnosis, and feeling like an impostor says nothing reliable about your skill."
+            },
+            {
+              "type": "multi",
+              "prompt": "Which goals keep you focused during the interview, because they're in your control? (select all)",
+              "options": [
+                "Ask at least one clarifying question before designing",
+                "Get the offer",
+                "Think out loud so they can follow my reasoning",
+                "Make no mistakes at all",
+                "Give each story's result in numbers"
+              ],
+              "answers": [
+                0,
+                2,
+                4
+              ],
+              "explain": "Process goals point your attention at the task. Outcome goals ('get the offer', 'no mistakes') aren't fully in your hands and pull attention to judging yourself, which is exactly what makes people choke."
+            },
+            {
+              "type": "fill",
+              "prompt": "A plan like \"If I blank, then I'll restate the question and say what I'd check first\" is called an ___ intention.",
+              "options": [
+                "implementation",
+                "emotional",
+                "avoidance"
+              ],
+              "answer": 0,
+              "explain": "Peter Gollwitzer's research on implementation intentions: deciding the 'then' in advance makes it close to automatic when the 'if' happens, so it works even when stress has eaten your working memory."
+            },
+            {
+              "type": "open",
+              "prompt": "Write if–then plans for three moments that rattle you in interviews (e.g. blanking, a question you can't answer, a round that went badly). Then self-check.",
+              "keyPoints": [
+                "Each plan names a concrete trigger (\"If …\")",
+                "Each response is a specific action or phrase you can actually say (\"… then I …\")",
+                "Responses buy time or show your reasoning rather than hide the problem",
+                "At least one plan covers recovering after something already went wrong",
+                "Short enough to remember under stress"
+              ],
+              "modelAnswer": "If I blank on a question, then I'll say \"Let me take a few seconds\" and restate it in my own words. If I don't know the answer, then I'll say so and reason from what I do know: \"I haven't used X, but here's how I'd find out.\" If a round went badly, then I'll write two lines about it, take three long exhales and remind myself the next interviewer scores me fresh.",
+              "explain": "Rehearse these plans out loud a few times. A plan you've said before comes out by itself when you need it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mind-u2",
+      "title": "In the Room and After",
+      "description": "Blanking, 'I don't know', recovering from slips, resetting between rounds, and rejection.",
+      "lessons": [
+        {
+          "id": "mind-2-1",
+          "title": "Blanking, gaps and pushback",
+          "exercises": [
+            {
+              "type": "choice",
+              "prompt": "You're asked about a tool you've never used. Best response?",
+              "options": [
+                "Bluff with general-sounding answers",
+                "Say \"I don't know\" and wait",
+                "\"I haven't used it in production. Here's how I'd reason about it, and how I'd check.\"",
+                "Steer to a tool you know well"
+              ],
+              "answer": 2,
+              "explain": "Senior interviews deliberately probe until they find your edge. Being honest and then reasoning shows calibration and how you learn. A bluff that gets caught costs far more trust than the gap itself."
+            },
+            {
+              "type": "choice",
+              "prompt": "Your mind goes blank in the middle of a system design. What's the best first move?",
+              "options": [
+                "Apologise a few times",
+                "Say \"Let me step back\" and recap the requirements and what's on the board so far",
+                "Sit in silence until it comes back",
+                "Ask to skip the question"
+              ],
+              "answer": 1,
+              "explain": "Pressure uses up working memory (Sian Beilock's research on choking). Saying the requirements and the design so far out loud puts them back in front of you, and usually the next step appears. It also looks like a deliberate checkpoint."
+            },
+            {
+              "type": "fill",
+              "prompt": "A 5–10 second pause to think feels long to you, but to the interviewer it usually comes across as ___.",
+              "options": [
+                "thoughtful",
+                "rude",
+                "suspicious"
+              ],
+              "answer": 0,
+              "explain": "Silence feels much longer to the speaker. Frame it out loud (\"Let me think about that for a moment\") and take the time; a considered answer beats a fast, messy one."
+            },
+            {
+              "type": "order",
+              "prompt": "You notice a mistake you made two minutes ago. Put the recovery in order",
+              "items": [
+                "Say so plainly: \"Actually, I got that wrong.\"",
+                "Give the correct answer or approach",
+                "Briefly say what would have broken",
+                "Move on without further apologies"
+              ],
+              "explain": "Self-correction is a strong signal: it's detect, fix, learn, like a good incident response. And others notice your slips far less than you do (the 'spotlight effect', Gilovich 2000)."
+            },
+            {
+              "type": "categorize",
+              "prompt": "Thinking out loud: useful narration or noise?",
+              "categories": [
+                "Useful narration",
+                "Noise"
+              ],
+              "items": [
+                {
+                  "text": "\"I'll start with the read path, since it's 95% of traffic.\"",
+                  "category": 0
+                },
+                {
+                  "text": "\"Um, so, yeah, let me see, hmm…\"",
+                  "category": 1
+                },
+                {
+                  "text": "\"Two options: a cache or read replicas. I'll take the cache because…\"",
+                  "category": 0
+                },
+                {
+                  "text": "\"Sorry, I'm usually much better at this.\"",
+                  "category": 1
+                },
+                {
+                  "text": "\"I'm assuming one region for now; I'll come back to that.\"",
+                  "category": 0
+                },
+                {
+                  "text": "\"This is probably wrong, but…\"",
+                  "category": 1
+                }
+              ],
+              "explain": "Narrate decisions, assumptions and trade-offs; that's what interviewers score. Self-deprecation invites them to doubt you, and filler hides your reasoning."
+            },
+            {
+              "type": "choice",
+              "prompt": "The interviewer pushes back hard: \"That won't scale.\" What do you do?",
+              "options": [
+                "Defend your design whatever they say",
+                "Drop it immediately and start over",
+                "Get curious (\"Which part worries you, the write rate?\"), then adjust or defend with reasons",
+                "Go quiet and wait for a hint"
+              ],
+              "answer": 2,
+              "explain": "Pushback often tests how you handle disagreement rather than proving you're wrong. Ask, weigh the evidence and decide out loud, just as in a good design review."
+            },
+            {
+              "type": "open",
+              "prompt": "Practice: \"How does etcd elect a leader?\" You know the big picture but not the details. Write how you'd answer, then self-check.",
+              "keyPoints": [
+                "Says plainly what you do and don't know",
+                "Shares what you do know (e.g. etcd uses Raft; a majority of members must agree)",
+                "Reasons out loud about how it probably works, marked as a guess",
+                "Says how you'd find out (Raft paper, docs, a test cluster)",
+                "Connects it to what matters in operations (odd member counts, losing quorum)"
+              ],
+              "modelAnswer": "I know the big picture but not Raft's internals, so I'll say where I'm guessing. etcd uses Raft, so a majority of members has to agree. That's why we run 3 or 5 members, and why losing quorum stops writes. I believe followers start an election when they stop hearing the leader's heartbeat, with some randomness in the timeout so they don't all run at once, but I'd want to check that. To find out properly I'd read the election section of the Raft paper and kill the leader in a test cluster to watch what happens.",
+              "explain": "Calibrated answers (\"I know this, I'm guessing that\") are what senior interviewers look for. They show you'd behave the same way in an incident."
+            }
+          ]
+        },
+        {
+          "id": "mind-2-2",
+          "title": "Between rounds and after",
+          "exercises": [
+            {
+              "type": "choice",
+              "prompt": "Round 2 of a 5-round loop went badly. What's most accurate?",
+              "options": [
+                "The loop is lost, so you might as well coast",
+                "At many companies each interviewer writes feedback independently, so one weak round often doesn't sink a loop: reset for the next",
+                "Explain the bad round to the next interviewer",
+                "Ask to redo the round right away"
+              ],
+              "answer": 1,
+              "explain": "Hiring committees look at the whole picture. Carrying a bad round into the next is how one weak round becomes two, and bringing it up only primes the next interviewer."
+            },
+            {
+              "type": "multi",
+              "prompt": "You have a 10-minute break between rounds. Good uses? (select all)",
+              "options": [
+                "Water, a stretch and a few long, slow exhales",
+                "Replay every mistake of the last round",
+                "A glance at your notes for the next round's topic",
+                "Catch up on work chat",
+                "Jot two lines about the last round so you can let it go"
+              ],
+              "answers": [
+                0,
+                2,
+                4
+              ],
+              "explain": "Reset your body, prime the next topic, and park the last round on paper so it stops looping in your head."
+            },
+            {
+              "type": "choice",
+              "prompt": "After the interview you keep replaying one bad answer. This kind of rumination mostly…",
+              "options": [
+                "Helps you do better next time",
+                "Makes the mistake feel bigger and keeps anxiety up; a time-boxed debrief helps more",
+                "Is harmless",
+                "Shows you care about the job"
+              ],
+              "answer": 1,
+              "explain": "Psychologists call it post-event processing: replaying keeps the worst moments vivid and exaggerated. Do one written debrief, then stop."
+            },
+            {
+              "type": "order",
+              "prompt": "Put a post-interview debrief in order",
+              "items": [
+                "Write down the questions while they're fresh",
+                "Note what went well",
+                "Pick one or two things to practise",
+                "Schedule that practice (a lesson, a mock, a story rewrite)",
+                "Close it: no more replaying"
+              ],
+              "explain": "Starting with what went well keeps the review balanced, and ending with a scheduled action turns worry into a plan."
+            },
+            {
+              "type": "match",
+              "prompt": "Match each thought after a rejection to a more realistic version",
+              "pairs": [
+                {
+                  "left": "\"I'm not good enough.\"",
+                  "right": "I wasn't the best fit for this team, this time."
+                },
+                {
+                  "left": "\"All that preparation was wasted.\"",
+                  "right": "The preparation carries over to the next loop."
+                },
+                {
+                  "left": "\"Everyone else gets offers.\"",
+                  "right": "Strong engineers get rejected all the time; hiring is noisy."
+                },
+                {
+                  "left": "\"I should stop applying for a while.\"",
+                  "right": "Rejections are part of the process; I'll keep my pace steady."
+                }
+              ],
+              "explain": "Interviews are a noisy measurement: a different panel on a different day can decide differently. Judge your search by what you control: preparation and volume."
+            },
+            {
+              "type": "choice",
+              "prompt": "You got a rejection email with no feedback. Best next step?",
+              "options": [
+                "Thank them and politely ask whether they can share any feedback",
+                "Argue against the decision",
+                "Stop applying for a few months",
+                "Post about it publicly"
+              ],
+              "answer": 0,
+              "explain": "Many companies can't share details, but some will. A gracious reply keeps the door open: recruiters remember candidates for future roles."
+            },
+            {
+              "type": "open",
+              "prompt": "Mock: the interviewer opens with \"You seem a bit nervous, is everything OK?\" Answer out loud or in writing, then self-check.",
+              "keyPoints": [
+                "Acknowledges it lightly and honestly (no denial, no long explanation)",
+                "Reframes it as engagement, e.g. you care about this role",
+                "Hands back to the interview within a sentence or two",
+                "Calm, friendly tone, with no apologising"
+              ],
+              "modelAnswer": "Ha, a little. This is a role I really want, so there's some good adrenaline going. I'm glad to be here. Shall we dive in?",
+              "explain": "Naming the nerves out loud usually shrinks them, and a light answer shows exactly the composure they were curious about."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
