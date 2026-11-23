@@ -18,7 +18,7 @@ architecture and conventions. In short:
   [docs/SPEC.md](docs/SPEC.md#test-seams-tdd).
 - **UI** is Jetpack Compose in `ui/`. `AppViewModel` holds navigation and state and hands
   every rule to `engine/`.
-- Run `./gradlew testDebugUnitTest` before opening a pull request. CI runs it too.
+- Run `./gradlew testDebugUnitTest` before opening a pull request (there is no CI).
 
 ## Content
 

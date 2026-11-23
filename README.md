@@ -1,6 +1,5 @@
 # Stepwise
 
-[![CI](https://github.com/endlesslight0/stepwise/actions/workflows/ci.yml/badge.svg)](https://github.com/endlesslight0/stepwise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
