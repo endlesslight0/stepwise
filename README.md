@@ -117,6 +117,17 @@ A course is a folder under `app/src/main/assets/courses/`: a `course.json` manif
 one JSON file per track. [docs/COURSES.md](docs/COURSES.md) describes the format.
 `./gradlew testDebugUnitTest` checks every bundled course.
 
+## How it was built
+
+The code and the course content (questions, explanations, German texts and listening
+scripts) were written by an LLM coding agent under my direction. Every change is checked by
+automated tests, and the app is run on Android before each release. That's also why the
+commits list an AI co-author, and why [AGENTS.md](AGENTS.md) reads like instructions for an
+agent: it is one.
+
+Questions and explanations can still contain mistakes. If you find one, please
+[open an issue](https://github.com/endlesslight0/stepwise/issues).
+
 ## Contributing
 
 Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). To report a
