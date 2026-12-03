@@ -91,8 +91,8 @@ For the German course you'll also want:
 
 You need:
 
-- **JDK 21**. Gradle finds an installed JDK 21 by itself (`gradle/gradle-daemon-jvm.properties`).
-- **The Android SDK** with platform 36. Set `ANDROID_HOME`, or put `sdk.dir` in
+- **JDK 25**. Gradle finds an installed JDK 25 by itself (`gradle/gradle-daemon-jvm.properties`).
+- **The Android SDK** with platform 37.2. Set `ANDROID_HOME`, or put `sdk.dir` in
   `local.properties`.
 
 ```sh

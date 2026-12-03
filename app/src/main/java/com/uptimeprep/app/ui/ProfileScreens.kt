@@ -22,7 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,7 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -69,9 +71,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.uptimeprep.app.BuildConfig
@@ -216,7 +215,7 @@ private fun dayLabel(d: LocalDate, today: LocalDate): String =
 @Composable
 fun SettingsScreen(state: UiState, vm: AppViewModel) {
     val s = state.settings
-    var keyInput by remember { mutableStateOf(state.apiKey) }
+    val keyInput = rememberTextFieldState(state.apiKey)
     var showKey by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     var hourMenu by remember { mutableStateOf(false) }
@@ -302,11 +301,10 @@ fun SettingsScreen(state: UiState, vm: AppViewModel) {
                             "(model ${Coach.MODEL}). Usage is billed to your Anthropic account. The key is stored only on this device and excluded from backups.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(
-                        keyInput, { keyInput = it }, Modifier.fillMaxWidth(),
-                        label = { Text("Anthropic API key") }, singleLine = true,
-                        visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    OutlinedSecureTextField(
+                        keyInput, Modifier.fillMaxWidth(),
+                        label = { Text("Anthropic API key") },
+                        textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                         trailingIcon = {
                             IconButton(onClick = { showKey = !showKey }) {
                                 Icon(if (showKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, "Show key")
@@ -314,9 +312,9 @@ fun SettingsScreen(state: UiState, vm: AppViewModel) {
                         },
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(onClick = { vm.setApiKey(keyInput) }, enabled = keyInput.trim() != state.apiKey) { Text("Save key") }
+                        OutlinedButton(onClick = { vm.setApiKey(keyInput.text.toString()) }, enabled = keyInput.text.trim() != state.apiKey) { Text("Save key") }
                         if (state.apiKey.isNotBlank()) {
-                            TextButton(onClick = { keyInput = ""; vm.setApiKey("") }) { Text("Remove", color = Bad) }
+                            TextButton(onClick = { keyInput.clearText(); vm.setApiKey("") }) { Text("Remove", color = Bad) }
                         }
                         Spacer(Modifier.weight(1f))
                         if (state.hasCoach) Tag("ACTIVE", Good)

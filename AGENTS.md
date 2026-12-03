@@ -7,9 +7,13 @@ Spec: `docs/SPEC.md`. Vocabulary: `GLOSSARY.md`. Course format: `docs/COURSES.md
 
 ## Build & test
 
-Gradle runs on JDK 21, found among the installed JDKs through
-`gradle/gradle-daemon-jvm.properties`, even when the system default is a newer JDK that
-Gradle 8.14 can't run on (such as 25). The Android SDK path is in the git-ignored `local.properties`. CI is local: `scripts/ci` (no tracked
+Toolchain: Gradle 9.8, AGP 9.4 and Kotlin 2.5 (the newest versions Kotlin 2.5 is tested
+with), run on JDK 25 (LTS), found among the installed JDKs through
+`gradle/gradle-daemon-jvm.properties`. AGP 9 compiles Kotlin itself (no `kotlin-android`
+plugin); the app still targets Java 17 bytecode. It compiles against SDK 37.2 (current Compose
+needs it) and targets SDK 36. AGP 9 only creates unit tests for `testBuildType`, so
+`gradle.properties` turns them back on for every build type (`testDebugUnitTest`). The Android
+SDK path is in the git-ignored `local.properties`. CI is local: `scripts/ci` (no tracked
 signing files, APKs or API keys; unit tests; debug build), run by the `.githooks/pre-push` hook
 (enable it once per clone: `git config core.hooksPath .githooks`). There is no hosted CI.
 
@@ -17,13 +21,15 @@ signing files, APKs or API keys; unit tests; debug build), run by the `.githooks
 ./gradlew testDebugUnitTest      # engine, content validation and Robolectric app-flow tests (JVM)
 ./gradlew assembleDebug          # debug APK
 ./gradlew assembleRelease        # signed release APK (needs keystore.properties, see below)
-scripts/waydroid-run ./gradlew connectedMinifiedAndroidTest  # R8-shrunk app on Waydroid: coach reply parsing
+scripts/waydroid-run scripts/minified-test  # R8-shrunk app on a device: starts, and coach replies parse
 ```
 
 Release shrinking relies on the anthropic-java SDK's bundled R8 rules; don't add blanket
 `-keep com.anthropic.**`/Jackson/kotlin.reflect rules (they kept 30 MB of dex instead of 5).
-After touching `proguard-rules.pro` or the SDK/Jackson versions, run
-`connectedMinifiedAndroidTest`: the `minified` build type shrinks like release but installs
+After touching `proguard-rules.pro`, AGP or any dependency, run `scripts/minified-test`
+(it once caught WorkManager crashing at startup under AGP 9's R8; `connectedMinifiedAndroidTest`
+does the same but AGP 9.4 marks it failed on adb-connected devices even when it passes): the
+`minified` build type shrinks like release but installs
 as `com.uptimeprep.app.minified`, so it never replaces (or wipes) the real app on a device.
 Its extra keeps (`minified-rules.pro`) only cover what the test APK itself calls.
 

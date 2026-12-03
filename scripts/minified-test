@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Device check of the R8-shrunk app: builds the `minified` build type and its instrumentation
+# tests, runs them on the connected device and fails unless they all pass.
+#
+#   scripts/waydroid-run scripts/minified-test     # on Waydroid
+#   scripts/minified-test                          # on whatever device adb sees
+#
+# It stands in for `./gradlew connectedMinifiedAndroidTest`: AGP 9.4's test engine marks that
+# task failed on adb-connected devices even when every test passes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+app=com.uptimeprep.app.minified
+./gradlew --quiet assembleMinified assembleMinifiedAndroidTest
+adb install -r -t app/build/outputs/apk/minified/app-minified.apk >/dev/null
+adb install -r -t app/build/outputs/apk/androidTest/minified/app-minified-androidTest.apk >/dev/null
+out=$(adb shell am instrument -w -r "$app.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 || true)
+# Leave the device as it was: the minified app is only for this check.
+adb uninstall "$app.test" >/dev/null 2>&1 || true
+adb uninstall "$app" >/dev/null 2>&1 || true
+
+if grep -q '^OK (' <<<"$out"; then
+    grep '^OK (' <<<"$out"
+else
+    echo "$out" | grep -vE '^INSTRUMENTATION_STATUS(_CODE)?: (class|current|id|numtests|test|stream=$)' >&2
+    echo "minified-test: FAILED" >&2
+    exit 1
+fi

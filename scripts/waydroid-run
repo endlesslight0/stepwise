@@ -4,7 +4,7 @@
 #
 #   scripts/waydroid-run --start     # boot, keep awake and phone-shaped, leave running
 #   scripts/waydroid-run adb install -r app/build/outputs/apk/release/app-release.apk
-#   scripts/waydroid-run ./gradlew connectedMinifiedAndroidTest
+#   scripts/waydroid-run scripts/minified-test
 #   scripts/waydroid-run --stop      # undo the screen settings and stop the session
 #
 # A command run while Waydroid is up uses it as it is and leaves it running. A command run while

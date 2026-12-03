@@ -5,7 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasSetTextAction
@@ -78,7 +78,7 @@ class AppFlowTest {
     private fun tap(text: String) {
         val node = rule.onAllNodesWithText(text).onFirst()
         // Only nodes inside a scrollable container can be scrolled to.
-        runCatching { node.performScrollTo() }
+        val _ = runCatching { node.performScrollTo() }
         // Invoke the click action directly: Robolectric's touch injection is unreliable for popups.
         node.performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
@@ -150,7 +150,7 @@ class AppFlowTest {
         val prompt = startFirstLesson().exercises.first().prompt
         waitForText(prompt)
         val layouts = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithText(prompt).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        rule.onNodeWithText(prompt).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         val color = layouts.single().layoutInput.style.color
         assertTrue("prompt drawn in $color", color.luminance() > 0.5f)
     }

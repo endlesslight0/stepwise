@@ -17,14 +17,9 @@ import java.util.Locale
 class ScriptPlayer(context: Context, private val locale: Locale, private val onReady: (Boolean) -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     private var onFinished: (() -> Unit)? = null
-    private lateinit var tts: TextToSpeech
+    private val tts = TextToSpeech(context.applicationContext, ::onInit)
 
     init {
-        tts = TextToSpeech(context.applicationContext) { status ->
-            val ok = status == TextToSpeech.SUCCESS && tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
-            if (ok) tts.language = locale
-            main.post { onReady(ok) }
-        }
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
             override fun onDone(utteranceId: String?) {
@@ -62,6 +57,13 @@ class ScriptPlayer(context: Context, private val locale: Locale, private val onR
             }
         }
         return true
+    }
+
+    /** Called by the engine once it is bound, after the constructor has returned. */
+    private fun onInit(status: Int) {
+        val ok = status == TextToSpeech.SUCCESS && tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
+        if (ok) tts.language = locale
+        main.post { onReady(ok) }
     }
 
     fun stop() {
