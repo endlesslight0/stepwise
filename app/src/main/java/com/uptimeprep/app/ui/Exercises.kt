@@ -62,6 +62,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.uptimeprep.app.ai.AnswerFeedback
 import com.uptimeprep.app.ai.RubricFeedback
 import com.uptimeprep.app.audio.Dictation
@@ -589,6 +591,15 @@ private fun ListenPanel(ex: Passage, locked: Boolean) {
     val player = remember { ScriptPlayer(context, Locale.forLanguageTag(s.language)) { ready = it } }
     DisposableEffect(player) { onDispose { player.release() } }
     LaunchedEffect(locked) { if (locked) { player.stop(); playing = false } }
+    // Leaving the app (Home, screen off, a call) stops the script rather than reading on in the
+    // background, and the interrupted play doesn't count.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (playing) {
+            player.stop()
+            playing = false
+            played--
+        }
+    }
 
     val left = ex.plays - played
     if (!locked && !readInstead && left <= 0 && !playing) {
@@ -828,6 +839,8 @@ private fun AnswerField(
         if (granted) listen()
     }
     LaunchedEffect(enabled) { if (!enabled && listening) dictation?.stop() }
+    // The microphone is only for the visible app: leaving it ends dictation, keeping what was heard.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (listening) dictation?.stop() }
 
     OutlinedTextField(
         value = value,

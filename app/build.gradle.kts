@@ -22,7 +22,7 @@ android {
     defaultConfig {
         applicationId = "com.uptimeprep.app"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 17
         versionName = "1.1.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -43,7 +43,7 @@ import java.io.File
 
 /** End-to-end smoke test: real activity, real content, a full lesson played to completion. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w456dp-h988dp-xxxhdpi")
+@Config(sdk = [37], qualifiers = "w456dp-h988dp-xxxhdpi")
 class AppFlowTest {
     /** Wipes saved state before the activity (and its ViewModel) is launched by [rule]. */
     @get:Rule(order = 0) val cleanState = object : ExternalResource() {

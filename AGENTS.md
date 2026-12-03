@@ -11,7 +11,7 @@ Toolchain: Gradle 9.8, AGP 9.4 and Kotlin 2.5 (the newest versions Kotlin 2.5 is
 with), run on JDK 25 (LTS), found among the installed JDKs through
 `gradle/gradle-daemon-jvm.properties`. AGP 9 compiles Kotlin itself (no `kotlin-android`
 plugin); the app still targets Java 17 bytecode. It compiles against SDK 37.2 (current Compose
-needs it) and targets SDK 36. AGP 9 only creates unit tests for `testBuildType`, so
+needs it) and targets SDK 37 (Android 17); `ui/AppFlowTest` runs on Robolectric's Android 17. AGP 9 only creates unit tests for `testBuildType`, so
 `gradle.properties` turns them back on for every build type (`testDebugUnitTest`). The Android
 SDK path is in the git-ignored `local.properties`. CI is local: `scripts/ci` (no tracked
 signing files, APKs or API keys; unit tests; debug build), run by the `.githooks/pre-push` hook
